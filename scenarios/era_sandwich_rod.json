@@ -1,0 +1,18 @@
+{
+  // Stage G: explosive reactive armour (ERA) in a 2D slice. A steel-explosive-
+  // steel sandwich at 60 degrees; the rod's impact shock sets the explosive off
+  // (no fuze) and the plates are thrown into the rod's path.
+  "name": "ERA sandwich (3 mm steel / 4 mm C-4 / 3 mm steel, 60 deg) vs tungsten rod",
+  "description": "Reactive armour: the rod's impact sets off the explosive layer and the plates fly apart, cutting across the rod. 2D slice.",
+  "mode": "plane_strain",
+  "spacing_mm": 0.3,
+  "end_time_us": 60,
+  "frames": 60,
+  "parts": [
+    { "name": "Tungsten rod (6 mm slab)", "material": "tungsten_wha", "velocity_mps": [1500, 0],
+      "shape": { "type": "rect", "center_mm": [-40.5, 0], "size_mm": [80, 6] } },
+    { "name": "Front plate 3 mm", "material": "steel_rha", "shape": { "type": "rect", "center_mm": [3, 0], "size_mm": [3, 120], "angle_deg": -60 } },
+    { "name": "C-4 layer 4 mm", "material": "explosive_c4", "shape": { "type": "rect", "center_mm": [10, 0], "size_mm": [4, 120], "angle_deg": -60 } },
+    { "name": "Back plate 3 mm", "material": "steel_rha", "shape": { "type": "rect", "center_mm": [17, 0], "size_mm": [3, 120], "angle_deg": -60 } }
+  ]
+}

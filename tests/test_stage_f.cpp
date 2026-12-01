@@ -165,3 +165,21 @@ TEST_CASE("DIAG ceramic variants" * doctest::skip()) {
     // Results so far: as built 1.00; rubble NOT capped 0.956; never cracks 0.215.
     run("A, tile BONDED to backing", defaultMaterials(), true);
 }
+
+// Stage G: each explosive's JWL constants, E0, D and P_CJ are mutually
+// consistent: at the Chapman-Jouguet point (V = g/(g+1), g = rho0 D^2/P_CJ - 1,
+// E = E0 + P_CJ (1 - V)/2 per initial volume) the JWL pressure equals P_CJ.
+TEST_CASE("explosives: JWL products reproduce the published CJ pressure") {
+    for (int id : {kExplosiveTNT, kExplosiveCompB, kExplosiveC4}) {
+        const Material m = defaultMaterials()[static_cast<std::size_t>(id)];
+        CAPTURE(m.name);
+        REQUIRE(m.explosive.has_value());
+        const Explosive& ex = *m.explosive;
+        const double g = m.density0 * ex.detonationVelocity * ex.detonationVelocity / ex.cjPressure - 1.0;
+        const double V = g / (g + 1.0);
+        const double Evol = ex.E0 + 0.5 * ex.cjPressure * (1.0 - V);
+        const double p = m.pressure(m.density0 / V, Evol / m.density0);
+        MESSAGE(m.name, ": JWL at CJ ", p / 1e9, " GPa, published ", ex.cjPressure / 1e9, " GPa");
+        CHECK(p == Approx(ex.cjPressure).epsilon(0.01));
+    }
+}

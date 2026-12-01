@@ -409,6 +409,9 @@ std::string scenarioToJson(const ScenarioFile& file, std::span<const Material> m
         if (part.temperature != 293.15) pj["temperature_K"] = part.temperature;
         if (part.contactGroup >= 0) pj["contact_group"] = part.contactGroup;
         if (part.held) pj["held"] = true;
+        if (part.detonationTime >= 0.0)
+            pj["detonation"] = {{"time_us", part.detonationTime * 1e6},
+                                {"point_mm", {mm(part.detonationPoint.x), mm(part.detonationPoint.y)}}};
         parts.push_back(pj);
     }
     root["parts"] = parts;

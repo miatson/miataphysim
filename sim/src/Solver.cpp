@@ -160,6 +160,56 @@ Solver::Solver(Scenario scenario, std::vector<Material> materials)
     for (std::size_t k = 0; k < scenario_.parts.size(); ++k)
         if (lengthSquared(scenario_.parts[k].velocity) > 0.0) projectileBody_[bodyId(scenario_, k)] = 1;
     setupMounts();
+    setupExplosives();
+}
+
+// -----------------------------------------------------------------------------
+// HIGH EXPLOSIVES (Stage G) - PROGRAMMED BURN. Each explosive particle gets the
+// time the detonation front reaches it: t_b = t0 + |x - x0| / D from the
+// initiation point x0 at time t0. From then on its burnt fraction F rises to 1
+// over about two smoothing lengths of front travel, its pressure blends from the
+// unburnt solid to the JWL products, p = F p_JWL + (1 - F) K (rho/rho0 - 1), and
+// the chemical energy dF * E0 is added (counted in Diagnostics::released, so
+// the energy books still close). A part is set off by a FUZE (a time and point
+// in the scenario) or, without one, by IMPACT: the first particle whose shock
+// pressure exceeds the explosive's initiation pressure starts the front there -
+// how reactive armour works. Detonation products carry no tension.
+// -----------------------------------------------------------------------------
+void Solver::setupExplosives() {
+    explosiveBody_.assign(65536, 0);
+    initiatedBody_.assign(65536, 0);
+    for (std::size_t k = 0; k < scenario_.parts.size(); ++k) {
+        const Part& part = scenario_.parts[k];
+        if (!materials_[static_cast<std::size_t>(part.material)].explosive) continue;
+        anyExplosive_ = true;
+        explosiveBody_[bodyId(scenario_, k)] = 1;
+    }
+    for (std::size_t k = 0; k < scenario_.parts.size(); ++k) {
+        const Part& part = scenario_.parts[k];
+        if (part.detonationTime >= 0.0 && materials_[static_cast<std::size_t>(part.material)].explosive)
+            initiateBody(bodyId(scenario_, k), part.detonationTime, part.detonationPoint);
+    }
+}
+
+void Solver::initiateBody(std::uint16_t body, double t0, Vec2 x0) {
+    Particles& P = particles_;
+    initiatedBody_[body] = 1;
+    for (std::size_t i = 0; i < nReal_; ++i) {
+        if (P.part[i] != body) continue;
+        const Material& mat = materials_[P.material[i]];
+        if (!mat.explosive) continue;
+        P.burnTime[i] = std::min(P.burnTime[i], t0 + length(P.pos[i] - x0) / mat.explosive->detonationVelocity);
+    }
+}
+
+void Solver::checkImpactInitiation() {
+    const Particles& P = particles_;
+    for (std::size_t i = 0; i < nReal_; ++i) {
+        const std::uint16_t b = P.part[i];
+        if (!explosiveBody_[b] || initiatedBody_[b]) continue;
+        const Material& mat = materials_[P.material[i]];
+        if (mat.explosive && P.pressure[i] > mat.explosive->initiationPressure) initiateBody(b, time_, P.pos[i]);
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -388,6 +438,7 @@ void Solver::step() {
         for (std::size_t i = b; i < e; ++i) integrate(i);
     });
     particles_.resize(n);
+    if (anyExplosive_) checkImpactInitiation();
 
     time_ += dt_;
     ++steps_;
@@ -939,6 +990,18 @@ void Solver::integrate(std::size_t i) {
         } else {
             P.pressure[i] = mat.pressure(P.rho[i], P.energy[i]);
         }
+        if (mat.explosive) { // programmed burn (see setupExplosives)
+            const Explosive& ex = *mat.explosive;
+            const double front = (time_ + dt_ - P.burnTime[i]) * ex.detonationVelocity;
+            const double F = std::max(P.burn[i], std::clamp(front / (2.0 * kernel_.h()), 0.0, 1.0));
+            if (F > P.burn[i]) {
+                P.energy[i] += (F - P.burn[i]) * ex.E0 / mat.density0;
+                P.burn[i] = F;
+            }
+            const double unburnt = ex.unreactedBulk * (P.rho[i] / mat.density0 - 1.0);
+            const double products = F > 0.0 ? mat.pressure(P.rho[i], P.energy[i]) : 0.0;
+            P.pressure[i] = std::max(F * products + (1.0 - F) * unburnt, 0.0);
+        }
 
         // ---- Failure (Stage C) ----
         if (scenario_.settings.failure && !fullyFailed(P.failed[i])) {
@@ -1007,6 +1070,11 @@ Diagnostics Solver::diagnostics() const {
         d.maxSpeed = std::max(d.maxSpeed, length(v));
     }
     d.absorbed = absorbed_;
+    if (anyExplosive_)
+        for (std::size_t i = 0; i < nReal_; ++i) {
+            const Material& mat = materials_[particles_.material[i]];
+            if (mat.explosive) d.released += particles_.mass[i] * particles_.burn[i] * mat.explosive->E0 / mat.density0;
+        }
     return d;
 }
 
@@ -1019,6 +1087,7 @@ std::unique_ptr<Frame> Solver::captureFrame() const {
     f->kineticEnergy = d.kinetic;
     f->internalEnergy = d.internal;
     f->absorbedEnergy = d.absorbed;
+    f->releasedEnergy = d.released;
     f->x.resize(n);
     f->y.resize(n);
     f->body.resize(n);

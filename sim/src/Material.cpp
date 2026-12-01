@@ -30,6 +30,12 @@ double Material::pressure(double density, double energy) const {
         const double mu = density / density0 - 1.0;
         return mu > 0.0 ? mu * (pe->K1 + mu * (pe->K2 + mu * pe->K3)) : pe->K1 * mu;
     }
+    if (const auto* jwl = std::get_if<JwlEos>(&eos)) { // detonation products
+        const double V = density0 / density;
+        const double E = density0 * energy;
+        return jwl->A * (1.0 - jwl->omega / (jwl->R1 * V)) * std::exp(-jwl->R1 * V) +
+               jwl->B * (1.0 - jwl->omega / (jwl->R2 * V)) * std::exp(-jwl->R2 * V) + jwl->omega * E / V;
+    }
     if (const auto* mg = std::get_if<MieGruneisenEos>(&eos)) {
         const double rho0c2 = density0 * mg->c0 * mg->c0;
         const double eta = 1.0 - density0 / density;
@@ -48,6 +54,15 @@ double Material::pressure(double density, double energy) const {
 
 // c² = ∂p/∂ρ at constant entropy = ∂p/∂ρ|_e + (p/ρ²) ∂p/∂e|_ρ
 double Material::bulkSoundSpeed(double density, double energy) const {
+    if (std::get_if<JwlEos>(&eos)) {
+        // c^2 = dp/drho|e + (p/rho^2) dp/de|rho, with dp/de|rho = omega * rho for JWL.
+        const double d = 1e-4 * density;
+        const double dpdrho = (pressure(density + d, energy) - pressure(density - d, energy)) / (2.0 * d);
+        const double omega = std::get<JwlEos>(eos).omega;
+        const double c2 = dpdrho + std::max(pressure(density, energy), 0.0) / (density * density) * omega * density;
+        const double unreacted = explosive ? std::sqrt(explosive->unreactedBulk / density0) : 0.0;
+        return std::max(std::sqrt(std::max(c2, 0.0)), unreacted);
+    }
     if (const auto* pe = std::get_if<PolynomialEos>(&eos)) {
         const double mu = std::max(density / density0 - 1.0, 0.0);
         const double dp = pe->K1 + mu * (2.0 * pe->K2 + 3.0 * mu * pe->K3); // dp/dμ
@@ -368,6 +383,41 @@ std::vector<Material> defaultMaterials() {
         m.spallStrength = 150e6;
         list.push_back(m);
     }
+    // ---- High explosives (Stage G) -------------------------------------------
+    // JWL constants: Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997
+    // Chg. 2, 1985), as tabulated in Kipp, SAND2001-3846 Table A1 (Comp B, C-4)
+    // and Dobratz 1972 (TNT). E0 checked by CJ consistency: the JWL pressure at
+    // the CJ point (V_CJ = g/(g+1), g = rho0 D^2/P_CJ - 1, E = E0 + P_CJ (1 - V_CJ)/2)
+    // equals P_CJ for E0 = 8.50 GPa (Comp B, published 8.5), 9.00 (C-4), 6.00 (TNT,
+    // = 3.681 MJ/kg). Unburnt state and impact-initiation threshold: approximate.
+    auto explosive = [&](const char* name, const char* key, double rho, double D, double pcj, JwlEos jwl,
+                         double E0, double unreactedC0, double pInit, const char* src) {
+        Material m;
+        m.name = name;
+        m.key = key;
+        m.source = src;
+        m.density0 = rho;
+        m.eos = jwl;
+        m.bulkModulus = rho * unreactedC0 * unreactedC0;
+        m.shearModulus = 1.0e8; // a fluid in practice: no strength (yield 0 below)
+        m.specificHeat = 1000.0;
+        m.strength = JohnsonCookStrength{0.0, 0.0, 1.0, 0.0, 1.0, 1.0e9};
+        m.explosive = Explosive{D, pcj, E0, m.bulkModulus, pInit};
+        list.push_back(m);
+    };
+    explosive("TNT", "explosive_tnt", 1630.0, 6930.0, 21.0e9, JwlEos{373.8e9, 3.747e9, 4.15, 0.90, 0.35}, 6.00e9,
+              2500.0, 6.0e9,
+              "JWL: Dobratz 1972 (rho 1630, A 373.8 GPa, B 3.747 GPa, R1 4.15, R2 0.9, w 0.35, e0 3.681 MJ/kg); "
+              "D 6930 m/s, P_CJ 21 GPa. Unburnt c0 2.5 km/s and 6 GPa impact-initiation threshold: approximate.");
+    explosive("Composition B (RDX/TNT 64/36)", "explosive_comp_b", 1717.0, 7980.0, 29.5e9,
+              JwlEos{524.2e9, 7.678e9, 4.20, 1.10, 0.34}, 8.50e9, 2700.0, 5.0e9,
+              "JWL: Dobratz & Crawford 1985 via Kipp SAND2001-3846 Table A1 (rho 1717, D 7980 m/s, P_CJ 29.5 GPa, "
+              "A 524.2 GPa, B 7.678 GPa, R1 4.2, R2 1.1, w 0.34); E0 8.5 GPa. Unburnt c0 2.7 km/s, 5 GPa threshold: approx.");
+    explosive("C-4 (plastic explosive)", "explosive_c4", 1601.0, 8193.0, 28.0e9,
+              JwlEos{609.77e9, 12.95e9, 4.50, 1.40, 0.25}, 9.00e9, 2600.0, 4.0e9,
+              "JWL: Dobratz & Crawford 1985 via Kipp SAND2001-3846 Table A1 (rho 1601, D 8193 m/s, P_CJ 28 GPa, "
+              "A 609.77 GPa, B 12.95 GPa, R1 4.5, R2 1.4, w 0.25); E0 9.0 GPa from CJ consistency. Unburnt c0 2.6 km/s, "
+              "4 GPa threshold: approx. Also the stand-in for ERA explosive (Kontakt-5's 4S22 is not public).");
     return list;
 }
 

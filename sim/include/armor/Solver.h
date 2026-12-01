@@ -31,6 +31,7 @@ struct Diagnostics {
     Vec2 momentum;         // kg·m/s
     double maxSpeed = 0.0; // m/s
     double absorbed = 0.0; // J taken out by mounts (held bodies); counts in the energy balance
+    double released = 0.0; // J of chemical energy released by explosives so far (added to the balance)
 };
 
 class Solver {
@@ -70,6 +71,9 @@ public:
 private:
     void setupMounts();
     void stickDebris();
+    void setupExplosives();
+    void initiateBody(std::uint16_t body, double t0, Vec2 x0);
+    void checkImpactInitiation();
     void applyMounts();
     bool bonded(std::size_t i, std::size_t j) const;
     void computeDerived(std::size_t i);
@@ -101,6 +105,9 @@ private:
     std::string mountNote_;
     bool erode_ = false; // flying debris on (2D slices only)
     std::vector<char> projectileBody_; // bodies that start moving (never eroded)
+    // Explosives: per body, whether it holds explosive and whether it has been set off.
+    std::vector<char> explosiveBody_, initiatedBody_;
+    bool anyExplosive_ = false;
 
     // Per-particle helpers, recomputed every step.
     std::vector<double> planarMass_;    // mass per unit depth / per radian (see Solver.cpp)

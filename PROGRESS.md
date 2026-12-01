@@ -655,3 +655,21 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   (2.2 mm, 192 s) -> 51.7 kg/m at 1054 m/s exits; equal-mass 586 mm plain
   steel (139 s) -> 39.2 kg/m at 1155 m/s. => 2D tank-scale NERA ME ~0.95 vs
   real ~1.4 (slab rod cannot yaw/shatter). Documented; Tank check for verdicts.
+
+## 2026-12-01 — session 28: Stage G explosives (first version)
+
+- JwlEos + Explosive{D, P_CJ, E0, unreacted K, initiation p}; programmed burn
+  in Solver::integrate (F over 2h of front travel, p = F p_JWL + (1-F) K mu,
+  products no tension, dF*E0 added; Diagnostics.released). Fuze (Part
+  detonationTime/Point, scenario key "detonation") or impact initiation
+  (checkImpactInitiation: first p > threshold starts the front).
+- Materials 13-15: TNT (Dobratz 1972), Comp B, C-4 (Dobratz & Crawford 1985 via
+  SAND2001-3846 Table A1). E0 from CJ consistency (Comp B reproduces 8.5).
+  Test: JWL at CJ = 21.00 / 29.50 / 28.00 GPa.
+- Kontakt-5 in tank sections: 12 mm C-4 stand-in, impact-initiated.
+- Scenarios: heat_shaped_charge (jet tip 7044 m/s at 30 us, 22 s), era_sandwich_rod
+  (plates thrown ~800-900 m/s, 22 s), hesh_squash_head (1.5 kg C-4 on 40 mm: full
+  burn 8.48 MJ, back face ~200 m/s, 20 g failed, no full scab by 60 us, 30 s).
+- Headless runner: blow-up limit max(5 v0, 30 km/s); energy ratio
+  (K+I+absorbed)/(K0+I0+released).
+- Open: HESH scab separation; reactive-flow initiation; tank-section runs with ERA.

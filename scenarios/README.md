@@ -31,10 +31,11 @@ are an error**, so a typo can't be silently ignored.
 | Key | Meaning |
 |---|---|
 | `name` | Name (shown in the readout) |
-| `material` | `steel_rha`, `aluminium_6061`, `copper_ofhc`, `tungsten_wha`, `titanium_6al4v`, `weldox_460e`, `tool_steel_hrc53`, `alumina_ad995`, `boron_carbide`, `silicon_carbide`, `rubber_neoprene`, `polyurethane`, `glass_textolite`, `tungsten_y925` (or the full name) |
+| `material` | `steel_rha`, `aluminium_6061`, `copper_ofhc`, `tungsten_wha`, `titanium_6al4v`, `weldox_460e`, `tool_steel_hrc53`, `alumina_ad995`, `boron_carbide`, `silicon_carbide`, `rubber_neoprene`, `polyurethane`, `glass_textolite`, `tungsten_y925`, `explosive_tnt`, `explosive_comp_b`, `explosive_c4` (or the full name) |
 | `shape` | See below |
 | `velocity_mps` | `[vx, vy]`, m/s. Axisymmetric: vy must be 0 |
 | `temperature_K` | Initial temperature (default 293.15) |
+| `detonation` | Explosive parts: `{"time_us": t, "point_mm": [x, y]}` sets the charge off then and there (a fuze). Without it an explosive goes off when an impact shock exceeds its initiation pressure |
 | `held` | `true`: held by the tank - edges far from the shot get an absorbing mount (see main README) |
 | `contact_group` | Parts with the same group (≥ 0) are bonded into one body (e.g. glued layers); default −1 = separate |
 

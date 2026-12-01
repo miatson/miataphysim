@@ -136,19 +136,21 @@ def write(fname, name, desc, parts, rng):
 
 COMMON = (" Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); "
           "real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, "
-          "Soviet arrays ~1.17). The explosive inside ERA is an empty gap until explosives are added, and the model "
-          "under-represents NERA breaking long rods - so a full simulation is penetrated more easily than the real "
-          "armour; the Tank check uses the estimates. 2D slice.")
+          "Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is "
+          "a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more "
+          "easily than the real armour; the Tank check uses the estimates.")
 
 HHS, RHA, RUB = "tool_steel_hrc53", "steel_rha", "rubber_neoprene"
 
 
 def kontakt5(parts, x, a):
     """Kontakt-5 block lying on the armour (same angle): 15 mm high-hardness
-    front plate, explosive cells (gap), 9 mm rear wall (Tankograd: 15 mm plate,
-    9 mm box walls, 4S22 cells), then a ~30 mm stand-off. Returns where the
-    armour behind it starts on the shot line."""
-    return stack(x, a, [(15, HHS, "Kontakt-5 front plate 15 mm"), (40, None, "explosive (gap)"),
+    front plate, a 12 mm layer of explosive (C-4 stand-in: 4S22 is not public)
+    set off by the impact, 9 mm rear wall (Tankograd: 15 mm plate, 9 mm box
+    walls, 4S22 cells), then a ~30 mm stand-off. Returns where the armour
+    behind it starts on the shot line."""
+    return stack(x, a, [(15, HHS, "Kontakt-5 front plate 15 mm"), (14, None, "air"),
+                        (12, "explosive_c4", "Kontakt-5 explosive 12 mm (C-4 stand-in for 4S22)"), (14, None, "air"),
                         (9, HHS, "Kontakt-5 rear wall 9 mm"), (30, None, "stand-off")], parts)
 
 

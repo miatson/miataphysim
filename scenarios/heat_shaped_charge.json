@@ -1,0 +1,21 @@
+{
+  // Stage G: a HEAT shaped charge. Composition B with a 60-degree copper cone
+  // liner (2 mm wall), 50 mm across, set off at the back centre; the collapsing
+  // liner forms a jet (~7-8 km/s at the tip for such a charge) that hits a steel
+  // block 2 charge diameters away.
+  "name": "HEAT shaped charge (50 mm, Comp B + copper liner) vs steel",
+  "description": "A shaped charge: the explosive collapses a copper cone into a fast jet. Colour by speed to see the jet; the run is heavy (about 70,000 particles).",
+  "mode": "axisymmetric",
+  "spacing_mm": 0.5,
+  "end_time_us": 120,
+  "frames": 120,
+  "parts": [
+    { "name": "Copper liner (60 deg cone, 2 mm)", "material": "copper_ofhc",
+      "shape": { "type": "polygon", "points_mm": [[35.2, 0], [75, 23], [75, 20.69], [39.2, 0]] } },
+    { "name": "Composition B charge", "material": "explosive_comp_b",
+      "shape": { "type": "polygon", "points_mm": [[0, 0], [35.2, 0], [75, 23], [75, 25], [0, 25]] },
+      "detonation": { "time_us": 0, "point_mm": [0, 0] } },
+    { "name": "Steel block", "material": "steel_rha",
+      "shape": { "type": "cylinder", "x_mm": [175, 475], "radius_mm": 50 } }
+  ]
+}

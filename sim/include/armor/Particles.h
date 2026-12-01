@@ -16,6 +16,7 @@
 #include <cstddef>
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 #include "armor/SymTensor.h"
@@ -59,6 +60,8 @@ struct Particles {
     std::vector<double> spallTime;     // how long tension has exceeded the spall strength, s
     std::vector<double> porosity;      // void volume fraction φ of spalled material (0 = dense)
     std::vector<double> bulking;       // JH-2 bulking pressure of damaged ceramic, Pa
+    std::vector<double> burnTime;      // explosive: when the detonation front arrives, s (+inf = not set off)
+    std::vector<double> burn;          // explosive: burnt fraction F (0 unburnt .. 1 products)
     std::vector<std::uint16_t> material;
     std::vector<std::uint16_t> part; // contact body id (bonded parts share one)
 
@@ -80,6 +83,8 @@ struct Particles {
         spallTime.resize(n);
         porosity.resize(n);
         bulking.resize(n);
+        burnTime.resize(n, std::numeric_limits<double>::infinity());
+        burn.resize(n);
         material.resize(n);
         part.resize(n);
     }
@@ -101,6 +106,8 @@ struct Particles {
         spallTime.push_back(spallTime[i]);
         porosity.push_back(porosity[i]);
         bulking.push_back(bulking[i]);
+        burnTime.push_back(burnTime[i]);
+        burn.push_back(burn[i]);
         material.push_back(material[i]);
         part.push_back(part[i]);
         return pos.size() - 1;

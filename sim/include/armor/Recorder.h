@@ -74,6 +74,7 @@ struct Frame {
     double kineticEnergy = 0.0;  // J (per metre depth in plane strain)
     double internalEnergy = 0.0; // J
     double absorbedEnergy = 0.0; // J taken out by the mounts of held bodies
+    double releasedEnergy = 0.0; // J of chemical energy released by explosives
     std::vector<float> x, y;
     std::vector<std::uint16_t> body; // contact body id per particle
     std::vector<std::uint8_t> debris; // 1 = flying debris (drawn small and faded)

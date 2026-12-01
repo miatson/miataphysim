@@ -1,7 +1,8 @@
 # MiataPhySim — 2D impact & armour physics simulator
 
 > **Work in progress — v0.5.0-alpha.** Stages A, B and D are done; C, E and F are mostly
-> done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) is next.
+> done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) has a first
+> version.
 > Expect changes and fixes. Windows builds: [Releases](https://github.com/miatson/miataphysim/releases).
 
 A learning project: a small **hydrocode** (the kind of program used to simulate
@@ -19,7 +20,7 @@ The solver itself has no dependencies.
 | D | Scenario builder: projectile/armor library (JSON, real data), probes, graphs, CSV | ✅ |
 | E | Validation: Lanz-Odermatt long-rod penetration, V50 ballistic-limit tool | ✅ mostly (long rods within 0–5% in wide targets, Børvik plate within ~1%; ricochet check open) |
 | F | Ceramics (JH-2), layered/spaced armor, NERA, tank armour, obliquity & ricochet | ✅ mostly (ceramics, NERA rubber, 10 tank cross-sections, mounts, debris; ERA explosive needs G) |
-| G | Explosives (JWL + programmed burn): ERA, HEAT jets, HESH | ⏳ next |
+| G | Explosives (JWL + programmed burn): ERA, HEAT jets, HESH | 🔨 first version (TNT, Comp B, C-4; fuze + impact initiation; ERA, HEAT, HESH scenarios) |
 | H | Optional: performance, 3D | ⏳ |
 
 > **Metals yield, flow and heat up** (Johnson-Cook), shocks follow measured Hugoniots,
@@ -727,6 +728,46 @@ is too wide and the plate too hard to get through. Two resolutions show the
 trend but don't yet prove convergence; a 0.2 mm check would. The builder warns
 when a plate has fewer than about 40 particles across it.
 
+## Explosives (Stage G)
+
+**Explosives** detonate by *programmed burn*. When a charge is set off, each explosive
+particle gets the time the detonation front reaches it (distance from the initiation
+point ÷ detonation speed D). From then on it burns over about two particle widths:
+- **Pressure:** it blends from the unburnt solid into the **JWL** detonation-product
+  equation of state.
+- **Energy:** the chemical energy E0 is added and counted ("Released by explosives"),
+  so the energy books still close.
+- **Tension:** detonation products carry none.
+
+A charge is set off either by a **fuze** (a time and point in a scenario file, `"detonation":
+{"time_us": 0, "point_mm": [x, y]}`) or, without one, by **impact**: the first shock above
+the explosive's initiation pressure starts the front there, as in reactive armour.
+
+| Explosive (`key`) | Density | D | P_CJ | JWL A / B (GPa), R1, R2, ω | E0 |
+|---|---|---|---|---|---|
+| TNT (`explosive_tnt`) | 1630 | 6930 m/s | 21.0 GPa | 373.8 / 3.747, 4.15, 0.90, 0.35 | 6.0 GPa |
+| Comp B (`explosive_comp_b`) | 1717 | 7980 m/s | 29.5 GPa | 524.2 / 7.678, 4.2, 1.1, 0.34 | 8.5 GPa |
+| C-4 (`explosive_c4`) | 1601 | 8193 m/s | 28.0 GPa | 609.77 / 12.95, 4.5, 1.4, 0.25 | 9.0 GPa |
+
+Constants: Dobratz & Crawford, *LLNL Explosives Handbook* (1985), via Kipp,
+SAND2001-3846 Table A1 (Comp B, C-4), and Dobratz 1972 (TNT). E0 for C-4 comes from
+CJ consistency; the same method reproduces Comp B's published 8.5 GPa exactly. A test
+checks that each set gives its published P_CJ (21.0 / 29.5 / 28.0 GPa). The unburnt
+state and the impact-initiation pressure (4–6 GPa) are approximate.
+
+**Kontakt-5** in the tank cross-sections now has a 12 mm explosive layer (C-4 stand-in;
+4S22 is not public), set off by the impact.
+
+**Ready-made scenarios (short checks):**
+- `heat_shaped_charge.json`: a 50 mm Comp B charge with a 60° copper cone liner. The
+  jet tip reaches **7,040 m/s** by 30 µs, within the ~7–8 km/s expected for such a
+  charge; energy 0.97.
+- `era_sandwich_rod.json`: a steel / C-4 / steel sandwich at 60°, 2D. The rod's impact
+  sets it off and both plates fly off at ~800–900 m/s across the rod's path; energy 0.98.
+- `hesh_squash_head.json`: a 1.5 kg C-4 pad on 40 mm steel. The pad burns fully
+  (8.5 MJ released) and the back face flies out at ~200 m/s with spall starting, but a
+  scab had not fully separated by 60 µs. HESH scabbing is not confirmed yet.
+
 ## Known limitations
 
 - Depth numbers need a WIDE target: radius at least ~10 projectile diameters. Narrow blocks
@@ -740,8 +781,9 @@ when a plate has fewer than about 40 particles across it.
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.
-- The explosive inside ERA (Kontakt-5) is not modelled yet; it is an empty gap until
-  Stage G. Tank armour make-up is secret, and all tank cross-sections are public
+- Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
+  imposed, and impact initiation is a single pressure threshold. ERA explosive is a
+  C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public
   reconstructions and estimates.
 - Spall strengths are checked against published plate-impact ranges (Al 0.8–2.3,
   Ti-6Al-4V 3.3–4.9, tungsten alloy 1.7–2.6 GPa, copper ~1.3 GPa, steels ~1.6–3.5 GPa),

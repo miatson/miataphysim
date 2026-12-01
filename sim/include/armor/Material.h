@@ -88,7 +88,27 @@ struct PolynomialEos {
     double K1 = 0.0, K2 = 0.0, K3 = 0.0; // Pa
 };
 
-using Eos = std::variant<LinearEos, MieGruneisenEos, PolynomialEos>;
+// JWL (Jones-Wilkins-Lee) equation of state of DETONATION PRODUCTS:
+//   p = A (1 - w/(R1 V)) e^(-R1 V) + B (1 - w/(R2 V)) e^(-R2 V) + w E / V
+// with V = rho0/rho and E = rho0 e the energy per unit INITIAL volume. The
+// chemical energy E0 is added to e as the explosive burns (Solver).
+struct JwlEos {
+    double A = 0.0, B = 0.0; // Pa
+    double R1 = 0.0, R2 = 0.0, omega = 0.0;
+};
+
+using Eos = std::variant<LinearEos, MieGruneisenEos, PolynomialEos, JwlEos>;
+
+// High explosive: detonation data used by the programmed burn (Solver). The
+// unburnt explosive is a simple compressible solid (bulk modulus below); as
+// the detonation front passes, it turns into JWL products and releases E0.
+struct Explosive {
+    double detonationVelocity = 0.0; // D, m/s
+    double cjPressure = 0.0;         // Chapman-Jouguet pressure, Pa (for reference / checks)
+    double E0 = 0.0;                 // chemical energy per unit initial volume, J/m^3 (= Pa)
+    double unreactedBulk = 0.0;      // bulk modulus of the unburnt explosive, Pa
+    double initiationPressure = 0.0; // a shock above this sets it off (impact initiation), Pa
+};
 
 struct ElasticStrength {};
 
@@ -175,6 +195,8 @@ struct Material {
     // Spall strength, Pa: tension (negative pressure) beyond this cracks the
     // material at once. Measured in plate-impact tests (e.g. Kanel et al.).
     double spallStrength = std::numeric_limits<double>::infinity();
+    // Stage G: set for high explosives (JWL products + programmed burn).
+    std::optional<Explosive> explosive;
 
     static Material fromYoungPoisson(std::string name, double density, double youngs, double poisson,
                                      std::string source);
@@ -246,6 +268,9 @@ enum MaterialId : int {
     kPolyurethane,
     kTungstenY925,
     kGlassTextolite,
+    kExplosiveTNT,
+    kExplosiveCompB,
+    kExplosiveC4,
 };
 
 std::vector<Material> defaultMaterials();

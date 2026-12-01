@@ -70,6 +70,11 @@ struct Part {
     // are held by an absorbing mount, as if the rest of the vehicle continued
     // there (see MountZone and Solver::setupMounts).
     bool held = false;
+    // EXPLOSIVE parts: a fuze sets the charge off at `detonationTime` (s) at
+    // `detonationPoint`; < 0 = no fuze - it goes off when a shock squeezes it
+    // past the explosive's initiation pressure (impact, like reactive armour).
+    double detonationTime = -1.0;
+    Vec2 detonationPoint;
 };
 
 // Where a held body is held. Distances are measured perpendicular to the shot

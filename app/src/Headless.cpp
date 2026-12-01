@@ -38,7 +38,9 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     }
 
     const armor::Diagnostics d0 = solver.diagnostics();
-    const double speedLimit = 5.0 * std::max(d0.maxSpeed, 1.0); // far above anything physical here
+    // Far above anything physical here; scenes that start at rest (an explosive
+    // does the work) get an absolute 30 km/s instead of 5x their zero start.
+    const double speedLimit = std::max(5.0 * d0.maxSpeed, 30000.0);
     const auto t0 = std::chrono::steady_clock::now();
     bool blewUp = false;
     unsigned long long steps = 0;
@@ -64,12 +66,14 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     std::printf("  %s at t = %.2f us after %llu steps, %.1f s wall\n", blewUp ? "BLEW UP" : "finished",
                 solver.time() * 1e6, steps, wall);
     std::printf("  energy ratio %.4f, kinetic share %.3f, max speed %.1f m/s\n",
-                (d1.kinetic + d1.internal + d1.absorbed) / (d0.kinetic + d0.internal), d1.kinetic / (d1.kinetic + d1.internal),
+                (d1.kinetic + d1.internal + d1.absorbed) / (d0.kinetic + d0.internal + d1.released),
+                d1.kinetic / (d1.kinetic + d1.internal),
                 d1.maxSpeed);
     if (solver.heldParticleCount() > 0 || d1.absorbed > 0.0)
         std::printf("  mounts: %zu particles still held, %.3g J absorbed (%.1f%% of the start energy)\n",
                     solver.heldParticleCount(), d1.absorbed, 100.0 * d1.absorbed / (d0.kinetic + d0.internal));
     if (!solver.mountNote().empty()) std::printf("  note: %s\n", solver.mountNote().c_str());
+    if (d1.released > 0.0) std::printf("  explosives: %.3g J of chemical energy released\n", d1.released);
     std::printf("  max plastic strain %.3f, max temperature %.0f K, max pressure now %.2f GPa\n", maxEp, maxT,
                 maxP / 1e9);
 
