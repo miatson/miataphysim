@@ -85,6 +85,14 @@ struct Part {
     // (Exempting it from fracture too was tried: the copper converging on the
     // axis then ran away numerically.)
     bool liner = false;
+    // JET FORMATION (liners, optional): > 0 = when the detonation reaches the
+    // liner's apex, the apex-side `jetFraction` of its mass is steered onto the
+    // axis and up to `jetTip` (first copper) .. `jetTail` (last jet copper) m/s
+    // along the flight line over the collapse time, then released as ordinary
+    // material. A 2D slice cannot focus a cone (it becomes a wedge), and a jet
+    // only a particle or two wide forms poorly; this gives the jet a real
+    // shaped charge would make, seen coming out of the liner. See Solver.
+    double jetTip = 0.0, jetTail = 2000.0, jetFraction = 0.2, jetRadius = 2.5e-3;
 };
 
 // Where a held body is held. Distances are measured perpendicular to the shot

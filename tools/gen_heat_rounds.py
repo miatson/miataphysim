@@ -123,8 +123,30 @@ ROUNDS = [
 ]
 
 
+# Programmed jet (see Part::jetTip in the solver): tip speed of the main / precursor
+# jet in m/s. Typical copper jets: ~7.5 km/s for older rocket-grenade charges, ~8.5-9
+# km/s for modern precision liners. Tail 2 km/s (below ~2 km/s copper stops eroding
+# steel well), 20% of the liner mass in the jet, jet radius ~3.5% of the charge diameter.
+JET = {
+    "heat_pg7v": (7500, None), "heat_pg7vl": (8300, None), "heat_pg7vr": (8500, 7500),
+    "heat_at4": (8500, None), "heat_javelin": (9000, 7500), "heat_m830": (8500, None),
+    "heat_3bk18m": (8000, None),
+}
+
+
+def add_jets(key, parts):
+    main_tip, pre_tip = JET[key]
+    for p in parts:
+        if not p.get("liner"):
+            continue
+        tip = pre_tip if p["name"].startswith("Precursor") else main_tip
+        width = 2.0 * max(pt[1] for pt in p["points_mm"])
+        p["jet"] = {"tip_mps": tip, "tail_mps": 2000, "mass_fraction": 0.2, "radius_mm": round(0.035 * width, 2)}
+
+
 def main():
     for key, name, speed, pen, parts, desc in ROUNDS:
+        add_jets(key, parts)
         item = {"name": name, "category": "projectile",
                 "description": desc + " Penetration figures are public estimates and vary between sources.",
                 "material": "copper_ofhc", "shape": {"type": "assembly", "parts": parts},

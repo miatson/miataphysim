@@ -56,6 +56,7 @@ struct AssemblyPart {
     double fuzeDelay = -1.0;
     Vec2 detonationPoint;
     bool liner = false; // shaped-charge liner (see Part::liner)
+    double jetTip = 0.0, jetTail = 2000.0, jetFraction = 0.2, jetRadius = 2.5e-3; // see Part::jetTip
 };
 
 struct LibraryItem {

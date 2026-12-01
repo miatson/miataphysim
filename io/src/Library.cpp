@@ -169,7 +169,7 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
         for (std::size_t k = 0; k < parts.size(); ++k) {
             const std::string path = "$.shape.parts[" + std::to_string(k) + "]";
             const json& pj = parts[k];
-            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group", "detonation", "liner"});
+            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group", "detonation", "liner", "jet"});
             AssemblyPart part;
             part.name = rd.text(rd.need(pj, path, "name"), path + ".name");
             const std::string pm = rd.text(rd.need(pj, path, "material"), path + ".material");
@@ -204,6 +204,14 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
             if (pj.contains("liner")) {
                 if (!pj["liner"].is_boolean()) rd.fail(path + ".liner", "expected true or false");
                 part.liner = pj["liner"].get<bool>();
+            }
+            if (pj.contains("jet")) {
+                const json& jj = pj["jet"];
+                rd.onlyKeys(jj, path + ".jet", {"tip_mps", "tail_mps", "mass_fraction", "radius_mm"});
+                part.jetTip = rd.positive(rd.need(jj, path + ".jet", "tip_mps"), path + ".jet.tip_mps");
+                if (jj.contains("tail_mps")) part.jetTail = rd.positive(jj["tail_mps"], path + ".jet.tail_mps");
+                if (jj.contains("mass_fraction")) part.jetFraction = rd.positive(jj["mass_fraction"], path + ".jet.mass_fraction");
+                if (jj.contains("radius_mm")) part.jetRadius = rd.positive(jj["radius_mm"], path + ".jet.radius_mm") * kMm;
             }
             item.parts.push_back(std::move(part));
         }
@@ -423,6 +431,10 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
             part.material = ap.material;
             part.velocity = proj.velocity;
             part.liner = ap.liner;
+            part.jetTip = ap.jetTip;
+            part.jetTail = ap.jetTail;
+            part.jetFraction = ap.jetFraction;
+            part.jetRadius = ap.jetRadius;
             PolygonShape upper, lower;
             for (const Vec2& v : ap.points) {
                 upper.points.push_back({nose + v.x, v.y});
@@ -541,6 +553,9 @@ std::string scenarioToJson(const ScenarioFile& file, std::span<const Material> m
         if (part.contactGroup >= 0) pj["contact_group"] = part.contactGroup;
         if (part.held) pj["held"] = true;
         if (part.liner) pj["liner"] = true;
+        if (part.jetTip > 0.0)
+            pj["jet"] = {{"tip_mps", part.jetTip}, {"tail_mps", part.jetTail}, {"mass_fraction", part.jetFraction},
+                         {"radius_mm", part.jetRadius * 1e3}};
         if (part.detonationTime >= 0.0)
             pj["detonation"] = {{"time_us", part.detonationTime * 1e6},
                                 {"point_mm", {mm(part.detonationPoint.x), mm(part.detonationPoint.y)}}};

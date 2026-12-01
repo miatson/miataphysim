@@ -165,6 +165,174 @@ Solver::Solver(Scenario scenario, std::vector<Material> materials)
         if (scenario_.parts[k].liner) linerBody_[bodyId(scenario_, k)] = 1;
     setupMounts();
     setupExplosives();
+    setupJets();
+}
+
+// -----------------------------------------------------------------------------
+// JET FORMATION (programmed). A shaped charge's liner collapses onto its axis
+// and squirts the inner, apex-side copper forward as a jet with a speed
+// gradient (fast tip, slower tail) while the rest becomes a slow slug. A 2D
+// slice cannot do this (the cone becomes a wedge: ~1.6 km/s instead of ~8), and
+// a jet a particle or two wide forms poorly in any SPH run. So, when the
+// detonation front reaches the apex, the apex-side `fraction` of the liner's
+// mass is steered for the collapse time T (liner length / 3 km/s):
+//  - sideways onto a thin band round the axis (order kept), smoothly;
+//  - along the axis, speeding up evenly from its speed then to its final jet
+//    speed (tip at the apex .. tail at the end of the jet mass),
+// then released as ordinary material. The kinetic energy this adds is counted
+// with the explosives' (Diagnostics::released), so the energy books close.
+// The slug part is left to the explosive.
+// -----------------------------------------------------------------------------
+void Solver::setupJets() {
+    const Particles& P = particles_;
+    for (std::size_t k = 0; k < scenario_.parts.size(); ++k) {
+        const Part& part = scenario_.parts[k];
+        if (!part.liner || part.jetTip <= 0.0) continue;
+        const std::uint16_t body = bodyId(scenario_, k);
+        bool known = false;
+        for (const JetForm& j : jets_) known = known || j.body == body;
+        if (known) continue; // a slice's mirrored halves are one body
+        JetForm J;
+        J.body = body;
+        J.tip = part.jetTip;
+        J.tail = std::min(part.jetTail, part.jetTip);
+        J.fraction = std::clamp(part.jetFraction, 0.01, 1.0);
+        J.radius = part.jetRadius;
+        if (!axisymmetric_ && lengthSquared(part.velocity) > 0.0) J.u = part.velocity * (1.0 / length(part.velocity));
+        double M = 0.0;
+        Vec2 c;
+        for (std::size_t i = 0; i < nReal_; ++i)
+            if (P.part[i] == body) { M += P.mass[i]; c += P.pos[i] * P.mass[i]; }
+        if (M <= 0.0) continue;
+        c = c * (1.0 / M);
+        if (axisymmetric_) c.y = 0.0;
+        double amin = 1e300, amax = -1e300;
+        for (std::size_t i = 0; i < nReal_; ++i) {
+            if (P.part[i] != body) continue;
+            const double a = dot(P.pos[i] - c, J.u);
+            if (a < amin) { amin = a; J.apex = i; }
+            amax = std::max(amax, a);
+        }
+        J.length = amax - amin;
+        jets_.push_back(std::move(J));
+    }
+}
+
+void Solver::formJets() {
+    Particles& P = particles_;
+    const double dx = scenario_.dx;
+    for (JetForm& J : jets_) {
+        if (J.done) continue;
+        if (J.start < 0.0) { // when does the detonation front reach the apex?
+            const Vec2 apex = P.pos[J.apex];
+            double t = 1e300;
+            for (std::size_t i = 0; i < nReal_; ++i)
+                if (materials_[P.material[i]].explosive && P.burnTime[i] < t &&
+                    lengthSquared(P.pos[i] - apex) < 9.0 * dx * dx)
+                    t = P.burnTime[i];
+            if (t < 1e300) J.start = t;
+            else continue;
+        }
+        if (time_ + dt_ < J.start) continue;
+        const Vec2 n{-J.u.y, J.u.x};
+        if (!J.begun) {
+            // The axis through the liner now; the jet mass from the apex end.
+            double M = 0.0;
+            Vec2 c;
+            std::vector<std::pair<double, std::size_t>> order;
+            for (std::size_t i = 0; i < nReal_; ++i)
+                if (P.part[i] == J.body) { M += P.mass[i]; c += P.pos[i] * P.mass[i]; }
+            c = c * (1.0 / M);
+            if (axisymmetric_) c.y = 0.0;
+            J.c = c;
+            for (std::size_t i = 0; i < nReal_; ++i)
+                if (P.part[i] == J.body) order.push_back({dot(P.pos[i] - c, J.u), i});
+            std::sort(order.begin(), order.end());
+            const double jetMass = J.fraction * M;
+            double cum = 0.0, rmax = 0.0;
+            for (const auto& [a, i] : order) {
+                if (cum >= jetMass) break;
+                const double mid = (cum + 0.5 * P.mass[i]) / jetMass; // 0 = tip .. 1 = tail
+                cum += P.mass[i];
+                const double r = dot(P.pos[i] - c, n);
+                J.idx.push_back(i);
+                J.a0.push_back(a);
+                J.r0.push_back(r);
+                J.va0.push_back(dot(P.vel[i], J.u));
+                J.vf.push_back(J.tip - (J.tip - J.tail) * std::min(mid, 1.0));
+                rmax = std::max(rmax, std::abs(r));
+            }
+            const double rIn = 0.5 * dx, rOut = std::max(J.radius, rIn);
+            for (std::size_t m = 0; m < J.idx.size(); ++m) {
+                const double f = rmax > 0.0 ? std::abs(J.r0[m]) / rmax : 0.0;
+                J.rt.push_back((J.r0[m] < 0.0 ? -1.0 : 1.0) * (rIn + f * (rOut - rIn)));
+            }
+            // PROGRESSIVE collapse, as in a real liner: the detonation sweeps from
+            // the apex forward (~8 km/s along the axis), each piece of copper
+            // starts collapsing when it arrives and reaches the axis at the
+            // collapse speed (~2.5 km/s). Faster copper (from nearer the apex) is
+            // then always ahead of slower copper - collapsing everything at once
+            // made the fast apex copper run through the slow copper on the axis.
+            // Each piece ends on the VIRTUAL-ORIGIN path of a stretching jet: as if
+            // all jet copper left the apex at the start, each at its own speed,
+            // a(t) = a_apex + vf (t - t0). The gaps between pieces then only grow
+            // (landing each piece where it was plus a fixed speed bunched them up
+            // on the axis and the run blew up).
+            const double a00 = J.a0.empty() ? 0.0 : J.a0.front();
+            J.avo = a00;
+            J.t0 = time_;
+            // Collapsing copper interacts with nothing (it glides along its path:
+            // pushing through gas and the rest of the liner built huge pressures
+            // that burst it on release) and is released once the jet line has
+            // room for it: ~0.7 dx behind the next faster piece.
+            if (forming_.size() < nReal_) forming_.assign(nReal_, 0);
+            for (std::size_t m = 0; m < J.idx.size(); ++m) {
+                J.tS.push_back(time_ + (J.a0[m] - a00) / 8000.0);
+                J.Tc.push_back(std::max(std::abs(J.r0[m] - J.rt[m]) / 2500.0, 1e-6));
+                J.aS.push_back(0.0);
+                J.state.push_back(0);
+                const double dv = m > 0 ? std::max(J.vf[m - 1] - J.vf[m], 1.0) : 1e9;
+                J.tRel.push_back(std::max(J.tS.back() + J.Tc.back(), time_ + 0.7 * dx / dv));
+            }
+            J.begun = true;
+        }
+        const double tNext = time_ + dt_;
+        bool allDone = true;
+        for (std::size_t m = 0; m < J.idx.size(); ++m) {
+            if (J.state[m] == 2) continue;
+            allDone = false;
+            if (tNext < J.tS[m]) continue; // not reached yet: left to the explosive
+            const std::size_t i = J.idx[m];
+            if (J.state[m] == 0) { // starts now, from where it is
+                J.aS[m] = dot(P.pos[i] - J.c, J.u);
+                J.r0[m] = dot(P.pos[i] - J.c, n);
+                J.va0[m] = dot(P.vel[i], J.u);
+                J.tRel[m] += time_ - J.tS[m];
+                J.tS[m] = time_;
+                J.state[m] = 1;
+                forming_[i] = 1;
+            }
+            const double tn = tNext - J.tS[m];
+            const double tau = std::clamp(tn / J.Tc[m], 0.0, 1.0);
+            Vec2 v;
+            if (tNext < J.tRel[m]) {
+                // Blend from its own ballistic path onto the jet's path.
+                const double sm = tau * tau * (3.0 - 2.0 * tau);
+                const double aB = J.aS[m] + J.va0[m] * tn;
+                const double aX = J.avo + J.vf[m] * (tNext - J.t0);
+                const double a = aB + (aX - aB) * sm;
+                const double r = J.r0[m] + (J.rt[m] - J.r0[m]) * sm;
+                v = (J.c + J.u * a + n * r - P.pos[i]) * (1.0 / dt_);
+            } else {
+                v = J.u * J.vf[m]; // released: from here on it is ordinary material
+                J.state[m] = 2;
+                forming_[i] = 0;
+            }
+            jetEnergy_ += 0.5 * P.mass[i] * (lengthSquared(v) - lengthSquared(P.vel[i]));
+            P.vel[i] = v;
+        }
+        if (allDone) J.done = true;
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -222,7 +390,7 @@ void Solver::checkImpactInitiation() {
     if (!fuzes_.empty()) {
         // Contact fuze: the round touches anything that was not moving at the start.
         if (!fuzeTriggered_) {
-            const double r2 = 2.25 * scenario_.dx * scenario_.dx; // within 1.5 dx
+            const double r2 = 6.25 * scenario_.dx * scenario_.dx; // within 2.5 dx: touching bodies sit ~1.75 dx apart
             for (std::size_t i = 0; i < nReal_ && !fuzeTriggered_; ++i) {
                 if (!projectileBody_[P.part[i]]) continue; // (a crushed nose may already be debris)
                 for (const std::uint32_t j : grid_.neighbors(i)) {
@@ -467,6 +635,7 @@ void Solver::step() {
     });
     if (!held_.empty()) applyMounts();
     if (erode_) stickDebris();
+    if (!jets_.empty()) formJets();
     // Ghosts must see the new velocities of the particles they mirror.
     for (std::size_t k = 0; k < ghostSource_.size(); ++k) {
         const Vec2 v = particles_.vel[ghostSource_[k]];
@@ -719,7 +888,7 @@ void Solver::computeStrainRates(std::size_t i) {
     //    would build up huge tension (and energy) at the interface of two
     //    bodies that have bounced apart. Such neighbours are treated as
     //    co-moving.
-    if (P.failed[i] == kDebris) { // flying debris: nothing changes but its position
+    if (P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) { // flying debris / forming jet: only its position changes
         rhoDot_[i] = 0.0;
         SDot_[i] = {};
         strainRate_[i] = 0.0;
@@ -728,7 +897,7 @@ void Solver::computeStrainRates(std::size_t i) {
     }
     Mat2 gradAll, gradSame, mAll, mSame;
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        if (P.failed[j] == kDebris) continue;
+        if (P.failed[j] == kDebris || forming(j)) continue;
         const Vec2 d = xi - P.pos[j];
         const double r = length(d);
         if (r <= 0.0) continue;
@@ -840,7 +1009,7 @@ void Solver::computeForces(std::size_t i) {
     // Ring radius (axisymmetric) or 1 (plane strain). See ENERGY-COMPATIBLE FORCES.
     const double rI = axisymmetric_ ? xi.y : 1.0;
 
-    if (P.failed[i] == kDebris) {
+    if (P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) {
         acc_[i] = {};
         eDot_[i] = 0.0;
         return;
@@ -849,7 +1018,7 @@ void Solver::computeForces(std::size_t i) {
     double viscousHeating = 0.0;
     double artStressWork = 0.0;
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        if (P.failed[j] == kDebris) continue;
+        if (P.failed[j] == kDebris || forming(j)) continue;
         const Vec2 d = xi - P.pos[j];
         const double r2 = lengthSquared(d);
         if (r2 <= 0.0) continue;
@@ -1120,6 +1289,7 @@ Diagnostics Solver::diagnostics() const {
         d.maxSpeed = std::max(d.maxSpeed, length(v));
     }
     d.absorbed = absorbed_;
+    d.released = jetEnergy_; // shaped-charge jets (see formJets), plus the explosives below
     if (anyExplosive_)
         for (std::size_t i = 0; i < nReal_; ++i) {
             const Material& mat = materials_[particles_.material[i]];

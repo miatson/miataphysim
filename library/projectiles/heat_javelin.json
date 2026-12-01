@@ -27,7 +27,13 @@
       42.81,
       0
      ]
-    ]
+    ],
+    "jet": {
+     "tip_mps": 9000,
+     "tail_mps": 2000,
+     "mass_fraction": 0.2,
+     "radius_mm": 4.06
+    }
    },
    {
     "name": "Main charge explosive",
@@ -109,7 +115,13 @@
       334.87,
       0
      ]
-    ]
+    ],
+    "jet": {
+     "tip_mps": 7500,
+     "tail_mps": 2000,
+     "mass_fraction": 0.2,
+     "radius_mm": 1.75
+    }
    },
    {
     "name": "Precursor charge explosive",

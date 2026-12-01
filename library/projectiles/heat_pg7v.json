@@ -27,7 +27,13 @@
       24.67,
       0
      ]
-    ]
+    ],
+    "jet": {
+     "tip_mps": 7500,
+     "tail_mps": 2000,
+     "mass_fraction": 0.2,
+     "radius_mm": 2.45
+    }
    },
    {
     "name": "Main charge explosive",

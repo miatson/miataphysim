@@ -44,15 +44,19 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     const auto t0 = std::chrono::steady_clock::now();
     bool blewUp = false;
     unsigned long long steps = 0;
+    double firedAt = -1.0; // first explosive energy released (a fuze firing / impact initiation)
     while (!solver.finished()) {
         solver.step();
         recorder.update(solver);
         ++steps;
-        if (solver.diagnostics().maxSpeed > speedLimit) {
+        const armor::Diagnostics dn = solver.diagnostics();
+        if (firedAt < 0.0 && dn.released > 0.0) firedAt = solver.time();
+        if (dn.maxSpeed > speedLimit) {
             blewUp = true;
             break;
         }
     }
+    if (firedAt >= 0.0) std::printf("  explosive first released energy at t = %.2f us\n", firedAt * 1e6);
     const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     const armor::Diagnostics d1 = solver.diagnostics();
     const armor::Particles& P = solver.particles();

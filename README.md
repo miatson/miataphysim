@@ -815,12 +815,25 @@ instead of pushing a hole open. The fix needs finer particles along the jet path
 jet-penetration model fed by the simulated jet. Watching a HEAT run shows the jet forming
 and hitting; do not read the depth off it.
 
-In **2D slices** (tank cross-sections, angled shots) a round warhead becomes a wedge
-(a "linear" shaped charge), which makes a much slower jet. PG-7V in a slice: the fuze
-fires, but the fastest copper is only ~1.6 km/s (vs ~5–6 km/s straight on) and it barely
-enters the steel. **Fire HEAT straight on** (round mode) for a realistic jet. Fixed along
-the way: liner copper and detonation gas are never turned into flying debris (the jet used
-to "fall apart and turn into debris" on contact), and the fuze also feels a crushed nose.
+**Jet formation (programmed).** A 2D slice turns a cone into a wedge, which makes a slow
+jet (~1.6 km/s instead of ~8), and a jet only a particle or two wide forms poorly in any
+SPH run. So each round's liner has jet settings (`"jet": {"tip_mps", "tail_mps",
+"mass_fraction", "radius_mm"}`):
+- when the detonation reaches the apex, the collapse sweeps forward along the liner;
+- the apex-side 20% of the copper collapses onto the axis and squirts out of the liner
+  mouth, on the path of a stretching jet (tip ~7.5–9 km/s, tail 2 km/s, all as if from
+  the apex: the "virtual origin" of shaped-charge theory);
+- while it collapses it glides without touching anything, and it is released as ordinary
+  copper once the jet line has room for it. The rest of the liner stays with the explosive
+  and becomes the slow slug.
+
+The energy given to the jet is counted with the explosive's, so the energy check still
+closes. Check, PG-7V in a 2D slice into steel (1 mm spacing, 50 µs): the fuze fires at
+once, the jet leaves the liner, the copper stays ~80 mm wide, energy 0.98, and by 50 µs
+the steel along the shot line is empty for the first 30 mm. The final depth has not been
+measured yet. Also fixed: liner copper and detonation gas are never turned into flying
+debris, and the contact fuze notices touching bodies (they sit ~1.75 particle spacings
+apart).
 
 ## Known limitations
 
@@ -835,8 +848,9 @@ to "fall apart and turn into debris" on contact), and the fuze also feels a crus
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.
-- HEAT jets are only 1–2 particles wide at normal spacings and partly slip between the
-  target's particles, so HEAT penetration depths are not reliable yet.
+- HEAT jets are formed by a programmed collapse (tip/tail speeds per round from typical
+  published values), not from first principles. Final HEAT depths are not yet calibrated
+  against the published figures.
 - Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
   imposed, and impact initiation is a single pressure threshold. ERA explosive is a
   C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public

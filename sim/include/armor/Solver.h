@@ -124,6 +124,34 @@ private:
         double fireAt = -1.0;
     };
     std::vector<Fuze> fuzes_;
+    // Programmed jet formation (see Part::jetTip and Solver::formJets).
+    struct JetForm {
+        std::uint16_t body = 0;
+        double tip = 0.0, tail = 0.0, fraction = 0.2, radius = 2.5e-3;
+        Vec2 u{1.0, 0.0};            // flight direction (the charge's axis)
+        std::size_t apex = 0;        // particle at the liner's apex
+        double length = 0.0;         // liner extent along the axis, m
+        double start = -1.0;         // when the detonation reaches the apex (< 0 = not yet known)
+        double t0 = 0.0, T = 0.0;    // formation start and duration
+        double avo = 0.0;            // virtual origin (apex) along the axis, m
+        std::vector<double> tRel;    // when each jet particle is released (room on the jet line)
+        bool begun = false, done = false;
+        Vec2 c;                      // axis origin (fixed in space once begun)
+        std::vector<std::size_t> idx;            // jet particles
+        std::vector<double> a0, r0, rt, va0, vf; // per jet particle
+        std::vector<double> tS, Tc, aS;          // its own collapse start, duration, axial position then
+        std::vector<char> state;                 // 0 waiting, 1 collapsing, 2 released
+    };
+    std::vector<JetForm> jets_;
+    double jetEnergy_ = 0.0; // kinetic energy given to jets (counted with the explosives' energy)
+    std::vector<char> forming_; // jet particle still forming: interacts with nothing (see formJets)
+    bool forming(std::uint32_t j) const {
+        if (forming_.empty()) return false;
+        if (j >= nReal_) j = ghostSource_[j - nReal_]; // axis ghosts mirror real particles
+        return forming_[j] != 0;
+    }
+    void setupJets();
+    void formJets();
     bool fuzeTriggered_ = false;
 
     // Per-particle helpers, recomputed every step.
