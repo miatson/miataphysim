@@ -169,7 +169,7 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
         for (std::size_t k = 0; k < parts.size(); ++k) {
             const std::string path = "$.shape.parts[" + std::to_string(k) + "]";
             const json& pj = parts[k];
-            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group", "detonation"});
+            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group", "detonation", "liner"});
             AssemblyPart part;
             part.name = rd.text(rd.need(pj, path, "name"), path + ".name");
             const std::string pm = rd.text(rd.need(pj, path, "material"), path + ".material");
@@ -200,6 +200,10 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
                 part.fuzeDelay = dj.contains("delay_us") ? rd.number(dj["delay_us"], path + ".detonation.delay_us") * 1e-6 : 0.0;
                 if (part.fuzeDelay < 0.0) rd.fail(path + ".detonation.delay_us", "expected 0 or more");
                 part.detonationPoint = {dp[0].get<double>() * kMm, dp[1].get<double>() * kMm};
+            }
+            if (pj.contains("liner")) {
+                if (!pj["liner"].is_boolean()) rd.fail(path + ".liner", "expected true or false");
+                part.liner = pj["liner"].get<bool>();
             }
             item.parts.push_back(std::move(part));
         }
@@ -418,6 +422,7 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
             part.name = p.name + ": " + ap.name;
             part.material = ap.material;
             part.velocity = proj.velocity;
+            part.liner = ap.liner;
             PolygonShape upper, lower;
             for (const Vec2& v : ap.points) {
                 upper.points.push_back({nose + v.x, v.y});
@@ -535,6 +540,7 @@ std::string scenarioToJson(const ScenarioFile& file, std::span<const Material> m
         if (part.temperature != 293.15) pj["temperature_K"] = part.temperature;
         if (part.contactGroup >= 0) pj["contact_group"] = part.contactGroup;
         if (part.held) pj["held"] = true;
+        if (part.liner) pj["liner"] = true;
         if (part.detonationTime >= 0.0)
             pj["detonation"] = {{"time_us", part.detonationTime * 1e6},
                                 {"point_mm", {mm(part.detonationPoint.x), mm(part.detonationPoint.y)}}};

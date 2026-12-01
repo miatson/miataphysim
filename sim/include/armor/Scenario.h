@@ -79,6 +79,12 @@ struct Part {
     // the round (the bodies moving at the start) first touches anything else,
     // at `detonationPoint` carried along with the round. -1 = no contact fuze.
     double fuzeDelay = -1.0;
+    // SHAPED-CHARGE LINER: its particles are never turned into flying debris
+    // (2D slices), so a stretched, broken-up jet keeps punching like a real
+    // particulated jet instead of sticking to the first thing it touches.
+    // (Exempting it from fracture too was tried: the copper converging on the
+    // axis then ran away numerically.)
+    bool liner = false;
 };
 
 // Where a held body is held. Distances are measured perpendicular to the shot

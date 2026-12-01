@@ -111,6 +111,7 @@ private:
     std::string mountNote_;
     bool erode_ = false; // flying debris on (2D slices only)
     std::vector<char> projectileBody_; // bodies that start moving (never eroded)
+    std::vector<char> linerBody_;      // shaped-charge liners (never fail, see Part::liner)
     // Explosives: per body, whether it holds explosive and whether it has been set off.
     std::vector<char> explosiveBody_, initiatedBody_;
     bool anyExplosive_ = false;

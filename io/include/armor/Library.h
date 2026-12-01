@@ -55,6 +55,7 @@ struct AssemblyPart {
     // detonation starts (same frame as points).
     double fuzeDelay = -1.0;
     Vec2 detonationPoint;
+    bool liner = false; // shaped-charge liner (see Part::liner)
 };
 
 struct LibraryItem {

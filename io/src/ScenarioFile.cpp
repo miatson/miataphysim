@@ -165,7 +165,7 @@ ScenarioFile parseScenarioJson(const std::string& textIn, std::span<const Materi
     for (std::size_t k = 0; k < parts.size(); ++k) {
         const std::string path = "$.parts[" + std::to_string(k) + "]";
         const json& p = parts[k];
-        rd.onlyKeys(p, path, {"name", "material", "shape", "velocity_mps", "temperature_K", "contact_group", "held", "detonation"});
+        rd.onlyKeys(p, path, {"name", "material", "shape", "velocity_mps", "temperature_K", "contact_group", "held", "detonation", "liner"});
         Part part;
         part.name = rd.text(rd.need(p, path, "name"), path + ".name");
         const std::string mat = rd.text(rd.need(p, path, "material"), path + ".material");
@@ -181,6 +181,7 @@ ScenarioFile parseScenarioJson(const std::string& textIn, std::span<const Materi
             rd.fail(path + ".velocity_mps", "axisymmetric bodies can only move along the axis (y velocity must be 0)");
         if (p.contains("temperature_K")) part.temperature = rd.positive(p["temperature_K"], path + ".temperature_K");
         if (p.contains("held")) part.held = rd.boolean(p["held"], path + ".held");
+        if (p.contains("liner")) part.liner = rd.boolean(p["liner"], path + ".liner");
         if (p.contains("detonation")) {
             // timed fuze {"time_us": t, "point_mm": [x, y]} or contact fuze
             // {"on_contact_delay_us": d, "point_mm": [x, y]}

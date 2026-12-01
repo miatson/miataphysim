@@ -815,6 +815,13 @@ instead of pushing a hole open. The fix needs finer particles along the jet path
 jet-penetration model fed by the simulated jet. Watching a HEAT run shows the jet forming
 and hitting; do not read the depth off it.
 
+In **2D slices** (tank cross-sections, angled shots) a round warhead becomes a wedge
+(a "linear" shaped charge), which makes a much slower jet. PG-7V in a slice: the fuze
+fires, but the fastest copper is only ~1.6 km/s (vs ~5–6 km/s straight on) and it barely
+enters the steel. **Fire HEAT straight on** (round mode) for a realistic jet. Fixed along
+the way: liner copper and detonation gas are never turned into flying debris (the jet used
+to "fall apart and turn into debris" on contact), and the fuze also feels a crushed nose.
+
 ## Known limitations
 
 - Depth numbers need a WIDE target: radius at least ~10 projectile diameters. Narrow blocks

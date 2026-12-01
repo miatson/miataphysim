@@ -9,6 +9,7 @@
    {
     "name": "Main charge liner (copper, 45 deg, 3.0 mm)",
     "material": "copper_ofhc",
+    "liner": true,
     "points_mm": [
      [
       34.98,
@@ -90,6 +91,7 @@
    {
     "name": "Precursor charge liner (copper, 45 deg, 2.0 mm)",
     "material": "copper_ofhc",
+    "liner": true,
     "points_mm": [
      [
       329.64,

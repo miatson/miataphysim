@@ -9,6 +9,7 @@
    {
     "name": "Main charge liner (copper, 50 deg, 2.0 mm)",
     "material": "copper_ofhc",
+    "liner": true,
     "points_mm": [
      [
       19.94,

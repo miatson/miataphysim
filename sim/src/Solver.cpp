@@ -160,6 +160,9 @@ Solver::Solver(Scenario scenario, std::vector<Material> materials)
     projectileBody_.assign(65536, 0);
     for (std::size_t k = 0; k < scenario_.parts.size(); ++k)
         if (lengthSquared(scenario_.parts[k].velocity) > 0.0) projectileBody_[bodyId(scenario_, k)] = 1;
+    linerBody_.assign(65536, 0);
+    for (std::size_t k = 0; k < scenario_.parts.size(); ++k)
+        if (scenario_.parts[k].liner) linerBody_[bodyId(scenario_, k)] = 1;
     setupMounts();
     setupExplosives();
 }
@@ -221,7 +224,7 @@ void Solver::checkImpactInitiation() {
         if (!fuzeTriggered_) {
             const double r2 = 2.25 * scenario_.dx * scenario_.dx; // within 1.5 dx
             for (std::size_t i = 0; i < nReal_ && !fuzeTriggered_; ++i) {
-                if (!projectileBody_[P.part[i]] || P.failed[i] == kDebris) continue;
+                if (!projectileBody_[P.part[i]]) continue; // (a crushed nose may already be debris)
                 for (const std::uint32_t j : grid_.neighbors(i)) {
                     if (j >= nReal_ || projectileBody_[P.part[j]] || P.failed[j] == kDebris) continue;
                     if (lengthSquared(P.pos[i] - P.pos[j]) < r2) { fuzeTriggered_ = true; break; }
@@ -364,7 +367,8 @@ void Solver::stickDebris() {
     // with fewer than 2 solid neighbours within 1.5 dx its density estimate
     // breaks down (it showed pressure spikes of 40-85 GPa). Make it debris.
     for (std::size_t i = 0; i < nReal_; ++i) {
-        if (P.failed[i] == kDebris || lengthSquared(P.vel[i]) == 0.0) continue;
+        if (P.failed[i] == kDebris || lengthSquared(P.vel[i]) == 0.0 || linerBody_[P.part[i]] ||
+            materials_[P.material[i]].explosive) continue; // jets and detonation gas spread out by nature
         int solid = 0;
         for (const std::uint32_t j : grid_.neighbors(i)) {
             if (j == i || j >= nReal_ || P.failed[j] == kDebris) continue;

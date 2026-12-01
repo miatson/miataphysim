@@ -10,7 +10,7 @@
   "end_time_us": 120,
   "frames": 120,
   "parts": [
-    { "name": "Copper liner (60 deg cone, 2 mm)", "material": "copper_ofhc",
+    { "name": "Copper liner (60 deg cone, 2 mm)", "material": "copper_ofhc", "liner": true,
       "shape": { "type": "polygon", "points_mm": [[35.2, 0], [75, 23], [75, 20.69], [39.2, 0]] } },
     { "name": "Composition B charge", "material": "explosive_comp_b",
       "shape": { "type": "polygon", "points_mm": [[0, 0], [35.2, 0], [75, 23], [75, 25], [0, 25]] },

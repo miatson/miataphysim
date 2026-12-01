@@ -29,7 +29,7 @@ def charge(x0, cd, angle, t, length, tc, cb, name, delay, liner='copper_ofhc', c
     xa = xb - rl / math.tan(h)
     assert xa > x0 + 5, (name, 'liner apex behind the charge')
     parts = [
-        {"name": name + " liner (copper, %.0f deg, %.1f mm)" % (angle, t), "material": liner,
+        {"name": name + " liner (copper, %.0f deg, %.1f mm)" % (angle, t), "material": liner, "liner": True,
          "points_mm": [[r1(xa), 0], [r1(xb), r1(rl)], [r1(xb), r1(rl - t / math.cos(h))], [r1(xa + t / math.sin(h)), 0]]},
         {"name": name + " explosive", "material": expl,
          "points_mm": [[r1(x0), 0], [r1(xa), 0], [r1(xb), r1(rl)], [r1(x0), r1(rl)]],
