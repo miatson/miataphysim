@@ -298,6 +298,8 @@ void Solver::formJets() {
                 J.tRel.push_back(std::max(J.tS.back() + J.Tc.back(), time_ + std::min(0.7 * dx / dv, 3e-6)));
             }
             J.begun = true;
+            if (jetBody_.empty()) jetBody_.assign(65536, 0);
+            jetBody_[J.body] = 1;
         }
         const double tNext = time_ + dt_;
         bool allDone = true;
@@ -900,7 +902,7 @@ void Solver::computeStrainRates(std::size_t i) {
     }
     Mat2 gradAll, gradSame, mAll, mSame;
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        if (P.failed[j] == kDebris || forming(j)) continue;
+        if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
         const Vec2 d = xi - P.pos[j];
         const double r = length(d);
         if (r <= 0.0) continue;
@@ -1021,7 +1023,7 @@ void Solver::computeForces(std::size_t i) {
     double viscousHeating = 0.0;
     double artStressWork = 0.0;
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        if (P.failed[j] == kDebris || forming(j)) continue;
+        if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
         const Vec2 d = xi - P.pos[j];
         const double r2 = lengthSquared(d);
         if (r2 <= 0.0) continue;

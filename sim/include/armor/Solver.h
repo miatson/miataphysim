@@ -145,6 +145,18 @@ private:
     std::vector<JetForm> jets_;
     double jetEnergy_ = 0.0; // kinetic energy given to jets (counted with the explosives' energy)
     std::vector<char> forming_; // jet particle still forming: interacts with nothing (see formJets)
+    // Liner bodies whose jet has begun to form: explosive gas no longer pushes
+    // them. Real detonation gas is thin by then and hardly touches an 8 km/s
+    // copper jet; here each gas particle keeps the explosive's full mass, so it
+    // hit the stream like a heavy ball and scattered it.
+    std::vector<char> jetBody_;
+    bool gasJetDecoupled(std::size_t i, std::uint32_t j) const {
+        if (jetBody_.empty()) return false;
+        const Particles& P = particles_;
+        const bool ei = materials_[P.material[i]].explosive.has_value();
+        const bool ej = materials_[P.material[j]].explosive.has_value();
+        return (ei && jetBody_[P.part[j]]) || (ej && jetBody_[P.part[i]]);
+    }
     bool forming(std::uint32_t j) const {
         if (forming_.empty()) return false;
         if (j >= nReal_) j = ghostSource_[j - nReal_]; // axis ghosts mirror real particles

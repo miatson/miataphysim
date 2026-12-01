@@ -826,12 +826,16 @@ SPH run. So each round's liner has jet settings (`"jet": {"tip_mps", "tail_mps",
   from the liner's mouth), all as if from the apex (the "virtual origin" of shaped-charge
   theory);
 - while it collapses it glides without touching anything, and it is released as ordinary
-  copper once there is room on the stream (at most 3 µs later).
+  copper once there is room on the stream (at most 3 µs later);
+- once a liner starts forming, the explosive gas no longer pushes it. Real detonation gas
+  is thin by then and hardly touches an 8 km/s jet, but here each gas particle keeps the
+  explosive's full mass and hit the stream like a heavy ball. The gas still pushes the
+  casing, the nose and the armour.
 
 The energy given to the jet is counted with the explosive's, so the energy check still
 closes. Check, PG-7V in a 2D slice into steel (1 mm spacing, 50 µs): the fuze fires at
-once, the stream leaves the liner straight along the axis (0.8°), energy 0.96, and by 50 µs
-the steel along the shot line is empty for the first 40 mm. The final depth has not been
+once, the stream leaves the liner straight along the axis (0.0°), energy 0.98, and by 50 µs
+the steel along the shot line is empty for the first ~45 mm. The final depth has not been
 measured yet. Also fixed: liner copper and detonation gas are never turned into flying
 debris, and the contact fuze notices touching bodies (they sit ~1.75 particle spacings
 apart).
