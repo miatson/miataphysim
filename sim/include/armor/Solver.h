@@ -134,7 +134,6 @@ private:
         double start = -1.0;         // when the detonation reaches the apex (< 0 = not yet known)
         double t0 = 0.0, T = 0.0;    // formation start and duration
         double avo = 0.0;            // virtual origin (apex) along the axis, m
-        std::vector<double> tRel;    // when each jet particle is released (room on the jet line)
         bool begun = false, done = false;
         Vec2 c;                      // axis origin (fixed in space once begun)
         std::vector<std::size_t> idx;            // jet particles

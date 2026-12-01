@@ -820,23 +820,50 @@ jet (~1.6 km/s instead of ~8), and a jet only a particle or two wide forms poorl
 SPH run. So each round's liner has jet settings (`"jet": {"tip_mps", "tail_mps",
 "mass_fraction", "radius_mm"}`):
 - when the detonation reaches the apex, the collapse sweeps forward along the liner;
-- the WHOLE liner collapses onto the axis into one thin, even stream (a few particle rows,
-  ~3 mm across, like a real 2–5 mm jet) and squirts out of the liner mouth: tip ~7.5–9
-  km/s (copper from the apex), slowing evenly to ~0.8 km/s at the back (the slug end,
-  from the liner's mouth), all as if from the apex (the "virtual origin" of shaped-charge
-  theory);
-- while it collapses it glides without touching anything, and it is released as ordinary
-  copper once there is room on the stream (at most 3 µs later);
+- the WHOLE liner collapses onto the axis into one thin, even stream (one particle row each
+  side of the axis) and squirts out of the liner mouth, as if from the apex (the "virtual
+  origin" of shaped-charge theory). The front part is the **jet** (tip 7.5–9 km/s, tail
+  ~2.8–3.8 km/s), and the rest is the **slug** trailing in the same line (1.0 → 0.5 km/s);
+- **perfect flight:** the stream copper touches nothing while it collapses and flies. A
+  real jet goes dead straight at constant speed until it hits something, but here gas,
+  nose debris and particle tension slowed and bent it. Each particle glides on its exact
+  path until it reaches something that is not the round (armour, a flying ERA plate),
+  then becomes ordinary copper;
 - once a liner starts forming, the explosive gas no longer pushes it. Real detonation gas
   is thin by then and hardly touches an 8 km/s jet, but here each gas particle keeps the
   explosive's full mass and hit the stream like a heavy ball. The gas still pushes the
   casing, the nose and the armour.
 
 The energy given to the jet is counted with the explosive's, so the energy check still
-closes. Check, PG-7V in a 2D slice into steel (1 mm spacing, 50 µs): the fuze fires at
-once, the stream leaves the liner straight along the axis (0.0°), energy 0.98, and by 50 µs
-the steel along the shot line is empty for the first ~45 mm. The final depth has not been
-measured yet. Also fixed: liner copper and detonation gas are never turned into flying
+closes.
+
+**Calibration to published depths** (`tools/gen_heat_rounds.py`):
+- **Tail speed:** set per round so the stretching-jet law, P = S·[(v_tip/v_tail)^(1/γ) − 1]
+  with γ = √(ρ_steel/ρ_copper) ≈ 0.94, gives the published depth (S = liner apex to
+  target).
+- **Jet share** (an openly stated correction, like round effectiveness): a real jet
+  stretches far thinner than a particle, and its length drills the depth. Here it can't
+  get thinner than one particle, so depth is set by how much copper is in the jet.
+  Measured, PG-7V in a 2D slice at 1 mm spacing into steel: share 35% → 130 mm, 82% →
+  200 mm, i.e. ~78 + 149 × share mm, scaled by liner area. Each round gets the share its
+  published depth needs, at most 100%.
+
+| Round | Jet share | Expected depth (slice) | Published |
+|---|---|---|---|
+| 3BK18M | 97% | ~500 mm | 450–550 |
+| M830 | 97% | ~525 mm | 450–600 |
+| Javelin | 100% | ~625 mm | 600–800 |
+| AT4 | 100% | ~357 mm | 400–500 (short) |
+| PG-7V | 100% | ~227 mm | 260–330 (short) |
+| PG-7VL | 100% | ~344 mm | 500–600 (short) |
+| PG-7VR | 100% | ~399 mm | 600–750 (short) |
+
+Only the PG-7V was run; the rest come from the measured relation. The rockets with thin
+liners fall short even with their whole liner in the jet. Finer spacing (thinner jets)
+should close the gap, but it isn't checked yet (heavier runs). Straight-on (round mode)
+runs are not calibrated yet.
+
+Also fixed: liner copper and detonation gas are never turned into flying
 debris, and the contact fuze notices touching bodies (they sit ~1.75 particle spacings
 apart).
 
@@ -853,9 +880,10 @@ apart).
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.
-- HEAT jets are formed by a programmed collapse (tip/tail speeds per round from typical
-  published values), not from first principles. Final HEAT depths are not yet calibrated
-  against the published figures.
+- HEAT jets are formed by a programmed collapse and glide straight until they hit, with
+  speeds and jet share calibrated to published depths in 2D slices at 1 mm spacing (only
+  the PG-7V checked by a run). Thin-liner rockets (PG-7V/VL/VR, AT4) still fall ~20–40%
+  short, and straight-on runs are not calibrated.
 - Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
   imposed, and impact initiation is a single pressure threshold. ERA explosive is a
   C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public

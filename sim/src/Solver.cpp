@@ -248,26 +248,26 @@ void Solver::formJets() {
             for (std::size_t i = 0; i < nReal_; ++i)
                 if (P.part[i] == J.body) order.push_back({dot(P.pos[i] - c, J.u), i});
             std::sort(order.begin(), order.end());
-            const double jetMass = J.fraction * M;
-            double cum = 0.0;
-            for (const auto& [a, i] : order) {
-                if (cum >= jetMass * (1.0 - 1e-9)) break;
-                cum += P.mass[i];
+            for (const auto& [a, i] : order) { // the whole liner goes into the stream
                 J.idx.push_back(i);
                 J.a0.push_back(a);
                 J.r0.push_back(dot(P.pos[i] - c, n));
                 J.va0.push_back(dot(P.vel[i], J.u));
             }
-            // Speed by place in line (not by mass): an even stream, fastest copper
-            // from the apex, slowest (the slug end) from the liner's mouth.
-            // Thin: a few particle rows round the axis, like a real jet (2-5 mm).
+            // Speed by place in line (even): the first `fraction` of the copper
+            // (from the apex) is the JET, tip -> tail speed; the rest is the slow
+            // SLUG trailing in the same line (1000 -> 500 m/s), as in a real
+            // round. The tail speed is calibrated per round to the published
+            // depth (tools/gen_heat_rounds.py). One particle row each side of the
+            // axis: a perfect, thin stream.
             const std::size_t N = J.idx.size();
-            const int rows = std::clamp(static_cast<int>(std::lround(J.radius / dx)), 1, 3);
+            const double fj = std::clamp(J.fraction, 0.01, 1.0);
+            const double slugHi = std::min(1000.0, J.tail), slugLo = std::min(500.0, slugHi);
             for (std::size_t m = 0; m < N; ++m) {
                 const double place = N > 1 ? static_cast<double>(m) / static_cast<double>(N - 1) : 0.0;
-                J.vf.push_back(J.tip - (J.tip - J.tail) * place);
-                const double row = 0.5 + static_cast<double>(m % static_cast<std::size_t>(rows));
-                J.rt.push_back((J.r0[m] < 0.0 ? -1.0 : 1.0) * row * dx);
+                J.vf.push_back(place <= fj ? J.tip - (J.tip - J.tail) * place / fj
+                                           : slugHi - (slugHi - slugLo) * (place - fj) / std::max(1.0 - fj, 1e-9));
+                J.rt.push_back((J.r0[m] < 0.0 ? -1.0 : 1.0) * 0.5 * dx);
             }
             // PROGRESSIVE collapse, as in a real liner: the detonation sweeps from
             // the apex forward (~8 km/s along the axis), each piece of copper
@@ -283,19 +283,17 @@ void Solver::formJets() {
             const double a00 = J.a0.empty() ? 0.0 : J.a0.front();
             J.avo = a00;
             J.t0 = time_;
-            // Collapsing copper interacts with nothing (it glides along its path:
-            // pushing through gas and the rest of the liner built huge pressures
-            // that burst it on release) and is released once the jet line has
-            // room for it: ~0.7 dx behind the next faster piece.
+            // FLIGHT: the stream copper touches nothing while it collapses and flies
+            // (a real jet in flight goes dead straight at constant speed; here gas,
+            // nose debris and particle tension slowed and bent it). Each particle
+            // glides on its exact path until it reaches something that is not
+            // the round - armour, a flying ERA plate - and becomes ordinary copper.
             if (forming_.size() < nReal_) forming_.assign(nReal_, 0);
             for (std::size_t m = 0; m < J.idx.size(); ++m) {
                 J.tS.push_back(time_ + (J.a0[m] - a00) / 8000.0);
                 J.Tc.push_back(std::max(std::abs(J.r0[m] - J.rt[m]) / 2500.0, 1e-6));
                 J.aS.push_back(0.0);
                 J.state.push_back(0);
-                // (at most 3 us: the jet tip must be real material well before it hits)
-                const double dv = m > 0 ? std::max(J.vf[m - 1] - J.vf[m], 1.0) : 1e9;
-                J.tRel.push_back(std::max(J.tS.back() + J.Tc.back(), time_ + std::min(0.7 * dx / dv, 3e-6)));
             }
             J.begun = true;
             if (jetBody_.empty()) jetBody_.assign(65536, 0);
@@ -312,23 +310,28 @@ void Solver::formJets() {
                 J.aS[m] = dot(P.pos[i] - J.c, J.u);
                 J.r0[m] = dot(P.pos[i] - J.c, n);
                 J.va0[m] = dot(P.vel[i], J.u);
-                J.tRel[m] += time_ - J.tS[m];
                 J.tS[m] = time_;
                 J.state[m] = 1;
                 forming_[i] = 1;
             }
             const double tn = tNext - J.tS[m];
             const double tau = std::clamp(tn / J.Tc[m], 0.0, 1.0);
-            Vec2 v;
-            if (tNext < J.tRel[m]) {
-                // Blend from its own ballistic path onto the jet's path.
-                const double sm = tau * tau * (3.0 - 2.0 * tau);
-                const double aB = J.aS[m] + J.va0[m] * tn;
-                const double aX = J.avo + J.vf[m] * (tNext - J.t0);
-                const double a = aB + (aX - aB) * sm;
-                const double r = J.r0[m] + (J.rt[m] - J.r0[m]) * sm;
-                v = (J.c + J.u * a + n * r - P.pos[i]) * (1.0 / dt_);
-            } else {
+            // Blend from its own ballistic path onto the jet's path, then on it.
+            const double sm = tau * tau * (3.0 - 2.0 * tau);
+            const double aB = J.aS[m] + J.va0[m] * tn;
+            const double aX = J.avo + J.vf[m] * (tNext - J.t0);
+            const double a = aB + (aX - aB) * sm;
+            const double r = J.r0[m] + (J.rt[m] - J.r0[m]) * sm;
+            Vec2 v = (J.c + J.u * a + n * r - P.pos[i]) * (1.0 / dt_);
+            bool hit = false; // reached something that is not the round?
+            if (tau >= 1.0) {
+                const double r2 = 6.25 * dx * dx;
+                for (const std::uint32_t j : grid_.neighbors(i)) {
+                    if (j >= nReal_ || projectileBody_[P.part[j]] || P.failed[j] == kDebris || forming_[j]) continue;
+                    if (lengthSquared(P.pos[i] - P.pos[j]) < r2) { hit = true; break; }
+                }
+            }
+            if (hit) {
                 v = J.u * J.vf[m]; // released: from here on it is ordinary material
                 J.state[m] = 2;
                 forming_[i] = 0;

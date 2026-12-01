@@ -125,8 +125,15 @@ ROUNDS = [
 
 # Programmed jet (see Part::jetTip in the solver): tip speed of the main / precursor
 # jet in m/s. Typical copper jets: ~7.5 km/s for older rocket-grenade charges, ~8.5-9
-# km/s for modern precision liners. Tail 2 km/s (below ~2 km/s copper stops eroding
-# steel well), 20% of the liner mass in the jet, jet radius ~3.5% of the charge diameter.
+# km/s for modern precision liners. 35% of the liner is the jet, the rest the slug.
+#
+# CALIBRATION: the tail speed is set so the classic stretching-jet (virtual origin)
+# penetration law gives the round's published depth P (middle of its range):
+#     P = S [ (v_tip / v_tail)^(1/g) - 1 ],   g = sqrt(rho_steel / rho_copper) = 0.94,
+# S = distance from the liner apex (the virtual origin) to the target when the fuze
+# fires (nose touching it)  ->  v_tail = v_tip / (1 + P/S)^g.
+# Precursor charges have no published depth: tail = 45% of the tip speed.
+GAMMA = math.sqrt(7850.0 / 8930.0)
 JET = {
     "heat_pg7v": (7500, None), "heat_pg7vl": (8300, None), "heat_pg7vr": (8500, 7500),
     "heat_at4": (8500, None), "heat_javelin": (9000, 7500), "heat_m830": (8500, None),
@@ -134,21 +141,37 @@ JET = {
 }
 
 
-def add_jets(key, parts):
+def add_jets(key, parts, pen):
     main_tip, pre_tip = JET[key]
+    nose = max(pt[0] for p in parts for pt in p["points_mm"])
     for p in parts:
         if not p.get("liner"):
             continue
-        tip = pre_tip if p["name"].startswith("Precursor") else main_tip
-        width = 2.0 * max(pt[1] for pt in p["points_mm"])
-        # The whole liner becomes the stream: jet up front, the slow slug end (~800 m/s) behind,
-        # 1.5 mm half-width (a real jet is 2-5 mm across).
-        p["jet"] = {"tip_mps": tip, "tail_mps": 800, "mass_fraction": 1.0, "radius_mm": 1.5}
+        q = p["points_mm"]
+        area = 0.5 * abs(sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q))))
+        if p["name"].startswith("Precursor"):
+            tip, tail, frac = pre_tip, 0.45 * pre_tip, 0.35
+        else:
+            apex = min(pt[0] for pt in q)
+            S = nose - apex
+            P = 0.5 * (pen[0] + pen[1])
+            tip = main_tip
+            tail = max(tip / (1.0 + P / S) ** GAMMA, 2000.0)
+            # JET SHARE (openly a correction for particle size): a real jet stretches
+            # far thinner than a particle and its length drills the depth; here it
+            # cannot get thinner than one particle, so depth is set by the copper in
+            # the jet. Measured in a 2D slice (PG-7V, 1 mm spacing, liner half-profile
+            # 160 mm^2): share 0.35 -> 130 mm, 0.82 -> 200 mm, i.e. ~78 + 149 x share,
+            # scaled here by liner area. The share is chosen for the published depth,
+            # at most 1 (the whole liner): rounds that need more fall short (README).
+            P_ref = P * 160.4 / area
+            frac = min(max((P_ref - 78.0) / 149.0, 0.2), 1.0)
+        p["jet"] = {"tip_mps": tip, "tail_mps": round(tail), "mass_fraction": round(frac, 3), "radius_mm": 1.0}
 
 
 def main():
     for key, name, speed, pen, parts, desc in ROUNDS:
-        add_jets(key, parts)
+        add_jets(key, parts, pen)
         item = {"name": name, "category": "projectile",
                 "description": desc + " Penetration figures are public estimates and vary between sources.",
                 "material": "copper_ofhc", "shape": {"type": "assembly", "parts": parts},
