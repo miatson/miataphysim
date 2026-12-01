@@ -120,7 +120,19 @@ struct BuildSpec {
     double spacing = 0.5e-3;       // m
     double endTime = 50e-6;        // s
     std::vector<Placement> placements; // optional, see Placement
+    // ROUND EFFECTIVENESS (0..1, 1 = real): an openly artificial correction for
+    // 2D slices of tank armour. The strike speed is lowered so the round
+    // penetrates this fraction of what it really would (Odermatt's speed
+    // dependence, see effectiveSpeed). See README "Round effectiveness".
+    double roundEffectiveness = 1.0;
 };
+
+// The strike speed at which a long rod of density rhoProjectile penetrates the
+// fraction `effectiveness` of what it does at `speed` (m/s), from the speed
+// term of Odermatt's perforation equation, exp(-s^2/v^2), s^2 = (c0 + c1 BHN)
+// BHN / rho (tungsten constants, armour plate 260 BHN):
+//   v' = s / sqrt(s^2/v^2 - ln(effectiveness)).
+double effectiveSpeed(double speed, double rhoProjectile, double effectiveness);
 
 // True when the setup cannot be simulated as round bodies on an axis (angled
 // plates, moved/rotated items, or an assembly): it becomes a 2D slice.

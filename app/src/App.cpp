@@ -110,6 +110,11 @@ armor::BuildSpec App::builderSpec() const {
     }
     spec.obliquity = obliquityDeg_ * 3.14159265358979323846 / 180.0;
     spec.placements = placements_;
+    {
+        bool section = false;
+        for (const armor::ArmorLayer& l : spec.layers) section = section || l.item.shape == armor::ItemShape::Assembly;
+        spec.roundEffectiveness = roundEffAuto_ ? (section ? 0.65 : 1.0) : roundEffPct_ / 100.0;
+    }
     spec.placements.resize(spec.layers.size() + 1);
     if (autoResolution_) {
         spec.spacing = armor::suggestSpacing(spec);
@@ -133,6 +138,14 @@ std::string App::builderSummary() const {
     std::snprintf(buf, sizeof buf, "Projectile: %.3g g of %s, %.0f m/s -> kinetic energy %.3g J.\n", mass * 1e3,
                   pm.name.c_str(), spec.speed, 0.5 * mass * spec.speed * spec.speed);
     t += buf;
+    if (spec.roundEffectiveness < 1.0) {
+        std::snprintf(buf, sizeof buf,
+                      "Round effectiveness %.0f%% (artificial 2D correction): the simulation fires it at %.0f m/s so it "
+                      "penetrates %.0f%% of what it really would.\n",
+                      100.0 * spec.roundEffectiveness, armor::effectiveSpeed(spec.speed, pm.density0, spec.roundEffectiveness),
+                      100.0 * spec.roundEffectiveness);
+        t += buf;
+    }
     double areal = 0.0, total = 0.0;
     for (const armor::ArmorLayer& l : spec.layers) {
         areal += materials_[static_cast<std::size_t>(l.material)].density0 * l.thickness;
@@ -935,6 +948,15 @@ void App::drawBuilder() {
     materialCombo("Material##proj", projMaterial_, materials_);
     ImGui::SliderFloat("Speed (m/s)##proj", &projSpeed_, 10.0f, 3000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
     helpMarker("Rifle bullets: 800-950 m/s. Tank long rods: 1500-1700 m/s. Space debris: 2000-7000 m/s (needs fine spacing).");
+    ImGui::Checkbox("Round effectiveness: automatic", &roundEffAuto_);
+    helpMarker("An openly ARTIFICIAL correction for tank cross-sections. A 2D slice treats the rod as an endless slab, "
+               "so NERA and reactive armour cannot bend, yaw and shatter it as they do a real round rod, and rods "
+               "get through armour that really stops them. With 'automatic', a run against a tank cross-section "
+               "lowers the strike speed so the round penetrates 65% of what it really would (that makes up for "
+               "NERA counted at ~0.95x steel instead of ~1.4x, and the slab rod doing ~15% better than a real rod). "
+               "Other runs stay at 100% (real). Untick to set your own value.");
+    if (!roundEffAuto_)
+        ImGui::SliderFloat("Effectiveness (%)", &roundEffPct_, 30.0f, 100.0f, "%.0f");
 
     // Armour layers
     ImGui::Spacing();

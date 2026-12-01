@@ -1020,7 +1020,10 @@ void Solver::integrate(std::size_t i) {
                 P.spallTime[i] = 0.0;
             }
             const double resolvable = std::max(kernel_.h() / mat.soundSpeed(mat.density0), scenario_.settings.spallIncubationTime);
-            if (P.damage[i] >= 1.0) {
+            if (P.damage[i] >= 1.0 || (!mat.explosive && P.rho[i] < 0.5 * mat.density0)) {
+                // Damage, or a solid stretched to twice its volume: torn apart
+                // (a thin rubber layer can be pulled this far between plates
+                // and then run away numerically).
                 P.failed[i] = kDuctile;
             } else if (P.temperature[i] >= mat.meltTemperature()) {
                 P.failed[i] = kMelted;

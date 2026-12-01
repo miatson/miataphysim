@@ -153,6 +153,8 @@ private:
     std::vector<armor::Vec2> ghost_;                 // projectile outline before it was moved
     std::string mountWarning_;
     float tankRangeKm_ = 2.0f; // Details > Tank check
+    bool roundEffAuto_ = true;   // 65% for tank cross-sections, 100% otherwise
+    float roundEffPct_ = 100.0f; // used when not automatic
     float spacingMm_ = 0.5f;
     float endTimeUs_ = 50.0f;
     bool autoResolution_ = true;

@@ -40,8 +40,10 @@ double Material::pressure(double density, double energy) const {
         const double rho0c2 = density0 * mg->c0 * mg->c0;
         const double eta = 1.0 - density0 / density;
         if (eta <= 0.0) {
-            // Tension / expansion: linear part only.
-            return rho0c2 * eta + mg->gamma0 * density0 * energy;
+            // Tension / expansion: linear part only, capped at the Us-up fit's
+            // cohesive limit rho0 c0^2 / (4 s) (eta grows without bound as the
+            // material stretches; a torn rubber particle once pulled at -300 GPa).
+            return rho0c2 * std::max(eta, -0.25 / mg->s) + mg->gamma0 * density0 * energy;
         }
         const double e = clampCompression(eta, mg->s);
         const double denom = 1.0 - mg->s * e;

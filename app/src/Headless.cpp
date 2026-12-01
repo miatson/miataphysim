@@ -74,6 +74,14 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
                     solver.heldParticleCount(), d1.absorbed, 100.0 * d1.absorbed / (d0.kinetic + d0.internal));
     if (!solver.mountNote().empty()) std::printf("  note: %s\n", solver.mountNote().c_str());
     if (d1.released > 0.0) std::printf("  explosives: %.3g J of chemical energy released\n", d1.released);
+    if (blewUp) { // where it went wrong: the fastest particle
+        std::size_t f = 0;
+        for (std::size_t i = 0; i < solver.particleCount(); ++i)
+            if (armor::lengthSquared(P.vel[i]) > armor::lengthSquared(P.vel[f])) f = i;
+        std::printf("  fastest particle %zu: material %u, part %u, failed %u, at (%.1f, %.1f) mm, rho %.0f, p %.3g Pa\n", f,
+                    unsigned(P.material[f]), unsigned(P.part[f]), unsigned(P.failed[f]), P.pos[f].x * 1e3,
+                    P.pos[f].y * 1e3, P.rho[f], P.pressure[f]);
+    }
     std::printf("  max plastic strain %.3f, max temperature %.0f K, max pressure now %.2f GPa\n", maxEp, maxT,
                 maxP / 1e9);
 

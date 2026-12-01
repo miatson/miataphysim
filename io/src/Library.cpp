@@ -66,6 +66,14 @@ double projectileLength(const LibraryItem& p) { return p.shape == ItemShape::Rod
 
 } // namespace
 
+double effectiveSpeed(double speed, double rhoProjectile, double effectiveness) {
+    if (effectiveness >= 1.0 || effectiveness <= 0.0 || speed <= 0.0) return speed;
+    const double bhn = 260.0;
+    const double s2 = (134.5 - 0.148 * bhn) * bhn / rhoProjectile; // (km/s)^2
+    const double v = speed / 1000.0;
+    return 1000.0 * std::sqrt(s2 / (s2 / (v * v) - std::log(effectiveness)));
+}
+
 double projectileVolume(const LibraryItem& p) {
     const double r = 0.5 * p.diameter, pi = 3.14159265358979323846;
     if (p.shape != ItemShape::Rod) return 4.0 / 3.0 * pi * r * r * r;
@@ -318,7 +326,8 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
     Part proj;
     proj.name = p.name;
     proj.material = spec.projectileMaterial;
-    proj.velocity = {spec.speed, 0.0};
+    proj.velocity = {effectiveSpeed(spec.speed, materials[static_cast<std::size_t>(spec.projectileMaterial)].density0,
+                                    spec.roundEffectiveness), 0.0};
     double tail = nose;
     if (p.shape == ItemShape::Rod) {
         tail = nose - p.length;
@@ -343,6 +352,12 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
     std::snprintf(buf, sizeof buf, "%.0f m/s%s, %zu layer(s).", spec.speed,
                   axi ? ", straight on (axisymmetric)" : ", oblique (plane-strain slice)", spec.layers.size());
     out.description = std::string("Built in the app: ") + p.name + " at " + buf;
+    if (spec.roundEffectiveness < 1.0) {
+        char eff[160];
+        std::snprintf(eff, sizeof eff, " Round effectiveness %.0f%%: strike speed lowered to %.0f m/s (artificial 2D correction).",
+                      100.0 * spec.roundEffectiveness, proj.velocity.x);
+        out.description += eff;
+    }
 
     const double py = axi ? 0.5 * spec.spacing : 0.0;
     Vec2 tailProbe{tail + 0.5 * spec.spacing, py}, backProbe{lastBack - 0.5 * spec.spacing, py};
