@@ -1,0 +1,163 @@
+{
+ "name": "M830 HEAT-MP-T (120 mm HEATFS, USA)",
+ "category": "projectile",
+ "description": "US 120 mm tank HEAT round (Abrams), 1140 m/s, fin-stabilised: a thick steel body around a ~100 mm copper-lined charge and a long stand-off spike with the fuze in its tip. Usually quoted at 450-600 mm of armour steel. Fins are not modelled. Reconstruction (octol modelled as Composition B). Penetration figures are public estimates and vary between sources.",
+ "material": "copper_ofhc",
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Main charge liner (copper, 45 deg, 3.0 mm)",
+    "material": "copper_ofhc",
+    "points_mm": [
+     [
+      39.29,
+      0
+     ],
+     [
+      160.0,
+      50.0
+     ],
+     [
+      160.0,
+      46.75
+     ],
+     [
+      47.13,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Main charge explosive",
+    "material": "explosive_comp_b",
+    "points_mm": [
+     [
+      0.0,
+      0
+     ],
+     [
+      39.29,
+      0
+     ],
+     [
+      160.0,
+      50.0
+     ],
+     [
+      0.0,
+      50.0
+     ]
+    ],
+    "detonation": {
+     "delay_us": 0,
+     "point_mm": [
+      0.0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Main charge casing",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -10.0,
+      0
+     ],
+     [
+      0.0,
+      0
+     ],
+     [
+      0.0,
+      50.0
+     ],
+     [
+      160.0,
+      50.0
+     ],
+     [
+      160.0,
+      56.0
+     ],
+     [
+      -10.0,
+      56.0
+     ]
+    ]
+   },
+   {
+    "name": "Ogive (steel)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      160.0,
+      56.0
+     ],
+     [
+      230.0,
+      20
+     ],
+     [
+      230.0,
+      16.0
+     ],
+     [
+      160.0,
+      52.0
+     ]
+    ]
+   },
+   {
+    "name": "Stand-off spike (steel tube)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      230.0,
+      20
+     ],
+     [
+      415.0,
+      20
+     ],
+     [
+      415.0,
+      16.0
+     ],
+     [
+      230.0,
+      16.0
+     ]
+    ]
+   },
+   {
+    "name": "Spike tip / fuze",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      415.0,
+      0
+     ],
+     [
+      430.0,
+      0
+     ],
+     [
+      430.0,
+      20
+     ],
+     [
+      415.0,
+      20
+     ]
+    ]
+   }
+  ]
+ },
+ "speed_mps": 1140,
+ "estimate_range_mm": [
+  450,
+  600
+ ]
+}

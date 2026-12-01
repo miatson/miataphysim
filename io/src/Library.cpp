@@ -36,6 +36,10 @@ struct ItemReader {
         if (!v.is_number() || !(v.get<double>() > 0.0)) fail(path, "expected a positive number");
         return v.get<double>();
     }
+    double number(const json& v, const std::string& path) const {
+        if (!v.is_number()) fail(path, "expected a number");
+        return v.get<double>();
+    }
     std::string text(const json& v, const std::string& path) const {
         if (!v.is_string()) fail(path, "expected a string");
         return v.get<std::string>();
@@ -62,7 +66,7 @@ std::string readFile(const std::filesystem::path& p) {
 
 // Half-height of the projectile across the shot line (its "radius").
 double projectileHalfHeight(const LibraryItem& p) { return 0.5 * p.diameter; }
-double projectileLength(const LibraryItem& p) { return p.shape == ItemShape::Rod ? p.length : p.diameter; }
+double projectileLength(const LibraryItem& p) { return p.shape == ItemShape::Sphere ? p.diameter : p.length; }
 
 } // namespace
 
@@ -74,7 +78,41 @@ double effectiveSpeed(double speed, double rhoProjectile, double effectiveness) 
     return 1000.0 * std::sqrt(s2 / (s2 / (v * v) - std::log(effectiveness)));
 }
 
+namespace {
+// Volume of a half-profile polygon spun round the x axis (Pappus): 2 pi |int y dA|.
+double revolvedVolume(const std::vector<Vec2>& q) {
+    double s = 0.0;
+    for (std::size_t i = 0; i < q.size(); ++i) {
+        const Vec2 a = q[i], b = q[(i + 1) % q.size()];
+        s += (a.x * b.y - b.x * a.y) * (a.y + b.y);
+    }
+    return 2.0 * 3.14159265358979323846 * std::abs(s) / 6.0;
+}
+double polygonArea(const std::vector<Vec2>& q) {
+    double s = 0.0;
+    for (std::size_t i = 0; i < q.size(); ++i) s += q[i].x * q[(i + 1) % q.size()].y - q[(i + 1) % q.size()].x * q[i].y;
+    return 0.5 * std::abs(s);
+}
+double polygonPerimeter(const std::vector<Vec2>& q) {
+    double s = 0.0;
+    for (std::size_t i = 0; i < q.size(); ++i) s += length(q[(i + 1) % q.size()] - q[i]);
+    return s;
+}
+} // namespace
+
+double projectileMass(const LibraryItem& p, int material, std::span<const Material> materials) {
+    if (p.shape != ItemShape::Assembly) return materials[static_cast<std::size_t>(material)].density0 * projectileVolume(p);
+    double m = 0.0;
+    for (const AssemblyPart& a : p.parts) m += materials[static_cast<std::size_t>(a.material)].density0 * revolvedVolume(a.points);
+    return m;
+}
+
 double projectileVolume(const LibraryItem& p) {
+    if (p.shape == ItemShape::Assembly) {
+        double v = 0.0;
+        for (const AssemblyPart& a : p.parts) v += revolvedVolume(a.points);
+        return v;
+    }
     const double r = 0.5 * p.diameter, pi = 3.14159265358979323846;
     if (p.shape != ItemShape::Rod) return 4.0 / 3.0 * pi * r * r * r;
     return pi * r * r * (p.length - p.noseLength + p.noseLength / 3.0);
@@ -131,7 +169,7 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
         for (std::size_t k = 0; k < parts.size(); ++k) {
             const std::string path = "$.shape.parts[" + std::to_string(k) + "]";
             const json& pj = parts[k];
-            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group"});
+            rd.onlyKeys(pj, path, {"name", "material", "points_mm", "group", "detonation"});
             AssemblyPart part;
             part.name = rd.text(rd.need(pj, path, "name"), path + ".name");
             const std::string pm = rd.text(rd.need(pj, path, "material"), path + ".material");
@@ -152,17 +190,39 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
                 y0 = std::min(y0, v.y); y1 = std::max(y1, v.y);
                 part.points.push_back(v);
             }
+            if (pj.contains("detonation")) {
+                if (item.category != ItemCategory::Projectile) rd.fail(path + ".detonation", "only a projectile's charge has a fuze");
+                const json& dj = pj["detonation"];
+                rd.onlyKeys(dj, path + ".detonation", {"delay_us", "point_mm"});
+                const json& dp = rd.need(dj, path + ".detonation", "point_mm");
+                if (!dp.is_array() || dp.size() != 2 || !dp[0].is_number() || !dp[1].is_number())
+                    rd.fail(path + ".detonation.point_mm", "expected [x, y]");
+                part.fuzeDelay = dj.contains("delay_us") ? rd.number(dj["delay_us"], path + ".detonation.delay_us") * 1e-6 : 0.0;
+                if (part.fuzeDelay < 0.0) rd.fail(path + ".detonation.delay_us", "expected 0 or more");
+                part.detonationPoint = {dp[0].get<double>() * kMm, dp[1].get<double>() * kMm};
+            }
             item.parts.push_back(std::move(part));
         }
-        for (AssemblyPart& part : item.parts)
-            for (Vec2& v : part.points) v.x -= x0; // front at x = 0
-        item.thickness = x1 - x0;
-        item.width = y1 - y0;
+        if (item.category == ItemCategory::Projectile) {
+            // HEAT round: half profile above the axis, nose moved to x = 0.
+            if (y0 < -1e-9) rd.fail("$.shape.parts", "a projectile assembly is the half profile above the axis (y >= 0)");
+            for (AssemblyPart& part : item.parts) {
+                for (Vec2& v : part.points) v.x -= x1;
+                part.detonationPoint.x -= x1;
+            }
+            item.diameter = 2.0 * y1;
+            item.length = x1 - x0;
+        } else {
+            for (AssemblyPart& part : item.parts)
+                for (Vec2& v : part.points) v.x -= x0; // front at x = 0
+            item.thickness = x1 - x0;
+            item.width = y1 - y0;
+        }
     } else {
         rd.fail("$.shape.type", "unknown shape \"" + type + "\" (sphere, rod, plate, assembly)");
     }
-    if (item.category == ItemCategory::Projectile && (item.shape == ItemShape::Plate || item.shape == ItemShape::Assembly))
-        rd.fail("$.shape.type", "a projectile must be a sphere or a rod");
+    if (item.category == ItemCategory::Projectile && item.shape == ItemShape::Plate)
+        rd.fail("$.shape.type", "a projectile must be a sphere, a rod or an assembly (HEAT round)");
     if (item.category == ItemCategory::Armor && item.shape != ItemShape::Plate && item.shape != ItemShape::Assembly)
         rd.fail("$.shape.type", "armour must be a plate or an assembly");
     if (root.contains("speed_mps")) item.speed = rd.positive(root["speed_mps"], "$.speed_mps");
@@ -208,8 +268,18 @@ double suggestSpacing(const BuildSpec& spec) {
     double feature = spec.projectile.diameter / 20.0;
     double area = 0.0; // cross-section area in the simulated half/slice
     const double r = projectileHalfHeight(spec.projectile);
-    area += spec.projectile.shape == ItemShape::Rod ? spec.projectile.length * (axi ? r : 2 * r)
-                                                     : 3.14159265 * r * r * (axi ? 0.5 : 1.0);
+    if (spec.projectile.shape == ItemShape::Assembly) {
+        // HEAT round: resolve its thinnest piece (the liner) with ~3 particles.
+        feature = 1e9;
+        for (const AssemblyPart& a : spec.projectile.parts) {
+            const double ap = polygonArea(a.points);
+            feature = std::min(feature, 2.0 * ap / std::max(polygonPerimeter(a.points), 1e-12) / 3.0);
+            area += ap * (axi ? 1.0 : 2.0);
+        }
+    } else {
+        area += spec.projectile.shape == ItemShape::Rod ? spec.projectile.length * (axi ? r : 2 * r)
+                                                         : 3.14159265 * r * r * (axi ? 0.5 : 1.0);
+    }
     for (const ArmorLayer& l : spec.layers) {
         feature = std::min(feature, l.thickness / 8.0);
         area += l.thickness * (axi ? 0.5 : 1.0) * l.item.width;
@@ -228,7 +298,14 @@ double suggestEndTime(const BuildSpec& spec) {
     const double c = std::cos(spec.obliquity);
     for (std::size_t k = 0; k < spec.layers.size(); ++k)
         distance += (spec.layers[k].thickness + (k ? spec.layers[k].gapBefore : 0.0)) / c;
-    const double t = 1.5 * distance / std::max(spec.speed, 1.0) + 5e-6;
+    double speed = spec.speed, extra = 5e-6;
+    if (spec.projectile.shape == ItemShape::Assembly) {
+        // HEAT: the jet does the work (~3 km/s on average through armour),
+        // after the fuze delays and ~30 us for the liner to collapse.
+        speed = std::max(speed, 3000.0);
+        for (const AssemblyPart& a : spec.projectile.parts) extra = std::max(extra, a.fuzeDelay + 30e-6);
+    }
+    const double t = 1.5 * distance / std::max(speed, 1.0) + extra;
     return std::round(std::clamp(t, 5e-6, 1500e-6) / 1e-6) * 1e-6;
 }
 
@@ -329,7 +406,37 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
     proj.velocity = {effectiveSpeed(spec.speed, materials[static_cast<std::size_t>(spec.projectileMaterial)].density0,
                                     spec.roundEffectiveness), 0.0};
     double tail = nose;
-    if (p.shape == ItemShape::Rod) {
+    std::vector<Part> projParts;
+    if (p.shape == ItemShape::Assembly) {
+        // HEAT round: each piece of the half profile; in a slice also its mirror
+        // image below the axis, bonded to it (one body per piece, so the
+        // explosive can push the liner but not pull it).
+        proj.velocity = {spec.speed, 0.0}; // the jet's speed does not come from the flight speed
+        tail = nose - p.length;
+        for (const AssemblyPart& ap : p.parts) {
+            Part part;
+            part.name = p.name + ": " + ap.name;
+            part.material = ap.material;
+            part.velocity = proj.velocity;
+            PolygonShape upper, lower;
+            for (const Vec2& v : ap.points) {
+                upper.points.push_back({nose + v.x, v.y});
+                lower.points.push_back({nose + v.x, -v.y});
+            }
+            if (ap.fuzeDelay >= 0.0) {
+                part.fuzeDelay = ap.fuzeDelay;
+                part.detonationPoint = {nose + ap.detonationPoint.x, ap.detonationPoint.y};
+            }
+            part.shape = upper;
+            if (!axi) part.contactGroup = nextGroup++;
+            projParts.push_back(part);
+            if (!axi) {
+                part.shape = lower;
+                part.detonationPoint.y = -part.detonationPoint.y;
+                projParts.push_back(part);
+            }
+        }
+    } else if (p.shape == ItemShape::Rod) {
         tail = nose - p.length;
         if (p.noseLength > 0.0) { // pointed nose: cylinder + cone as one polygon
             const double shoulder = nose - p.noseLength;
@@ -345,14 +452,18 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
         proj.shape = DiscShape{{nose - r, 0.0}, r};
     }
     // The projectile first: where shapes overlap, the earlier part wins.
-    s.parts.insert(s.parts.begin(), proj);
+    if (projParts.empty()) projParts.push_back(proj);
+    const std::size_t nProj = projParts.size();
+    s.parts.insert(s.parts.begin(), projParts.begin(), projParts.end());
 
     s.name = p.name + " -> " + spec.layers[0].item.name + (spec.layers.size() > 1 ? " (+ more layers)" : "");
     char buf[160];
     std::snprintf(buf, sizeof buf, "%.0f m/s%s, %zu layer(s).", spec.speed,
                   axi ? ", straight on (axisymmetric)" : ", oblique (plane-strain slice)", spec.layers.size());
     out.description = std::string("Built in the app: ") + p.name + " at " + buf;
-    if (spec.roundEffectiveness < 1.0) {
+    if (p.shape == ItemShape::Assembly)
+        out.description += " Shaped charge: the fuze fires it when the round touches the target.";
+    else if (spec.roundEffectiveness < 1.0) {
         char eff[160];
         std::snprintf(eff, sizeof eff, " Round effectiveness %.0f%%: strike speed lowered to %.0f m/s (artificial 2D correction).",
                       100.0 * spec.roundEffectiveness, proj.velocity.x);
@@ -379,9 +490,9 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
         }
         if (probe) *probe = pivot + rotate(*probe - pivot, pl.angle) + offset;
     };
-    if (!spec.placements.empty()) place(0, 1, spec.placements[0], &tailProbe, true);
+    if (!spec.placements.empty()) place(0, nProj, spec.placements[0], &tailProbe, true);
     for (std::size_t k = 0; k < layerParts.size() && k + 1 < spec.placements.size(); ++k)
-        place(layerParts[k].first + 1, layerParts[k].second + 1, spec.placements[k + 1],
+        place(layerParts[k].first + nProj, layerParts[k].second + nProj, spec.placements[k + 1],
               k + 1 == layerParts.size() ? &backProbe : nullptr, false);
 
     out.probes.push_back({"projectile tail", tailProbe, {ProbeQuantity::PositionX, ProbeQuantity::VelocityX}});
@@ -426,6 +537,9 @@ std::string scenarioToJson(const ScenarioFile& file, std::span<const Material> m
         if (part.held) pj["held"] = true;
         if (part.detonationTime >= 0.0)
             pj["detonation"] = {{"time_us", part.detonationTime * 1e6},
+                                {"point_mm", {mm(part.detonationPoint.x), mm(part.detonationPoint.y)}}};
+        else if (part.fuzeDelay >= 0.0)
+            pj["detonation"] = {{"on_contact_delay_us", part.fuzeDelay * 1e6},
                                 {"point_mm", {mm(part.detonationPoint.x), mm(part.detonationPoint.y)}}};
         parts.push_back(pj);
     }

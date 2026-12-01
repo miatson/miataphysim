@@ -768,6 +768,47 @@ state and the impact-initiation pressure (4–6 GPa) are approximate.
   (8.5 MJ released) and the back face flies out at ~200 m/s with spall starting, but a
   scab had not fully separated by 60 µs. HESH scabbing is not confirmed yet.
 
+### HEAT and HEAT-FS rounds
+
+Shaped-charge rounds are library projectiles too (**Build your own > Projectile**). Each
+one is an *assembly* of pieces with their own materials: copper liner, explosive, steel
+casing, and nose cap or stand-off spike. They are drawn as the half profile above the
+axis, spun round the axis for straight-on shots and mirrored for 2D slices.
+
+- **Contact fuze:** the charge goes off when any part of the round first touches
+  something that was not moving, wherever you drag the round. It starts at the back of the
+  charge on the axis. Tandem rounds fire the precursor at once and the main charge after
+  a delay (`"detonation": {"delay_us": d, "point_mm": [x, y]}` in the item;
+  `"on_contact_delay_us"` in a scenario file).
+- **Round effectiveness** (the artificial KE correction) is not applied: a jet's speed
+  comes from the explosive, not from the flight speed.
+- **Tank check** shows the published penetration but no verdict: the tank estimates are
+  for long rods, and tank fronts are credited with much more against HEAT.
+
+| Round | Type | Speed | Published penetration (armour steel) |
+|---|---|---|---|
+| PG-7V (RPG-7) | rocket grenade, 85 mm | 250 m/s | 260–330 mm |
+| PG-7VL 'Luch' (RPG-7) | rocket grenade, 93 mm | 250 m/s | 500–600 mm |
+| PG-7VR 'Resume' (RPG-7) | tandem, 105 mm | 200 m/s | 600–750 mm behind ERA |
+| AT4 | single-shot launcher, 84 mm | 285 m/s | 400–500 mm |
+| FGM-148 Javelin | tandem missile, 127 mm | 150 m/s | 600–800 mm behind ERA |
+| M830 HEAT-MP-T | 120 mm tank HEAT-FS | 1140 m/s | 450–600 mm |
+| 3BK18M | 125 mm tank HEAT-FS | 905 m/s | 450–550 mm |
+
+`tools/gen_heat_rounds.py` builds them from a few public figures (calibre, charge
+diameter, liner angle and wall, charge length, stand-off). Real designs are secret, so
+these are reconstructions of the right size and layout. Stand-ins: every charge is
+Composition B (no octol, LX-14 or A-IX-1 yet; LX-14 and octol are a bit stronger), and
+every liner is copper. Fins, rocket motors and guidance are not modelled.
+
+**Check, PG-7V into a steel block (straight on):** the contact fuze fires, the charge burns fully
+(2.3 MJ) and the liner forms a jet. It gets **~160 mm** deep: 159 mm at 0.75 mm spacing,
+157 mm at 0.5 mm (energy 0.97). Published figures are 260–330 mm, so simulated HEAT
+penetration is currently **only about half of real**. It is not a resolution problem (the
+same depth at both spacings). Likely causes: the copper jet breaking up too early (fracture
+model) and the reconstructed liner geometry. Treat HEAT depths as low for now; this is
+the next thing to fix.
+
 ## Known limitations
 
 - Depth numbers need a WIDE target: radius at least ~10 projectile diameters. Narrow blocks
@@ -781,6 +822,8 @@ state and the impact-initiation pressure (4–6 GPa) are approximate.
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.
+- HEAT jets currently get about half the published depth (PG-7V: ~160 mm vs 260–330 mm),
+  the same at two spacings.
 - Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
   imposed, and impact initiation is a single pressure threshold. ERA explosive is a
   C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public

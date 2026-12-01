@@ -189,6 +189,17 @@ void Solver::setupExplosives() {
         const Part& part = scenario_.parts[k];
         if (part.detonationTime >= 0.0 && materials_[static_cast<std::size_t>(part.material)].explosive)
             initiateBody(bodyId(scenario_, k), part.detonationTime, part.detonationPoint);
+        if (part.fuzeDelay >= 0.0 && materials_[static_cast<std::size_t>(part.material)].explosive) {
+            const std::uint16_t body = bodyId(scenario_, k);
+            std::size_t ref = 0;
+            double best = 1e300;
+            for (std::size_t i = 0; i < nReal_; ++i) {
+                if (particles_.part[i] != body) continue;
+                const double d2 = lengthSquared(particles_.pos[i] - part.detonationPoint);
+                if (d2 < best) { best = d2; ref = i; }
+            }
+            if (best < 1e300) fuzes_.push_back({body, part.fuzeDelay, ref});
+        }
     }
 }
 
@@ -205,6 +216,23 @@ void Solver::initiateBody(std::uint16_t body, double t0, Vec2 x0) {
 
 void Solver::checkImpactInitiation() {
     const Particles& P = particles_;
+    if (!fuzes_.empty()) {
+        // Contact fuze: the round touches anything that was not moving at the start.
+        if (!fuzeTriggered_) {
+            const double r2 = 2.25 * scenario_.dx * scenario_.dx; // within 1.5 dx
+            for (std::size_t i = 0; i < nReal_ && !fuzeTriggered_; ++i) {
+                if (!projectileBody_[P.part[i]] || P.failed[i] == kDebris) continue;
+                for (const std::uint32_t j : grid_.neighbors(i)) {
+                    if (j >= nReal_ || projectileBody_[P.part[j]] || P.failed[j] == kDebris) continue;
+                    if (lengthSquared(P.pos[i] - P.pos[j]) < r2) { fuzeTriggered_ = true; break; }
+                }
+            }
+            if (fuzeTriggered_)
+                for (Fuze& f : fuzes_) f.fireAt = time_ + f.delay;
+        }
+        for (const Fuze& f : fuzes_)
+            if (f.fireAt >= 0.0 && time_ >= f.fireAt && !initiatedBody_[f.body]) initiateBody(f.body, f.fireAt, P.pos[f.ref]);
+    }
     for (std::size_t i = 0; i < nReal_; ++i) {
         const std::uint16_t b = P.part[i];
         if (!explosiveBody_[b] || initiatedBody_[b]) continue;

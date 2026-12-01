@@ -1,0 +1,244 @@
+{
+ "name": "FGM-148 Javelin tandem (127 mm, USA)",
+ "category": "projectile",
+ "description": "Fire-and-forget missile, 127 mm TANDEM warhead: a small precursor for reactive armour, then the main LX-14 (HMX) charge with a copper liner. Usually attacks the roof (top attack); here it hits whatever you aim it at. Often quoted at 600-800 mm of armour steel after reactive armour. Flight ~150 m/s. Reconstruction: sizes, delay (200 us) and the explosive (LX-14 is stronger than the Composition B used here) are estimates. Penetration figures are public estimates and vary between sources.",
+ "material": "copper_ofhc",
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Main charge liner (copper, 45 deg, 3.0 mm)",
+    "material": "copper_ofhc",
+    "points_mm": [
+     [
+      34.98,
+      0
+     ],
+     [
+      175.0,
+      58.0
+     ],
+     [
+      175.0,
+      54.75
+     ],
+     [
+      42.81,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Main charge explosive",
+    "material": "explosive_comp_b",
+    "points_mm": [
+     [
+      0.0,
+      0
+     ],
+     [
+      34.98,
+      0
+     ],
+     [
+      175.0,
+      58.0
+     ],
+     [
+      0.0,
+      58.0
+     ]
+    ],
+    "detonation": {
+     "delay_us": 200,
+     "point_mm": [
+      0.0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Main charge casing",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -4.0,
+      0
+     ],
+     [
+      0.0,
+      0
+     ],
+     [
+      0.0,
+      58.0
+     ],
+     [
+      175.0,
+      58.0
+     ],
+     [
+      175.0,
+      61.0
+     ],
+     [
+      -4.0,
+      61.0
+     ]
+    ]
+   },
+   {
+    "name": "Precursor charge liner (copper, 45 deg, 2.0 mm)",
+    "material": "copper_ofhc",
+    "points_mm": [
+     [
+      329.64,
+      0
+     ],
+     [
+      390.0,
+      25.0
+     ],
+     [
+      390.0,
+      22.84
+     ],
+     [
+      334.87,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Precursor charge explosive",
+    "material": "explosive_comp_b",
+    "points_mm": [
+     [
+      315.0,
+      0
+     ],
+     [
+      329.64,
+      0
+     ],
+     [
+      390.0,
+      25.0
+     ],
+     [
+      315.0,
+      25.0
+     ]
+    ],
+    "detonation": {
+     "delay_us": 0,
+     "point_mm": [
+      315.0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Precursor charge casing",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      313.0,
+      0
+     ],
+     [
+      315.0,
+      0
+     ],
+     [
+      315.0,
+      25.0
+     ],
+     [
+      390.0,
+      25.0
+     ],
+     [
+      390.0,
+      27.0
+     ],
+     [
+      313.0,
+      27.0
+     ]
+    ]
+   },
+   {
+    "name": "Body between the charges",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      175.0,
+      61.0
+     ],
+     [
+      313.0,
+      27.0
+     ],
+     [
+      313.0,
+      25.0
+     ],
+     [
+      175.0,
+      59.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose cap",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      390.0,
+      27.0
+     ],
+     [
+      440.0,
+      10.0
+     ],
+     [
+      440.0,
+      8.0
+     ],
+     [
+      390.0,
+      25.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose tip / fuze",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      440.0,
+      0
+     ],
+     [
+      450.0,
+      0
+     ],
+     [
+      450.0,
+      10.0
+     ],
+     [
+      440.0,
+      10.0
+     ]
+    ]
+   }
+  ]
+ },
+ "speed_mps": 150,
+ "estimate_range_mm": [
+  600,
+  800
+ ]
+}

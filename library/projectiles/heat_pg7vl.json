@@ -1,0 +1,141 @@
+{
+ "name": "PG-7VL 'Luch' (RPG-7, USSR 1977)",
+ "category": "projectile",
+ "description": "93 mm RPG-7 grenade with a better liner and longer stand-off; usually quoted at 500-600 mm of armour steel. Reconstruction of the right size; details are estimates (explosive modelled as Composition B). Penetration figures are public estimates and vary between sources.",
+ "material": "copper_ofhc",
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Main charge liner (copper, 50 deg, 2.5 mm)",
+    "material": "copper_ofhc",
+    "points_mm": [
+     [
+      18.86,
+      0
+     ],
+     [
+      110.0,
+      42.5
+     ],
+     [
+      110.0,
+      39.74
+     ],
+     [
+      24.77,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Main charge explosive",
+    "material": "explosive_comp_b",
+    "points_mm": [
+     [
+      0.0,
+      0
+     ],
+     [
+      18.86,
+      0
+     ],
+     [
+      110.0,
+      42.5
+     ],
+     [
+      0.0,
+      42.5
+     ]
+    ],
+    "detonation": {
+     "delay_us": 0,
+     "point_mm": [
+      0.0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Main charge casing",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -3.0,
+      0
+     ],
+     [
+      0.0,
+      0
+     ],
+     [
+      0.0,
+      42.5
+     ],
+     [
+      110.0,
+      42.5
+     ],
+     [
+      110.0,
+      45.0
+     ],
+     [
+      -3.0,
+      45.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose cap",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      110.0,
+      45.0
+     ],
+     [
+      260.0,
+      9.0
+     ],
+     [
+      260.0,
+      7.0
+     ],
+     [
+      110.0,
+      43.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose tip / fuze",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      260.0,
+      0
+     ],
+     [
+      270.0,
+      0
+     ],
+     [
+      270.0,
+      9.0
+     ],
+     [
+      260.0,
+      9.0
+     ]
+    ]
+   }
+  ]
+ },
+ "speed_mps": 250,
+ "estimate_range_mm": [
+  500,
+  600
+ ]
+}

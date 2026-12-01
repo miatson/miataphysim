@@ -75,6 +75,10 @@ struct Part {
     // past the explosive's initiation pressure (impact, like reactive armour).
     double detonationTime = -1.0;
     Vec2 detonationPoint;
+    // CONTACT FUZE (HEAT rounds): >= 0 sets the charge off this long (s) after
+    // the round (the bodies moving at the start) first touches anything else,
+    // at `detonationPoint` carried along with the round. -1 = no contact fuze.
+    double fuzeDelay = -1.0;
 };
 
 // Where a held body is held. Distances are measured perpendicular to the shot

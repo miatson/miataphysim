@@ -1,0 +1,141 @@
+{
+ "name": "AT4 HEAT (84 mm, Sweden)",
+ "category": "projectile",
+ "description": "Single-shot 84 mm launcher (US M136): an octol-filled shaped charge, ~285 m/s. Usually quoted at 400-500 mm of armour steel. Reconstruction (octol modelled as Composition B, which is a little weaker). Penetration figures are public estimates and vary between sources.",
+ "material": "copper_ofhc",
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Main charge liner (copper, 45 deg, 2.5 mm)",
+    "material": "copper_ofhc",
+    "points_mm": [
+     [
+      28.43,
+      0
+     ],
+     [
+      125.0,
+      40.0
+     ],
+     [
+      125.0,
+      37.29
+     ],
+     [
+      34.96,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "Main charge explosive",
+    "material": "explosive_comp_b",
+    "points_mm": [
+     [
+      0.0,
+      0
+     ],
+     [
+      28.43,
+      0
+     ],
+     [
+      125.0,
+      40.0
+     ],
+     [
+      0.0,
+      40.0
+     ]
+    ],
+    "detonation": {
+     "delay_us": 0,
+     "point_mm": [
+      0.0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Main charge casing",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -3.0,
+      0
+     ],
+     [
+      0.0,
+      0
+     ],
+     [
+      0.0,
+      40.0
+     ],
+     [
+      125.0,
+      40.0
+     ],
+     [
+      125.0,
+      42.5
+     ],
+     [
+      -3.0,
+      42.5
+     ]
+    ]
+   },
+   {
+    "name": "Nose cap",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      125.0,
+      42.5
+     ],
+     [
+      225.0,
+      9.0
+     ],
+     [
+      225.0,
+      7.0
+     ],
+     [
+      125.0,
+      40.5
+     ]
+    ]
+   },
+   {
+    "name": "Nose tip / fuze",
+    "material": "aluminium_6061",
+    "points_mm": [
+     [
+      225.0,
+      0
+     ],
+     [
+      235.0,
+      0
+     ],
+     [
+      235.0,
+      9.0
+     ],
+     [
+      225.0,
+      9.0
+     ]
+    ]
+   }
+  ]
+ },
+ "speed_mps": 285,
+ "estimate_range_mm": [
+  400,
+  500
+ ]
+}

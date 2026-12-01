@@ -20,7 +20,14 @@
 // Shapes: "sphere" (diameter_mm), "rod" (length_mm, diameter_mm, optional
 // nose_length_mm: a pointed conical nose that is part of the length),
 // "plate" (thickness_mm, width_mm = diameter of a round plate in axisymmetric
-// mode, height of the slice in plane strain).
+// mode, height of the slice in plane strain), "assembly" (parts: polygons with
+// their own materials - armour cross-sections, or HEAT rounds).
+//
+// A projectile ASSEMBLY (HEAT / shaped-charge round) is given as the HALF
+// profile above its axis (y >= 0, x along the flight, nose at the largest x).
+// It is spun round the axis in axisymmetric runs and mirrored in 2D slices.
+// A charge can have a contact fuze: "detonation": {"delay_us": d,
+// "point_mm": [x, y]} sets it off d us after the round touches the target.
 // -----------------------------------------------------------------------------
 #include <filesystem>
 #include <span>
@@ -44,6 +51,10 @@ struct AssemblyPart {
     int material = 0;
     int group = -1;
     std::vector<Vec2> points;
+    // Projectile charges: contact fuze delay (s, < 0 = none) and where the
+    // detonation starts (same frame as points).
+    double fuzeDelay = -1.0;
+    Vec2 detonationPoint;
 };
 
 struct LibraryItem {
@@ -64,6 +75,7 @@ struct LibraryItem {
     bool depletedUranium = false;
     // Armour standing in for a real tank's front: published estimates of its
     // protection against long rods, in mm of armour steel (RHA equivalent).
+    // (Projectiles: published penetration into armour steel, e.g. of a HEAT round.)
     double estimateLow = 0.0, estimateHigh = 0.0; // m; 0 = not a tank estimate
     bool isTankEstimate() const { return estimateHigh > 0.0; }
     // Assembly: a cross-section made of several pieces (always simulated as a
@@ -71,8 +83,11 @@ struct LibraryItem {
     std::vector<AssemblyPart> parts;
 };
 
-// Volume of a projectile item (m^3), counting a rod's conical nose.
+// Volume of a projectile item (m^3), counting a rod's conical nose (an
+// assembly: all its pieces spun round the axis).
 double projectileVolume(const LibraryItem& p);
+// Mass (kg): material density x volume, or each piece's own for an assembly.
+double projectileMass(const LibraryItem& p, int material, std::span<const Material> materials);
 // A rod's working length for long-rod formulas: a cone counts a third of its
 // length (equal volume).
 double rodWorkingLength(const LibraryItem& p);

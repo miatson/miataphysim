@@ -114,6 +114,16 @@ private:
     // Explosives: per body, whether it holds explosive and whether it has been set off.
     std::vector<char> explosiveBody_, initiatedBody_;
     bool anyExplosive_ = false;
+    // Contact fuzes (HEAT rounds): charge body, delay, the particle that carries
+    // the detonation point along, and when it fires (< 0 = not triggered yet).
+    struct Fuze {
+        std::uint16_t body;
+        double delay;
+        std::size_t ref;
+        double fireAt = -1.0;
+    };
+    std::vector<Fuze> fuzes_;
+    bool fuzeTriggered_ = false;
 
     // Per-particle helpers, recomputed every step.
     std::vector<double> planarMass_;    // mass per unit depth / per radian (see Solver.cpp)

@@ -113,7 +113,9 @@ armor::BuildSpec App::builderSpec() const {
     {
         bool section = false;
         for (const armor::ArmorLayer& l : spec.layers) section = section || l.item.shape == armor::ItemShape::Assembly;
-        spec.roundEffectiveness = roundEffAuto_ ? (section ? 0.65 : 1.0) : roundEffPct_ / 100.0;
+        // (KE rods only: a HEAT jet's speed does not come from the flight speed.)
+        const bool heat = spec.projectile.shape == armor::ItemShape::Assembly;
+        spec.roundEffectiveness = heat ? 1.0 : roundEffAuto_ ? (section ? 0.65 : 1.0) : roundEffPct_ / 100.0;
     }
     spec.placements.resize(spec.layers.size() + 1);
     if (autoResolution_) {
@@ -132,12 +134,33 @@ std::string App::builderSummary() const {
     if (spec.layers.empty()) return "Add an armour layer.";
     const armor::Material& pm = materials_[static_cast<std::size_t>(spec.projectileMaterial)];
     const bool rod = spec.projectile.shape == armor::ItemShape::Rod;
-    const double mass = pm.density0 * armor::projectileVolume(spec.projectile);
+    const double mass = armor::projectileMass(spec.projectile, spec.projectileMaterial, materials_);
     char buf[512];
     std::string t;
-    std::snprintf(buf, sizeof buf, "Projectile: %.3g g of %s, %.0f m/s -> kinetic energy %.3g J.\n", mass * 1e3,
-                  pm.name.c_str(), spec.speed, 0.5 * mass * spec.speed * spec.speed);
-    t += buf;
+    if (spec.projectile.shape == armor::ItemShape::Assembly) {
+        double charge = 0.0;
+        for (const armor::AssemblyPart& a : spec.projectile.parts)
+            if (materials_[static_cast<std::size_t>(a.material)].explosive) {
+                armor::LibraryItem one;
+                one.shape = armor::ItemShape::Assembly;
+                one.parts = {a};
+                charge += armor::projectileMass(one, a.material, materials_);
+            }
+        std::snprintf(buf, sizeof buf,
+                      "HEAT round: warhead %.2f kg modelled (%.2f kg of explosive), %.0f m/s. The charge fires on contact and "
+                      "squeezes its metal liner into a jet (tip ~7-10 km/s); the round's own speed hardly matters.\n",
+                      mass, charge, spec.speed);
+        t += buf;
+        if (spec.projectile.estimateHigh > 0.0) {
+            std::snprintf(buf, sizeof buf, "Published penetration: %.0f-%.0f mm of armour steel (public figures; they vary).\n",
+                          spec.projectile.estimateLow * 1e3, spec.projectile.estimateHigh * 1e3);
+            t += buf;
+        }
+    } else {
+        std::snprintf(buf, sizeof buf, "Projectile: %.3g g of %s, %.0f m/s -> kinetic energy %.3g J.\n", mass * 1e3,
+                      pm.name.c_str(), spec.speed, 0.5 * mass * spec.speed * spec.speed);
+        t += buf;
+    }
     if (spec.roundEffectiveness < 1.0) {
         std::snprintf(buf, sizeof buf,
                       "Round effectiveness %.0f%% (artificial 2D correction): the simulation fires it at %.0f m/s so it "
@@ -946,7 +969,10 @@ void App::drawBuilder() {
         }
         ImGui::EndCombo();
     }
-    materialCombo("Material##proj", projMaterial_, materials_);
+    if (lib.projectiles[static_cast<std::size_t>(projItem_)].shape == armor::ItemShape::Assembly)
+        ImGui::TextDisabled("HEAT round: liner, explosive and casing materials are built in.");
+    else
+        materialCombo("Material##proj", projMaterial_, materials_);
     ImGui::SliderFloat("Speed (m/s)##proj", &projSpeed_, 10.0f, 3000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
     helpMarker("Rifle bullets: 800-950 m/s. Tank long rods: 1500-1700 m/s. Space debris: 2000-7000 m/s (needs fine spacing).");
     ImGui::Checkbox("Round effectiveness: automatic", &roundEffAuto_);
@@ -1233,6 +1259,18 @@ void App::drawTankCheck() {
     if (lib.projectiles.empty()) return;
     const armor::LibraryItem& p = lib.projectiles[static_cast<std::size_t>(std::clamp(projItem_, 0, static_cast<int>(lib.projectiles.size()) - 1))];
     const armor::Material& pm = materials_[static_cast<std::size_t>(projMaterial_)];
+    if (p.shape == armor::ItemShape::Assembly) {
+        char pen[96] = "";
+        if (p.estimateHigh > 0.0)
+            std::snprintf(pen, sizeof pen, " (published penetration %.0f-%.0f mm of armour steel)", p.estimateLow * 1e3,
+                          p.estimateHigh * 1e3);
+        ImGui::TextWrapped("%s is a HEAT (shaped-charge) round%s. The long-rod formula used here does not apply to it, and "
+                           "the tank estimates in this table are for long rods: real tank fronts are credited with much "
+                           "more protection against HEAT (NERA and reactive armour work best against jets). To see it, "
+                           "fire it at armour in Build your own.",
+                           p.name.c_str(), pen);
+        return;
+    }
     if (p.shape != armor::ItemShape::Rod || pm.key != "tungsten_wha") {
         ImGui::TextWrapped("Pick a long rod in tungsten alloy as the projectile (Simulate > Build your own), e.g. one "
                            "of the APFSDS rounds, and this compares it with modern tank fronts.");
@@ -1434,7 +1472,8 @@ void App::rebuildPreview() {
             return;
         }
         previewItem_.assign(preview_.scenario.parts.size(), 0);
-        std::size_t at = 1;
+        std::size_t at = 0; // the projectile's parts come first (a HEAT round has several)
+        while (at < previewItem_.size() && armor::lengthSquared(preview_.scenario.parts[at].velocity) > 0.0) ++at;
         for (std::size_t k = 0; k < spec.layers.size(); ++k) {
             const std::size_t n = spec.layers[k].item.shape == armor::ItemShape::Assembly ? spec.layers[k].item.parts.size() : 1;
             for (std::size_t j = 0; j < n && at < previewItem_.size(); ++j) previewItem_[at++] = static_cast<int>(k + 1);
