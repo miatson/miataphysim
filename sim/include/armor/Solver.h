@@ -9,6 +9,7 @@
 // Each step() advances the simulation by an automatically chosen time step
 // (typically 10-100 nanoseconds). See Solver.cpp for the equations.
 // -----------------------------------------------------------------------------
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -47,6 +48,7 @@ public:
     double smoothingLength() const { return kernel_.h(); }
 
     std::size_t particleCount() const { return nReal_; }
+    unsigned threadCount() const { return pool_.size(); }
     const Particles& particles() const { return particles_; }
     // Write access, for setting custom initial conditions (e.g. a velocity
     // field) before the first step. Don't add or remove particles.
@@ -67,6 +69,10 @@ public:
     // too close to a body's edge for it to be held).
     std::size_t heldParticleCount() const { return held_.size(); }
     const std::string& mountNote() const { return mountNote_; }
+    // Wall seconds spent in each part of step(), for profiling.
+    static constexpr std::array<const char*, 7> kPhaseNames{"derived", "neighbours", "forces", "debris+mounts",
+                                                            "strain rates", "integrate", "filter+dt"};
+    const std::array<double, 7>& phaseSeconds() const { return phaseSeconds_; }
 
 private:
     void setupMounts();
@@ -127,6 +133,7 @@ private:
     double time_ = 0.0;
     double dt_ = 0.0;
     std::uint64_t steps_ = 0;
+    std::array<double, 7> phaseSeconds_{};
 };
 
 } // namespace armor

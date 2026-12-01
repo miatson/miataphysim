@@ -1,5 +1,6 @@
 #include "armor/NeighborGrid.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace armor {
@@ -74,14 +75,21 @@ void NeighborGrid::build(std::span<const Vec2> positions, double radius, ThreadP
         }
     };
 
-    // Pass 1: count neighbours per particle.
+    // Pass 1: search once, keeping up to kScratch neighbours per particle in a
+    // scratch slab (the search was ~1/3 of each step and used to run twice).
+    constexpr std::size_t kScratch = 48;
     start_.resize(n + 1);
     std::vector<std::uint32_t>& counts = count_;
     counts.assign(n, 0);
+    scratch_.resize(n * kScratch);
     pool.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) {
             std::uint32_t c = 0;
-            forEachNeighbor(i, [&](std::uint32_t) { ++c; });
+            std::uint32_t* out = scratch_.data() + i * kScratch;
+            forEachNeighbor(i, [&](std::uint32_t j) {
+                if (c < kScratch) out[c] = j;
+                ++c;
+            });
             counts[i] = c;
         }
     });
@@ -90,12 +98,17 @@ void NeighborGrid::build(std::span<const Vec2> positions, double radius, ThreadP
         start_[i + 1] = start_[i] + counts[i];
     }
 
-    // Pass 2: write them.
+    // Pass 2: copy into the compact list; only crowded particles search again.
     list_.resize(start_[n]);
     pool.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) {
             std::size_t w = start_[i];
-            forEachNeighbor(i, [&](std::uint32_t j) { list_[w++] = j; });
+            if (counts[i] <= kScratch) {
+                const std::uint32_t* in = scratch_.data() + i * kScratch;
+                std::copy(in, in + counts[i], list_.begin() + static_cast<std::ptrdiff_t>(w));
+            } else {
+                forEachNeighbor(i, [&](std::uint32_t j) { list_[w++] = j; });
+            }
         }
     });
 }

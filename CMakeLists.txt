@@ -36,6 +36,13 @@ endfunction()
 include(FetchContent)
 find_package(Threads REQUIRED)
 
+# Whole-program optimisation in Release (inlines material/kernel calls across files).
+include(CheckIPOSupported)
+check_ipo_supported(RESULT MIATAPHYSIM_IPO OUTPUT MIATAPHYSIM_IPO_MSG)
+if(MIATAPHYSIM_IPO)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+endif()
+
 # ---- maths + solver: standard library only ----
 add_subdirectory(core)
 add_subdirectory(sim)

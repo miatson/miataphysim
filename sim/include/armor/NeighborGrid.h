@@ -44,6 +44,7 @@ private:
     std::vector<std::uint32_t> count_;
     std::vector<std::size_t> start_;         // size n + 1
     std::vector<std::uint32_t> list_;
+    std::vector<std::uint32_t> scratch_;     // n x kScratch, reused between builds
 };
 
 } // namespace armor

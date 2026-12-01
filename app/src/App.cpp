@@ -312,6 +312,7 @@ void App::startSimulation() {
     probeStatus_.clear();
     SimulationRun* r = run.get();
     run->thread = std::thread([r, scenario, mats = materials_, probes, probeInterval]() mutable {
+        armor::lowerThreadPriority(); // keep the window and the PC responsive during a run
         const auto start = std::chrono::steady_clock::now();
         auto elapsed = [&] {
             return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

@@ -1,6 +1,7 @@
 #include "armor/Solver.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <stdexcept>
 
@@ -375,6 +376,12 @@ void Solver::step() {
         return;
     }
     const std::size_t n = nReal_;
+    auto mark = std::chrono::steady_clock::now();
+    auto lap = [&](int phase) {
+        const auto now = std::chrono::steady_clock::now();
+        phaseSeconds_[static_cast<std::size_t>(phase)] += std::chrono::duration<double>(now - mark).count();
+        mark = now;
+    };
 
     // 1. Per-particle quantities that neighbours will need.
     planarMass_.resize(n);
@@ -385,6 +392,7 @@ void Solver::step() {
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) computeDerived(i);
     });
+    lap(0);
 
     // 2. Mirror particles across the axis (axisymmetric only).
     if (axisymmetric_) {
@@ -393,6 +401,7 @@ void Solver::step() {
 
     // 3. Who is near whom.
     grid_.build(particles_.pos, kernel_.support(), pool_);
+    lap(1);
 
     // 3b. Every few steps, clean up accumulated density noise.
     const int filterEvery = scenario_.settings.densityFilterInterval;
@@ -402,6 +411,7 @@ void Solver::step() {
 
     // 4. Time step from the CFL condition.
     dt_ = std::min(stableTimeStep(), scenario_.endTime - time_);
+    lap(6);
 
     // 5. SEMI-IMPLICIT (SYMPLECTIC) EULER - the same idea as in the rigid-body
     //    engine, applied to the velocity <-> stress pair:
@@ -419,6 +429,7 @@ void Solver::step() {
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) computeForces(i);
     });
+    lap(2);
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) kick(i);
     });
@@ -429,9 +440,11 @@ void Solver::step() {
         const Vec2 v = particles_.vel[ghostSource_[k]];
         particles_.vel[n + k] = {v.x, -v.y};
     }
+    lap(3);
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) computeStrainRates(i);
     });
+    lap(4);
 
     // 6. Advance everything else (ghosts are discarded; rebuilt next step).
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
@@ -439,6 +452,7 @@ void Solver::step() {
     });
     particles_.resize(n);
     if (anyExplosive_) checkImpactInitiation();
+    lap(5);
 
     time_ += dt_;
     ++steps_;
@@ -848,7 +862,8 @@ void Solver::computeForces(std::size_t i) {
         // That feedback blew up the axis row in the Taylor bar test.
         if (samePart && artStressEps_ > 0.0 && j < nReal_) {
             const double f = kernel_.W(r) / wAtSpacing_;
-            const double fn = std::pow(f, s.artStressN);
+            const double f2 = f * f; // the default n = 4 without pow (it ran for every pair)
+            const double fn = s.artStressN == 4 ? f2 * f2 : std::pow(f, s.artStressN);
             const SymTensor R = (artStress_[i] + artStress_[j]) * (fn * pairWeight);
             T += R;
             // Its work must enter the energy equation like any other pair

@@ -25,6 +25,10 @@
 
 namespace armor {
 
+// Run the calling thread at below-normal priority: a long simulation then
+// yields to whatever else the PC is doing (it still gets every idle core).
+void lowerThreadPriority();
+
 class ThreadPool {
 public:
     explicit ThreadPool(unsigned threadCount = 0) {
@@ -86,6 +90,7 @@ private:
     }
 
     void workerLoop(unsigned index) {
+        lowerThreadPriority();
         std::uint64_t seen = 0;
         for (;;) {
             std::unique_lock lock(mutex_);
