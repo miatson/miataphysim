@@ -249,23 +249,25 @@ void Solver::formJets() {
                 if (P.part[i] == J.body) order.push_back({dot(P.pos[i] - c, J.u), i});
             std::sort(order.begin(), order.end());
             const double jetMass = J.fraction * M;
-            double cum = 0.0, rmax = 0.0;
+            double cum = 0.0;
             for (const auto& [a, i] : order) {
-                if (cum >= jetMass) break;
-                const double mid = (cum + 0.5 * P.mass[i]) / jetMass; // 0 = tip .. 1 = tail
+                if (cum >= jetMass * (1.0 - 1e-9)) break;
                 cum += P.mass[i];
-                const double r = dot(P.pos[i] - c, n);
                 J.idx.push_back(i);
                 J.a0.push_back(a);
-                J.r0.push_back(r);
+                J.r0.push_back(dot(P.pos[i] - c, n));
                 J.va0.push_back(dot(P.vel[i], J.u));
-                J.vf.push_back(J.tip - (J.tip - J.tail) * std::min(mid, 1.0));
-                rmax = std::max(rmax, std::abs(r));
             }
-            const double rIn = 0.5 * dx, rOut = std::max(J.radius, rIn);
-            for (std::size_t m = 0; m < J.idx.size(); ++m) {
-                const double f = rmax > 0.0 ? std::abs(J.r0[m]) / rmax : 0.0;
-                J.rt.push_back((J.r0[m] < 0.0 ? -1.0 : 1.0) * (rIn + f * (rOut - rIn)));
+            // Speed by place in line (not by mass): an even stream, fastest copper
+            // from the apex, slowest (the slug end) from the liner's mouth.
+            // Thin: a few particle rows round the axis, like a real jet (2-5 mm).
+            const std::size_t N = J.idx.size();
+            const int rows = std::clamp(static_cast<int>(std::lround(J.radius / dx)), 1, 3);
+            for (std::size_t m = 0; m < N; ++m) {
+                const double place = N > 1 ? static_cast<double>(m) / static_cast<double>(N - 1) : 0.0;
+                J.vf.push_back(J.tip - (J.tip - J.tail) * place);
+                const double row = 0.5 + static_cast<double>(m % static_cast<std::size_t>(rows));
+                J.rt.push_back((J.r0[m] < 0.0 ? -1.0 : 1.0) * row * dx);
             }
             // PROGRESSIVE collapse, as in a real liner: the detonation sweeps from
             // the apex forward (~8 km/s along the axis), each piece of copper
@@ -291,8 +293,9 @@ void Solver::formJets() {
                 J.Tc.push_back(std::max(std::abs(J.r0[m] - J.rt[m]) / 2500.0, 1e-6));
                 J.aS.push_back(0.0);
                 J.state.push_back(0);
+                // (at most 3 us: the jet tip must be real material well before it hits)
                 const double dv = m > 0 ? std::max(J.vf[m - 1] - J.vf[m], 1.0) : 1e9;
-                J.tRel.push_back(std::max(J.tS.back() + J.Tc.back(), time_ + 0.7 * dx / dv));
+                J.tRel.push_back(std::max(J.tS.back() + J.Tc.back(), time_ + std::min(0.7 * dx / dv, 3e-6)));
             }
             J.begun = true;
         }

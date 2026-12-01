@@ -141,7 +141,9 @@ def add_jets(key, parts):
             continue
         tip = pre_tip if p["name"].startswith("Precursor") else main_tip
         width = 2.0 * max(pt[1] for pt in p["points_mm"])
-        p["jet"] = {"tip_mps": tip, "tail_mps": 2000, "mass_fraction": 0.2, "radius_mm": round(0.035 * width, 2)}
+        # The whole liner becomes the stream: jet up front, the slow slug end (~800 m/s) behind,
+        # 1.5 mm half-width (a real jet is 2-5 mm across).
+        p["jet"] = {"tip_mps": tip, "tail_mps": 800, "mass_fraction": 1.0, "radius_mm": 1.5}
 
 
 def main():

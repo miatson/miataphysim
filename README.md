@@ -820,17 +820,18 @@ jet (~1.6 km/s instead of ~8), and a jet only a particle or two wide forms poorl
 SPH run. So each round's liner has jet settings (`"jet": {"tip_mps", "tail_mps",
 "mass_fraction", "radius_mm"}`):
 - when the detonation reaches the apex, the collapse sweeps forward along the liner;
-- the apex-side 20% of the copper collapses onto the axis and squirts out of the liner
-  mouth, on the path of a stretching jet (tip ~7.5–9 km/s, tail 2 km/s, all as if from
-  the apex: the "virtual origin" of shaped-charge theory);
+- the WHOLE liner collapses onto the axis into one thin, even stream (a few particle rows,
+  ~3 mm across, like a real 2–5 mm jet) and squirts out of the liner mouth: tip ~7.5–9
+  km/s (copper from the apex), slowing evenly to ~0.8 km/s at the back (the slug end,
+  from the liner's mouth), all as if from the apex (the "virtual origin" of shaped-charge
+  theory);
 - while it collapses it glides without touching anything, and it is released as ordinary
-  copper once the jet line has room for it. The rest of the liner stays with the explosive
-  and becomes the slow slug.
+  copper once there is room on the stream (at most 3 µs later).
 
 The energy given to the jet is counted with the explosive's, so the energy check still
 closes. Check, PG-7V in a 2D slice into steel (1 mm spacing, 50 µs): the fuze fires at
-once, the jet leaves the liner, the copper stays ~80 mm wide, energy 0.98, and by 50 µs
-the steel along the shot line is empty for the first 30 mm. The final depth has not been
+once, the stream leaves the liner straight along the axis (0.8°), energy 0.96, and by 50 µs
+the steel along the shot line is empty for the first 40 mm. The final depth has not been
 measured yet. Also fixed: liner copper and detonation gas are never turned into flying
 debris, and the contact fuze notices touching bodies (they sit ~1.75 particle spacings
 apart).

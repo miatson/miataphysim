@@ -30,9 +30,9 @@
     ],
     "jet": {
      "tip_mps": 8300,
-     "tail_mps": 2000,
-     "mass_fraction": 0.2,
-     "radius_mm": 2.98
+     "tail_mps": 800,
+     "mass_fraction": 1.0,
+     "radius_mm": 1.5
     }
    },
    {
