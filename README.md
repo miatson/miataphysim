@@ -760,8 +760,11 @@ state and the impact-initiation pressure (4–6 GPa) are approximate.
 
 **Ready-made scenarios (short checks):**
 - `heat_shaped_charge.json`: a 50 mm Comp B charge with a 60° copper cone liner. The
-  jet tip reaches **7,040 m/s** by 30 µs, within the ~7–8 km/s expected for such a
-  charge; energy 0.97.
+  fastest copper reaches **~5,500 m/s** by 30 µs (energy 0.97). An earlier note here said
+  7,040 m/s, but that was the explosive gas, not the jet. Such a charge is expected
+  to give ~7–8 km/s at the very tip, so the simulated tip is slow. The coarse liner apex
+  (a few particles) is the likely reason; the bulk of the jet behaves sensibly (see the
+  PG-7V check below).
 - `era_sandwich_rod.json`: a steel / C-4 / steel sandwich at 60°, 2D. The rod's impact
   sets it off and both plates fly off at ~800–900 m/s across the rod's path; energy 0.98.
 - `hesh_squash_head.json`: a 1.5 kg C-4 pad on 40 mm steel. The pad burns fully
@@ -801,13 +804,16 @@ these are reconstructions of the right size and layout. Stand-ins: every charge 
 Composition B (no octol, LX-14 or A-IX-1 yet; LX-14 and octol are a bit stronger), and
 every liner is copper. Fins, rocket motors and guidance are not modelled.
 
-**Check, PG-7V into a steel block (straight on):** the contact fuze fires, the charge burns fully
-(2.3 MJ) and the liner forms a jet. It gets **~160 mm** deep: 159 mm at 0.75 mm spacing,
-157 mm at 0.5 mm (energy 0.97). Published figures are 260–330 mm, so simulated HEAT
-penetration is currently **only about half of real**. It is not a resolution problem (the
-same depth at both spacings). Likely causes: the copper jet breaking up too early (fracture
-model) and the reconstructed liner geometry. Treat HEAT depths as low for now; this is
-the next thing to fix.
+**Check, PG-7V into a steel block (straight on):** the contact fuze fires, the charge burns
+fully (2.3 MJ) and the liner forms a jet (fastest copper ~5–6 km/s). The first version of
+the rounds had a 2 mm nose cap with a solid tip, which crushed into a plug on the axis
+and ate the jet (~160 mm). The noses are now thin and hollow, as in the real rounds.
+**HEAT depth numbers are not reliable yet.** A measurement of the steel along the shot
+line shows the target still ~90% full there after the copper has passed. The jet is only
+1–2 particles wide at these spacings, so much of it slips *between* the steel particles
+instead of pushing a hole open. The fix needs finer particles along the jet path, or a
+jet-penetration model fed by the simulated jet. Watching a HEAT run shows the jet forming
+and hitting; do not read the depth off it.
 
 ## Known limitations
 
@@ -822,8 +828,8 @@ the next thing to fix.
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.
-- HEAT jets currently get about half the published depth (PG-7V: ~160 mm vs 260–330 mm),
-  the same at two spacings.
+- HEAT jets are only 1–2 particles wide at normal spacings and partly slip between the
+  target's particles, so HEAT penetration depths are not reliable yet.
 - Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
   imposed, and impact initiation is a single pressure threshold. ERA explosive is a
   C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public

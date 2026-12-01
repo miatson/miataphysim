@@ -146,9 +146,11 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     // Body sizes, measured to the surface (centres sit dx/2 inside it).
     const bool axi = scenario.mode == armor::GeometryMode::Axisymmetric;
     for (const armor::BodyName& b : armor::bodyNames(scenario)) {
-        double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30;
+        double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30, vmax = 0.0, vfront = 0.0;
         for (std::size_t i = 0; i < solver.particleCount(); ++i) {
             if (P.part[i] != b.id) continue;
+            vmax = std::max(vmax, armor::length(P.vel[i]));
+            if (P.pos[i].x > x1) vfront = P.vel[i].x;
             x0 = std::min(x0, P.pos[i].x);
             x1 = std::max(x1, P.pos[i].x);
             y0 = std::min(y0, P.pos[i].y);
@@ -157,8 +159,63 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
         if (x1 < x0) continue;
         const double len = (x1 - x0 + scenario.dx) * 1e3;
         const double wid = axi ? 2.0 * (y1 + scenario.dx / 2) * 1e3 : (y1 - y0 + scenario.dx) * 1e3;
-        std::printf("  %-26s x %.2f..%.2f mm  length %.2f mm, %s %.2f mm\n", b.name.c_str(), x0 * 1e3, x1 * 1e3,
-                    len, axi ? "diameter" : "width", wid);
+        std::printf("  %-26s x %.2f..%.2f mm  length %.2f mm, %s %.2f mm; fastest %.0f m/s, front %.0f m/s\n", b.name.c_str(),
+                    x0 * 1e3, x1 * 1e3, len, axi ? "diameter" : "width", wid, vmax, vfront);
+        // Targets (bodies at rest at the start): how deep the hole along the shot
+        // line (y = 0) goes - the first intact material on the axis.
+        bool moving = false;
+        for (std::size_t k = 0; k < scenario.parts.size(); ++k)
+            if (armor::bodyId(scenario, k) == b.id && armor::lengthSquared(scenario.parts[k].velocity) > 0.0) moving = true;
+        if (moving) continue;
+        // Only inside where the body was at the start (splash thrown back out of
+        // the hole entrance is not the hole bottom), in bins of one spacing.
+        double bx0 = 1e30, bx1 = -1e30;
+        for (std::size_t k = 0; k < scenario.parts.size(); ++k)
+            if (armor::bodyId(scenario, k) == b.id) {
+                const armor::ShapeBox sb = armor::shapeBounds(scenario.parts[k].shape);
+                bx0 = std::min(bx0, sb.min.x);
+                bx1 = std::max(bx1, sb.max.x);
+            }
+        // 1) How full the shot line still is with this body's material, per 10 mm
+        //    (one digit each, 9 = as at the start, 0 = empty). A hole reads as a
+        //    run of low digits whatever a few stray particles do.
+        const double band = 3.0 * scenario.dx;  // |y| < band
+        const double binLen = 10e-3;
+        const std::size_t nb = static_cast<std::size_t>(std::ceil((bx1 - bx0) / binLen));
+        if (nb == 0 || nb > 100000) continue;
+        std::vector<double> count(nb, 0.0);
+        double y1b = 0.0;
+        for (std::size_t k = 0; k < scenario.parts.size(); ++k)
+            if (armor::bodyId(scenario, k) == b.id) y1b = std::max(y1b, armor::shapeBounds(scenario.parts[k].shape).max.y);
+        for (std::size_t i = 0; i < solver.particleCount(); ++i)
+            if (P.part[i] == b.id && std::abs(P.pos[i].y) < band && P.pos[i].x >= bx0 && P.pos[i].x < bx1)
+                count[std::min(nb - 1, static_cast<std::size_t>((P.pos[i].x - bx0) / binLen))] += 1.0;
+        const double full = (binLen / scenario.dx) * (axi ? 3.0 : 6.0); // lattice rows inside the band
+        std::string digits;
+        std::size_t holeBins = 0;
+        bool inHole = true;
+        for (std::size_t q = 0; q < nb; ++q) {
+            const double f = std::min(count[q] / full, 0.999);
+            digits += static_cast<char>('0' + static_cast<int>(f * 10.0));
+            if (inHole && f < 0.5) ++holeBins;
+            else inHole = false;
+        }
+        std::printf("  %-26s HOLE on the shot line: ~%.0f mm deep (material < 50%% of start), front at x = %.0f mm\n",
+                    b.name.c_str(), holeBins * binLen * 1e3, bx0 * 1e3);
+        std::printf("  %-26s fill per 10 mm along the shot line: %s\n", b.name.c_str(), digits.c_str());
+        // 2) Deepest material of the moving bodies (the round) inside this body's
+        //    original box: stray pieces flying outside it do not count.
+        double deepest = -1e30;
+        for (std::size_t i = 0; i < solver.particleCount(); ++i) {
+            bool fromRound = false;
+            for (std::size_t k = 0; k < scenario.parts.size() && !fromRound; ++k)
+                fromRound = armor::bodyId(scenario, k) == P.part[i] && armor::lengthSquared(scenario.parts[k].velocity) > 0.0;
+            if (fromRound && P.pos[i].x >= bx0 && P.pos[i].x <= bx1 && std::abs(P.pos[i].y) <= y1b)
+                deepest = std::max(deepest, P.pos[i].x);
+        }
+        if (deepest > -1e29)
+            std::printf("  %-26s deepest round material inside it: x = %.0f mm (%.0f mm from its front)\n", b.name.c_str(),
+                        deepest * 1e3, (deepest - bx0) * 1e3);
     }
     if (!csvPath.empty()) {
         std::ofstream out(csvPath);

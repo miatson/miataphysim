@@ -52,11 +52,14 @@ def tip(x0, x1, r, name, mat='aluminium_6061'):
 
 
 def single(cd, angle, t, length, tc, cb, standoff, tip_r, tw, nose_mat='aluminium_6061', case='steel_rha'):
-    """One charge + a conical nose cap of `standoff` ending in a small solid tip (contact fuze)."""
+    """One charge + a thin hollow nose cone of `standoff` ending in a small fuze tip.
+
+    The nose must stay thin and hollow: a 2 mm cap with a solid 10 mm tip crushed into
+    a plug on the axis that ate most of the jet (PG-7V: ~160 mm instead of ~300)."""
     parts, xb, R = charge(0.0, cd, angle, t, length, tc, cb, "Main charge", 0, case=case)
-    xt = xb + standoff - 10.0
+    xt = xb + standoff - 4.0
     parts.append(shell(xb, R, xt, tip_r + tw, tw, "Nose cap", nose_mat))
-    parts.append(tip(xt, xt + 10.0, tip_r + tw, "Nose tip / fuze", nose_mat))
+    parts.append(tip(xt, xt + 4.0, tip_r + tw, "Nose tip / fuze", nose_mat))
     return parts
 
 
@@ -67,9 +70,9 @@ def tandem(main, pre, gap, pre_standoff, delay, tw, nose_mat='aluminium_6061'):
     pparts, xbp, Rp = charge(x0p, *pre, "Precursor charge", 0)
     parts += pparts
     parts.append(shell(xb, R, x0p - pre[5], Rp, tw, "Body between the charges", nose_mat))
-    xt = xbp + pre_standoff - 10.0
-    parts.append(shell(xbp, Rp, xt, 8.0 + tw, tw, "Nose cap", nose_mat))
-    parts.append(tip(xt, xt + 10.0, 8.0 + tw, "Nose tip / fuze", nose_mat))
+    xt = xbp + pre_standoff - 4.0
+    parts.append(shell(xbp, Rp, xt, 4.0 + tw, tw, "Nose cap", nose_mat))
+    parts.append(tip(xt, xt + 4.0, 4.0 + tw, "Nose tip / fuze", nose_mat))
     return parts
 
 
@@ -78,30 +81,31 @@ def spike(cd, angle, t, length, tc, cb, cone_len, tube_r, tube_len, wall):
     parts, xb, R = charge(0.0, cd, angle, t, length, tc, cb, "Main charge", 0)
     xc = xb + cone_len
     parts.append(shell(xb, R, xc, tube_r, wall, "Ogive (steel)", 'steel_rha'))
-    parts.append(shell(xc, tube_r, xc + tube_len - 15.0, tube_r, wall, "Stand-off spike (steel tube)", 'steel_rha'))
-    parts.append(tip(xc + tube_len - 15.0, xc + tube_len, tube_r, "Spike tip / fuze", 'steel_rha'))
+    # The spike is a hollow tube closed by a thin fuze cap (a solid plug would eat the jet).
+    parts.append(shell(xc, tube_r, xc + tube_len - 3.0, tube_r, wall, "Stand-off spike (steel tube)", 'steel_rha'))
+    parts.append(tip(xc + tube_len - 3.0, xc + tube_len, tube_r, "Spike tip / fuze", 'steel_rha'))
     return parts
 
 
 ROUNDS = [
-    ("heat_pg7v", "PG-7V (RPG-7, USSR 1961)", 250, (260, 330), single(70, 50, 2.0, 95, 2.5, 3, 120, 7, 2.0),
+    ("heat_pg7v", "PG-7V (RPG-7, USSR 1961)", 250, (260, 330), single(70, 50, 2.0, 95, 2.5, 3, 120, 4, 1.0),
      "The classic RPG-7 rocket grenade: 85 mm warhead, about 70 mm copper-lined charge with a long hollow nose for "
      "stand-off and a piezo fuze in the tip. Usually quoted at 260-330 mm of armour steel. Flies at ~120 m/s off "
      "the launcher, up to ~300 m/s once the rocket burns. Reconstruction: liner angle and wall, charge length and "
      "explosive (A-IX-1, modelled as Composition B) are estimates."),
-    ("heat_pg7vl", "PG-7VL 'Luch' (RPG-7, USSR 1977)", 250, (500, 600), single(85, 50, 2.5, 110, 2.5, 3, 160, 7, 2.0),
+    ("heat_pg7vl", "PG-7VL 'Luch' (RPG-7, USSR 1977)", 250, (500, 600), single(85, 50, 2.5, 110, 2.5, 3, 160, 4, 1.0),
      "93 mm RPG-7 grenade with a better liner and longer stand-off; usually quoted at 500-600 mm of armour steel. "
      "Reconstruction of the right size; details are estimates (explosive modelled as Composition B)."),
     ("heat_pg7vr", "PG-7VR 'Resume' tandem (RPG-7, USSR 1988)", 200, (600, 750),
-     tandem((98, 50, 2.5, 120, 2.5, 3), (60, 50, 2.0, 70, 2.0, 2), 120, 60, 150, 2.0),
+     tandem((98, 50, 2.5, 120, 2.5, 3), (60, 50, 2.0, 70, 2.0, 2), 120, 60, 150, 1.0),
      "105 mm TANDEM grenade made to beat reactive armour: a small precursor charge in the nose sets off (or "
      "clears) the reactive armour, and the main charge fires 150 us later. Quoted at 600-750 mm of armour steel "
      "behind reactive armour. Reconstruction: charge sizes and the delay are estimates (Composition B stand-in)."),
-    ("heat_at4", "AT4 HEAT (84 mm, Sweden)", 285, (400, 500), single(80, 45, 2.5, 125, 2.5, 3, 110, 7, 2.0),
+    ("heat_at4", "AT4 HEAT (84 mm, Sweden)", 285, (400, 500), single(80, 45, 2.5, 125, 2.5, 3, 110, 4, 1.0),
      "Single-shot 84 mm launcher (US M136): an octol-filled shaped charge, ~285 m/s. Usually quoted at 400-500 mm "
      "of armour steel. Reconstruction (octol modelled as Composition B, which is a little weaker)."),
     ("heat_javelin", "FGM-148 Javelin tandem (127 mm, USA)", 150, (600, 800),
-     tandem((116, 45, 3.0, 175, 3.0, 4), (50, 45, 2.0, 75, 2.0, 2), 140, 60, 200, 2.0),
+     tandem((116, 45, 3.0, 175, 3.0, 4), (50, 45, 2.0, 75, 2.0, 2), 140, 60, 200, 1.0),
      "Fire-and-forget missile, 127 mm TANDEM warhead: a small precursor for reactive armour, then the main "
      "LX-14 (HMX) charge with a copper liner. Usually attacks the roof (top attack); here it hits whatever you aim "
      "it at. Often quoted at 600-800 mm of armour steel after reactive armour. Flight ~150 m/s. Reconstruction: "
