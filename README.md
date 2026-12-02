@@ -1,8 +1,8 @@
 # MiataPhySim — 2D impact & armour physics simulator
 
-> **Work in progress — v0.5.0-alpha.** Stages A, B and D are done; C, E and F are mostly
-> done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) has a first
-> version.
+> **Work in progress — v0.6.0-alpha.** Stages A, B and D are done; C, E and F are mostly
+> done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) is well
+> along (ERA, HESH, and seven HEAT/HEAT-FS rounds with calibrated jets).
 > Expect changes and fixes. Windows builds: [Releases](https://github.com/miatson/miataphysim/releases).
 
 A learning project: a small **hydrocode** (the kind of program used to simulate
@@ -20,8 +20,8 @@ The solver itself has no dependencies.
 | D | Scenario builder: projectile/armor library (JSON, real data), probes, graphs, CSV | ✅ |
 | E | Validation: Lanz-Odermatt long-rod penetration, V50 ballistic-limit tool | ✅ mostly (long rods within 0–5% in wide targets, Børvik plate within ~1%; ricochet check open) |
 | F | Ceramics (JH-2), layered/spaced armor, NERA, tank armour, obliquity & ricochet | ✅ mostly (ceramics, NERA rubber, 10 tank cross-sections, mounts, debris; ERA explosive needs G) |
-| G | Explosives (JWL + programmed burn): ERA, HEAT jets, HESH | 🔨 first version (TNT, Comp B, C-4; fuze + impact initiation; ERA, HEAT, HESH scenarios) |
-| H | Optional: performance, 3D | ⏳ |
+| G | Explosives (JWL + programmed burn): ERA, HEAT jets, HESH | 🔨 mostly (TNT, Comp B, C-4; contact/timed/impact fuzes; 7 HEAT/HEAT-FS rounds with programmed, calibrated jets; ERA; HESH scab open) |
+| H | Optional: performance, 3D | 🔨 started (~25% faster steps, low-priority threads; 3D open) |
 
 > **Metals yield, flow and heat up** (Johnson-Cook), shocks follow measured Hugoniots,
 > and they **fail**: Johnson-Cook ductile fracture, spall under sustained tension,
@@ -33,6 +33,11 @@ The solver itself has no dependencies.
   cross-sections** (turret cheeks and hull fronts of the T-90A, T-80U, M1A2 Abrams,
   Leopard 2A6 and Challenger 2) with real slopes, Kontakt-5, NERA, ceramics and spacing,
   from public estimates.
+- **HEAT and HEAT-FS rounds** (PG-7V/VL/VR, AT4, Javelin, M830, 3BK18M): contact fuze,
+  tandem delays, and a thin copper stream that forms out of the liner (tip 7.5–9 km/s)
+  and flies straight into the armour, calibrated to published depths.
+- **Round effectiveness:** an openly artificial correction that makes 2D tank
+  cross-sections stop the rounds they really stop (e.g. 3BM59 vs the Leopard 2A6 cheek).
 - **Tank check:** an instant round-vs-tank verdict from Odermatt's perforation equation.
 - **Setup view:** drag and rotate the projectile and armour with the mouse before a run.
 - **Validated:** long-rod penetration (DM53 502 mm vs Lanz-Odermatt 502 mm), the Børvik
@@ -645,6 +650,21 @@ now solved (narrow test blocks; see "Tank rounds against tank fronts").
 Use the Tank check for verdicts. The explosive inside ERA is still an empty gap until
 Stage G.
 
+### Round effectiveness
+
+An openly **artificial** correction for long rods fired at 2D tank cross-sections. A slice
+treats the round rod as an endless slab, so NERA and reactive armour can't bend, yaw and
+shatter it the way they do a real rod. In slices, NERA counts as only ~0.95× steel instead
+of the ~1.4× it is credited with, and rods got through armour that really stops them.
+
+- With **automatic** (Build your own), a run against a tank cross-section lowers the strike
+  speed so the rod penetrates **65%** of what it really would. The speed comes from the
+  speed term of Odermatt's perforation equation: v' = s / √(s²/v² − ln 0.65).
+- Other runs stay at 100%. Untick it to set your own value.
+- Check: 3BM59 against the Leopard 2A6 cheek is now stopped. The back plate stays intact,
+  and the main piece is down to 293 m/s and turned 26°.
+- HEAT rounds are never corrected this way (their jet speed comes from the explosive).
+
 ### Held by the tank (mounts)
 
 A piece of armour cut out of a tank has free edges where the real vehicle continues.
@@ -804,16 +824,10 @@ these are reconstructions of the right size and layout. Stand-ins: every charge 
 Composition B (no octol, LX-14 or A-IX-1 yet; LX-14 and octol are a bit stronger), and
 every liner is copper. Fins, rocket motors and guidance are not modelled.
 
-**Check, PG-7V into a steel block (straight on):** the contact fuze fires, the charge burns
-fully (2.3 MJ) and the liner forms a jet (fastest copper ~5–6 km/s). The first version of
-the rounds had a 2 mm nose cap with a solid tip, which crushed into a plug on the axis
-and ate the jet (~160 mm). The noses are now thin and hollow, as in the real rounds.
-**HEAT depth numbers are not reliable yet.** A measurement of the steel along the shot
-line shows the target still ~90% full there after the copper has passed. The jet is only
-1–2 particles wide at these spacings, so much of it slips *between* the steel particles
-instead of pushing a hole open. The fix needs finer particles along the jet path, or a
-jet-penetration model fed by the simulated jet. Watching a HEAT run shows the jet forming
-and hitting; do not read the depth off it.
+**History:** the first version formed the jet from the explosive alone. The noses
+plugged it, and in 2D slices the cone became a wedge with a ~1.6 km/s jet. A jet only a
+particle or two wide also slipped between the target's particles, so the depths could
+not be trusted. The programmed formation below replaces that.
 
 **Jet formation (programmed).** A 2D slice turns a cone into a wedge, which makes a slow
 jet (~1.6 km/s instead of ~8), and a jet only a particle or two wide forms poorly in any
