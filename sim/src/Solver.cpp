@@ -550,11 +550,17 @@ void Solver::setupMounts() {
     for (std::size_t i = 0; i < nReal_; ++i)
         if (bodyMoving[P.part[i]]) projHalf = std::max(projHalf, dist(P.pos[i]));
     const double projDiameter = 2.0 * projHalf + scenario_.dx;
-    // Per held body: farthest distance from the shot line -> zone.
-    std::vector<double> far(65536, 0.0);
+    // Per held body AND per side of the shot line: farthest distance -> zone.
+    // Both cut edges are held (a body reaching 144 mm below the shot but 98 mm
+    // above was held only below; its free upper end swung out at ~220 m/s).
+    auto side = [&](Vec2 p) { const Vec2 r = p - origin; return (r.x * dir.y - r.y * dir.x) >= 0.0 ? 0 : 1; };
+    std::vector<double> far(2 * 65536, 0.0);
     for (std::size_t i = 0; i < nReal_; ++i)
-        if (bodyHeld[P.part[i]] && !bodyMoving[P.part[i]]) far[P.part[i]] = std::max(far[P.part[i]], dist(P.pos[i]));
-    std::vector<MountZone> zone(65536);
+        if (bodyHeld[P.part[i]] && !bodyMoving[P.part[i]]) {
+            double& f = far[2 * P.part[i] + side(P.pos[i])];
+            f = std::max(f, dist(P.pos[i]));
+        }
+    std::vector<MountZone> zone(2 * 65536);
     std::vector<int> done(65536, 0);
     int skipped = 0;
     for (std::size_t i = 0; i < nReal_; ++i) {
@@ -562,10 +568,11 @@ void Solver::setupMounts() {
         if (!bodyHeld[id] || bodyMoving[id]) continue;
         if (!done[id]) {
             done[id] = 1;
-            zone[id] = mountZone(far[id], projDiameter, scenario_.dx);
-            if (!zone[id].ok) ++skipped;
+            zone[2 * id] = mountZone(far[2 * id], projDiameter, scenario_.dx);
+            zone[2 * id + 1] = mountZone(far[2 * id + 1], projDiameter, scenario_.dx);
+            if (!zone[2 * id].ok && !zone[2 * id + 1].ok) ++skipped;
         }
-        const MountZone& z = zone[id];
+        const MountZone& z = zone[2 * id + side(P.pos[i])];
         if (!z.ok) continue;
         const double w = std::clamp((dist(P.pos[i]) - z.start) / z.band, 0.0, 1.0);
         if (w <= 0.0) continue;
@@ -651,8 +658,10 @@ void Solver::applyMounts() {
     std::size_t keep = 0;
     for (std::size_t k = 0; k < held_.size(); ++k) {
         const std::size_t i = held_[k];
-        // Release for good once the material there starts to break.
-        if (P.failed[i] != 0 || P.damage[i] > 0.3 || P.plasticStrain[i] > 0.3) continue;
+        // Held until the metal there actually breaks (a welded-in block is held by the
+        // structure until it tears; letting go at the first yield or damage let the
+        // edges give way and the whole section fly apart).
+        if (P.failed[i] != 0) continue;
         const double before = lengthSquared(P.vel[i]);
         P.vel[i] *= std::exp(-holdRate_[k] * dt_);
         absorbed_ += 0.5 * P.mass[i] * (before - lengthSquared(P.vel[i]));

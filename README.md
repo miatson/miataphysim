@@ -690,6 +690,18 @@ Check: a 5 mm steel ball at 600 m/s into an 80 mm-wide aluminium plate, 2D, 30 Â
 plate's outer parts move at 24 m/s when free and 6 m/s when held. The energy ratio
 including the absorbed energy is 0.996.
 
+
+**Holding harder (v0.6+):**
+- Both cut edges of every held body are held. The zone is worked out separately on each
+  side of the shot line; before, a body that reached further on one side was held only
+  there, and its other end swung free.
+- The held band is the outer 30% (was 15%). It stands in for the mass of the surrounding
+  structure.
+- Held material lets go only when it actually breaks. Before, it let go at the first
+  yielding or slight damage, so the edges gave way and the section flew apart.
+
+Leopard 2A6 cheek benchmark: 13,379 particles held instead of 6,566, and the rod's
+result is unchanged (194 kg/m at 1129 m/s at 300 Âµs).
 ### Flying debris (erosion) in 2D slices
 
 In a 2D slice, broken material in front of the projectile cannot escape sideways as real

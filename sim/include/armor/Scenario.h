@@ -109,7 +109,7 @@ struct MountZone {
 inline MountZone mountZone(double farthest, double projectileDiameter, double dx) {
     const double clearance = 3.0 * projectileDiameter + 0.010;
     MountZone z;
-    z.band = std::max(6.0 * dx, 0.15 * farthest);
+    z.band = std::max(6.0 * dx, 0.30 * farthest); // outer 30%: stands in for the surrounding structure
     z.start = farthest - z.band;
     if (z.start < clearance) {
         z.start = clearance;

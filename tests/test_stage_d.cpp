@@ -347,7 +347,7 @@ TEST_CASE("mounts: held edges follow the shot, keep the plate in place, energy s
     // Zone rule: room around the shot, band at the far edges, off when no room.
     const MountZone z = mountZone(0.150, 0.010, 0.001);
     CHECK(z.ok);
-    CHECK(z.start == Approx(0.150 - 0.0225));
+    CHECK(z.start == Approx(0.150 - 0.045));
     CHECK(z.start >= 3 * 0.010 + 0.010);
     CHECK_FALSE(mountZone(0.030, 0.010, 0.001).ok); // edge too close to the shot
 
