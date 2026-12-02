@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 # C is enabled because raylib is written in C.
-project(miataphysim VERSION 0.5.0 LANGUAGES C CXX)
+project(miataphysim VERSION 0.6.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
