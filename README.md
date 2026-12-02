@@ -139,6 +139,15 @@ Start-up options: `--builder` opens the builder, `--details` opens the Details t
 In **axisymmetric** scenes the lower half is a mirror image. The simulation only
 computes the upper half (radius ≥ 0); the mirror shows the full cross-section.
 
+**Run controls** (section 2, Run):
+- **Detail**, Low / Medium / High / Max: particle size. High is the automatic spacing;
+  Low uses 2× bigger particles (fast, rough), Medium 1.4×, Max 0.7× (slow, detailed).
+- **Run length**, Short (~60 s) / Medium (~170 s) / Long (~5 min): how long your PC may
+  work on the run. An unfinished run stops at the limit and you watch what was computed.
+  Below the buttons, an estimate (particles × steps × the cost per step measured on your
+  PC in the last run) says whether it will finish.
+- **Speed** (section 3, Watch): playback speed, 1–120 frames per second.
+
 ## Architecture
 
 ```

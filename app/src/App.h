@@ -38,6 +38,8 @@ struct SimulationRun {
     std::atomic<double> wallSeconds{0.0};
     std::atomic<unsigned long long> steps{0};
     std::atomic<std::size_t> particles{0};
+    std::atomic<bool> timedOut{false};       // stopped at the run-length limit
+    std::atomic<double> costPerStep{0.0};    // wall seconds per particle-step (for the estimate)
     int framesRequested = 0, framesUsed = 0; // replay frames (fewer when memory is tight)
     std::string error; // written before `failed` is set
 
@@ -173,6 +175,15 @@ private:
     bool playing_ = false;
     float playFps_ = 30.0f;
     bool loop_ = true;
+    // Run controls: detail = particle size (0 Low .. 3 Max), run length = a cap
+    // on the computer time (0 Short ~60 s, 1 Medium ~170 s, 2 Long ~315 s).
+    int detail_ = 2;
+    int runLength_ = 1;
+    double costPerParticleStep_ = 1.4e-7; // s, learned from finished runs (16-thread PC to start)
+    std::string estimateKey_;
+    double estimateSeconds_ = 0.0;
+    std::size_t estimateParticles_ = 0;
+    void updateEstimate();
     bool followLive_ = true;
 
     // view

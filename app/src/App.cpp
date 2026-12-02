@@ -91,6 +91,13 @@ void App::resetBuilderLayer(std::size_t k, int item) {
     layers_[k].held = it.isTankEstimate() || it.shape == armor::ItemShape::Assembly;
 }
 
+namespace {
+// Detail level -> particle spacing factor (High = the automatic spacing).
+double detailFactor(int d) { return d <= 0 ? 2.0 : d == 1 ? 1.4 : d == 2 ? 1.0 : 0.7; }
+// Run length -> computer-time cap, s.
+double runLimitSeconds(int r) { return r <= 0 ? 60.0 : r == 1 ? 170.0 : 315.0; }
+} // namespace
+
 armor::BuildSpec App::builderSpec() const {
     const armor::Library& lib = appLibrary();
     armor::BuildSpec spec;
@@ -119,7 +126,7 @@ armor::BuildSpec App::builderSpec() const {
     }
     spec.placements.resize(spec.layers.size() + 1);
     if (autoResolution_) {
-        spec.spacing = armor::suggestSpacing(spec);
+        spec.spacing = std::round(armor::suggestSpacing(spec) * detailFactor(detail_) / 1e-5) * 1e-5;
         spec.endTime = armor::suggestEndTime(spec);
     } else {
         spec.spacing = spacingMm_ * 1e-3;
@@ -287,6 +294,8 @@ void App::startSimulation() {
         runName_ = preset.name;
         runTheory_ = preset.theory(params_, materials_);
     }
+    if (sourceMode_ == 0) scenario.dx *= detailFactor(detail_); // (the builder's spacing already has it)
+    const double timeLimit = runLimitSeconds(runLength_);
     editSetup_ = false;
     if (advancedEdited_) {
         armor::SolverSettings& s = scenario.settings;
@@ -334,7 +343,7 @@ void App::startSimulation() {
 
     probeStatus_.clear();
     SimulationRun* r = run.get();
-    run->thread = std::thread([r, scenario, mats = materials_, probes, probeInterval]() mutable {
+    run->thread = std::thread([r, scenario, mats = materials_, probes, probeInterval, timeLimit]() mutable {
         armor::lowerThreadPriority(); // keep the window and the PC responsive during a run
         const auto start = std::chrono::steady_clock::now();
         auto elapsed = [&] {
@@ -364,7 +373,7 @@ void App::startSimulation() {
             const double interval = endTime / solver.scenario().frameCount;
             r->recording->push(solver.captureFrame());
             double nextFrame = interval;
-            while (!solver.finished() && !r->cancel) {
+            while (!solver.finished() && !r->cancel && elapsed() < timeLimit) {
                 solver.step();
                 probeRec.update(solver);
                 publishProbes();
@@ -378,6 +387,12 @@ void App::startSimulation() {
                     nextFrame += interval;
                 }
             }
+            if (!solver.finished() && !r->cancel) {
+                r->timedOut = true; // run-length limit: keep what was computed
+                r->recording->push(solver.captureFrame());
+            }
+            if (solver.stepCount() > 0)
+                r->costPerStep = elapsed() / (static_cast<double>(r->particles.load()) * solver.stepCount());
             if (!probes.empty()) {
                 std::ostringstream csv;
                 probeRec.writeCsv(csv);
@@ -871,6 +886,29 @@ void App::drawSimulateTab() {
     // ---------------- 2. Run ----------------
     ImGui::SeparatorText("2   Run");
     if (!running) {
+        if (run_ && run_->done && run_->costPerStep.load() > 0.0) costPerParticleStep_ = run_->costPerStep.load();
+        const char* details[] = {"Low", "Medium", "High", "Max"};
+        const char* lengths[] = {"Short (~60 s)", "Medium (~170 s)", "Long (~5 min)"};
+        ImGui::SetNextItemWidth(140.0f);
+        ImGui::Combo("Detail", &detail_, details, 4);
+        helpMarker("Particle size. Low: big particles, fast and rough. Max: small particles, slow and detailed. "
+                   "High is the automatic spacing; each step down roughly halves the computer time.");
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(150.0f);
+        ImGui::Combo("Run length", &runLength_, lengths, 3);
+        helpMarker("How long your PC may work on the run. If it is not finished by then it stops there and you watch "
+                   "what was computed. The estimate below says whether it will finish.");
+        updateEstimate();
+        if (estimateSeconds_ > 0.0) {
+            const double limit = runLimitSeconds(runLength_);
+            if (estimateSeconds_ <= limit)
+                ImGui::TextDisabled("~%zu particles, needs about %.0f s: finishes within the limit.", estimateParticles_,
+                                    estimateSeconds_);
+            else
+                ImGui::TextColored({1.0f, 0.8f, 0.35f, 1.0f}, "~%zu particles, needs about %.0f s: stops at ~%.0f%% "
+                                   "(longer run length or lower detail to finish).", estimateParticles_, estimateSeconds_,
+                                   100.0 * limit / estimateSeconds_);
+        }
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.16f, 0.45f, 0.30f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{0.20f, 0.56f, 0.38f, 1.0f});
         if (ImGui::Button("Simulate", {-1.0f, 40.0f})) startSimulation();
@@ -882,6 +920,8 @@ void App::drawSimulateTab() {
         const double prog = run_->progress.load();
         char overlay[96];
         if (run_->failed) std::snprintf(overlay, sizeof overlay, "failed");
+        else if (run_->done && run_->timedOut)
+            std::snprintf(overlay, sizeof overlay, "Stopped at the time limit (%.0f s): %.0f%% of the run", run_->wallSeconds.load(), prog * 100.0);
         else if (run_->done) std::snprintf(overlay, sizeof overlay, "%s in %.1f s", run_->cancel ? "Cancelled" : "Finished", run_->wallSeconds.load());
         else if (prog > 0.02) std::snprintf(overlay, sizeof overlay, "%.0f%%  -  about %.0f s left", prog * 100.0, run_->wallSeconds.load() * (1.0 - prog) / prog);
         else std::snprintf(overlay, sizeof overlay, "starting...");
@@ -911,6 +951,9 @@ void App::drawSimulateTab() {
         if (ImGui::Button(">|", {32, 0})) { cursor_ = static_cast<float>(rec->size() - 1); followLive_ = false; }
         ImGui::SameLine();
         ImGui::Checkbox("Loop", &loop_);
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(120.0f);
+        ImGui::SliderFloat("Speed", &playFps_, 1.0f, 120.0f, "%.0f frames/s", ImGuiSliderFlags_Logarithmic);
         ImGui::SameLine();
         if (ImGui::Button(placingGauge_ ? "Cancel gauge" : "Add gauge")) placingGauge_ = !placingGauge_;
         if (ImGui::IsItemHovered())
@@ -1454,6 +1497,38 @@ armor::Scenario App::placedPresetScenario(std::vector<int>* itemOfPart, std::vec
     }
     if (itemOfPart) *itemOfPart = item;
     return sc;
+}
+
+// How long the run will take: particles x steps x the cost per particle-step
+// measured on this PC (from the last finished run). Recomputed when the layout,
+// spacing or duration change.
+void App::updateEstimate() {
+    if (preview_.scenario.parts.empty()) { estimateSeconds_ = 0.0; return; }
+    armor::Scenario s = preview_.scenario;
+    if (sourceMode_ == 0) s.dx *= detailFactor(detail_);
+    char key[96];
+    std::snprintf(key, sizeof key, "|%.6g|%.6g|%zu", s.dx, s.endTime, s.parts.size());
+    const std::string k = previewSignature_ + key;
+    if (k != estimateKey_) {
+        estimateKey_ = k;
+        try {
+            estimateParticles_ = armor::buildParticles(s, materials_).size();
+        } catch (const std::exception&) {
+            estimateParticles_ = 0;
+        }
+    }
+    // Time step: CFL x h / fastest signal (sound + flow; detonation gas and jets
+    // run at several km/s).
+    double signal = 0.0;
+    for (const armor::Part& p : s.parts) {
+        const armor::Material& m = materials_[static_cast<std::size_t>(p.material)];
+        double c = std::sqrt(m.bulkModulus / m.density0);
+        if (m.explosive) c = std::max(c, m.explosive->detonationVelocity);
+        signal = std::max(signal, c + std::max(armor::length(p.velocity), p.jetTip));
+    }
+    const double dt = s.settings.cfl * s.settings.hFactor * s.dx / std::max(signal, 1.0);
+    const double steps = s.endTime / dt;
+    estimateSeconds_ = static_cast<double>(estimateParticles_) * steps * costPerParticleStep_;
 }
 
 void App::rebuildPreview() {
