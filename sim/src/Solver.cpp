@@ -926,7 +926,11 @@ void Solver::filterDensity() {
     const double minStrain = scenario_.settings.densityFilterMinPlasticStrain;
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) {
-            if (P.plasticStrain[i] < minStrain || P.failed[i] || materials_[P.material[i]].isCeramic()) {
+            // (Explosives: their pressure depends on the burnt fraction, see the
+            // programmed burn; recomputing it from the products' EOS gave unburnt
+            // C-4 ~9 GPa out of nothing every 20 steps.)
+            if (P.plasticStrain[i] < minStrain || P.failed[i] || materials_[P.material[i]].isCeramic() ||
+                materials_[P.material[i]].explosive) {
                 filteredRho_[i] = P.rho[i]; // ordered elastic material: leave untouched
                 continue;
             }
@@ -943,6 +947,7 @@ void Solver::filterDensity() {
     });
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) {
+            if (filteredRho_[i] == P.rho[i]) continue; // left untouched: keep its pressure (porous, burning, ...)
             P.rho[i] = filteredRho_[i];
             P.pressure[i] = materials_[P.material[i]].pressure(P.rho[i], P.energy[i]);
         }
@@ -1315,6 +1320,10 @@ void Solver::integrate(std::size_t i) {
         }
         if (mat.explosive) { // programmed burn (see setupExplosives)
             const Explosive& ex = *mat.explosive;
+            // shortcut: programmed burn reaches only ~the constant-volume explosion
+            // pressure (~11-15 GPa for C-4 vs the 28 GPa CJ pressure) - checked with
+            // a stiff unreacted Hugoniot, beta burn and a lagged lighting front, none
+            // got the squeeze-driven front to take over (README, Explosives).
             const double front = (time_ + dt_ - P.burnTime[i]) * ex.detonationVelocity;
             const double F = std::max(P.burn[i], std::clamp(front / (2.0 * kernel_.h()), 0.0, 1.0));
             if (F > P.burn[i]) {

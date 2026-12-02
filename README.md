@@ -800,8 +800,28 @@ state and the impact-initiation pressure (4–6 GPa) are approximate.
 - `era_sandwich_rod.json`: a steel / C-4 / steel sandwich at 60°, 2D. The rod's impact
   sets it off and both plates fly off at ~800–900 m/s across the rod's path; energy 0.98.
 - `hesh_squash_head.json`: a 1.5 kg C-4 pad on 40 mm steel. The pad burns fully
-  (8.5 MJ released) and the back face flies out at ~200 m/s with spall starting, but a
-  scab had not fully separated by 60 µs. HESH scabbing is not confirmed yet.
+  (8.5 MJ released) and the plate dishes ~10 mm, its back face moving at ~290 m/s, but **no
+  scab separates**. Probes down the axis show why:
+  - the explosive puts only **~10 GPa** into the steel (a real contact detonation of C-4
+    gives ~30–40 GPa);
+  - so the tension reflected at the back is only **~1.8 GPa**, below armour steel's spall
+    strength (3 GPa plate-impact, ~1.5–2 GPa at HESH rates).
+
+**Detonation pressure (known limit).** Programmed burn in this particle code reaches only
+about the *constant-volume explosion* pressure, ~11–15 GPa for C-4 against its 28 GPa
+Chapman-Jouguet pressure. That's measured in the explosive itself, at 0.5 and 0.1 mm
+spacing. A real detonation is led by a shock that squeezes the explosive ~35% before it
+burns. Tried, and none got the squeeze-driven front to take over (all reverted):
+- a stiff shock Hugoniot for the unburnt explosive;
+- beta burn (burning on compression);
+- a lagged lighting front;
+- a detonator zone.
+
+So HESH, ERA plate speeds and the blast on armour are on the weak side. (HEAT jets are not
+affected: their jet comes from the programmed jet formation.) **Fixed along the way:** the
+density filter recomputed every particle's pressure from its EOS every 20 steps. That gave
+unburnt explosive ~9 GPa out of nothing, and it overwrote the pressure of spalled (porous)
+metal.
 
 ### HEAT and HEAT-FS rounds
 
@@ -911,7 +931,8 @@ apart).
   the PG-7V checked by a run). Thin-liner rockets (PG-7V/VL/VR, AT4) still fall ~20–40%
   short, and straight-on runs are not calibrated.
 - Explosives use programmed burn (no reactive-flow chemistry): the detonation speed is
-  imposed, and impact initiation is a single pressure threshold. ERA explosive is a
+  imposed, and impact initiation is a single pressure threshold. Detonation pressure reaches
+  only ~40–50% of the Chapman-Jouguet pressure, so HESH does not scab yet. ERA explosive is a
   C-4 stand-in. Tank armour make-up is secret, and all tank cross-sections are public
   reconstructions and estimates.
 - Spall strengths are checked against published plate-impact ranges (Al 0.8–2.3,

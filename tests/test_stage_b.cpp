@@ -378,7 +378,7 @@ TEST_CASE("spall: free-surface pullback recovers the copper spall strength") {
         while (!solver.finished() && solver.diagnostics().maxSpeed < 10 * v) {
             solver.step();
             double u = 0;
-            for (std::size_t i : rear) u += solver.particles().vel[i].x;
+            for (std::size_t i : rear) u += solver.particles().vel[solver.slotOf(i)].x; // (particles get re-sorted)
             hist.push_back({solver.time(), u / static_cast<double>(rear.size()) + v});
         }
         REQUIRE(solver.finished());
