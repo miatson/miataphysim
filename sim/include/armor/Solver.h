@@ -33,6 +33,7 @@ struct Diagnostics {
     double maxSpeed = 0.0; // m/s
     double absorbed = 0.0; // J taken out by mounts (held bodies); counts in the energy balance
     double released = 0.0; // J of chemical energy released by explosives so far (added to the balance)
+    double escaped = 0.0;  // J carried away by particles removed after leaving the scene (counts in the balance)
 };
 
 class Solver {
@@ -48,6 +49,13 @@ public:
     double smoothingLength() const { return kernel_.h(); }
 
     std::size_t particleCount() const { return nReal_; }
+    // Particles are re-sorted and escaped ones removed during a run (see
+    // SolverSettings::reorderInterval): where particle number `original` (its
+    // index at the start) is now, or kGone if it was removed.
+    static constexpr std::size_t kGone = static_cast<std::size_t>(-1);
+    std::size_t slotOf(std::size_t original) const {
+        return original < slotOf_.size() ? (slotOf_[original] == UINT32_MAX ? kGone : slotOf_[original]) : original;
+    }
     unsigned threadCount() const { return pool_.size(); }
     const Particles& particles() const { return particles_; }
     // Write access, for setting custom initial conditions (e.g. a velocity
@@ -163,6 +171,10 @@ private:
     }
     void setupJets();
     void formJets();
+    void reorder();
+    std::vector<std::uint32_t> idOf_, slotOf_; // current index -> start index, and back (UINT32_MAX = removed)
+    Vec2 sceneMin_, sceneMax_;                 // particles beyond this box with no neighbours are removed
+    double escaped_ = 0.0, escapedReleased_ = 0.0;
     bool fuzeTriggered_ = false;
 
     // Per-particle helpers, recomputed every step.

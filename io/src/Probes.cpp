@@ -106,8 +106,11 @@ void ProbeRecorder::update(const Solver& solver) {
 void ProbeRecorder::sample(const Solver& solver) {
     const Particles& P = solver.particles();
     std::vector<double> row;
-    for (std::size_t k = 0; k < probes_.size(); ++k)
-        for (ProbeQuantity q : probes_[k].quantities) row.push_back(probeValue(P, particle_[k], q));
+    for (std::size_t k = 0; k < probes_.size(); ++k) {
+        const std::size_t i = solver.slotOf(particle_[k]); // particles get re-sorted during a run
+        for (ProbeQuantity q : probes_[k].quantities)
+            row.push_back(i == Solver::kGone ? std::numeric_limits<double>::quiet_NaN() : probeValue(P, i, q));
+    }
     times_.push_back(solver.time());
     values_.push_back(std::move(row));
 }

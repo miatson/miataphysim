@@ -183,3 +183,24 @@ TEST_CASE("explosives: JWL products reproduce the published CJ pressure") {
         CHECK(p == Approx(ex.cjPressure).epsilon(0.01));
     }
 }
+
+TEST_CASE("reorder: a lone particle that leaves the scene is removed, energy still balances") {
+    Scenario s;
+    s.mode = GeometryMode::PlaneStrain;
+    s.dx = 1e-3;
+    s.endTime = 30e-6;
+    s.parts.push_back({"plate", RectShape{{2.5e-3, 0.0}, {2.5e-3, 5e-3}}, kSteelRHA, {}});
+    s.parts.push_back({"crumb", RectShape{{-10.5e-3, 0.5e-3}, {0.5e-3, 0.5e-3}}, kSteelRHA, {-3000.0, 0.0}});
+    Solver solver(s, defaultMaterials());
+    const std::size_t n0 = solver.particleCount();
+    std::size_t crumb = 0; // its number at the start
+    for (std::size_t i = 0; i < n0; ++i)
+        if (solver.particles().vel[i].x < 0.0) crumb = i;
+    const Diagnostics d0 = solver.diagnostics();
+    while (!solver.finished()) solver.step();
+    const Diagnostics d1 = solver.diagnostics();
+    CHECK(solver.particleCount() == n0 - 1);
+    CHECK(solver.slotOf(crumb) == Solver::kGone);
+    CHECK(d1.escaped >= 0.999 * d0.kinetic); // only the crumb moved
+    CHECK((d1.kinetic + d1.internal + d1.escaped) == Approx(d0.kinetic + d0.internal).epsilon(1e-6));
+}

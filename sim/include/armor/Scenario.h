@@ -166,6 +166,10 @@ struct SolverSettings {
     // of density that integrating the continuity equation accumulates in long
     // large-deformation flows (see Solver.cpp).
     int densityFilterInterval = 20;
+    // Every this many steps the particles are re-sorted by position (neighbours
+    // close in memory: faster) and particles that left the scene with nothing
+    // near them are removed (their energy is counted as escaped). 0 = off.
+    int reorderInterval = 100;
     // Only particles with at least this much plastic strain are filtered.
     // The drift comes from particle disorder in large plastic flow; filtering
     // ordered, elastic material only smears real stress concentrations (it

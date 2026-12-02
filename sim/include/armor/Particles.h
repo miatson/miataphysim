@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <type_traits>
 #include <vector>
 
 #include "armor/SymTensor.h"
@@ -87,6 +88,18 @@ struct Particles {
         burn.resize(n);
         material.resize(n);
         part.resize(n);
+    }
+
+    // Keep only the particles order[0..k) in that order (reordering / removal).
+    void gather(const std::vector<std::uint32_t>& order) {
+        auto g = [&](auto& v) {
+            std::remove_reference_t<decltype(v)> out(order.size());
+            for (std::size_t k = 0; k < order.size(); ++k) out[k] = v[order[k]];
+            v.swap(out);
+        };
+        g(pos); g(vel); g(mass); g(rho); g(energy); g(pressure); g(S); g(plasticStrain); g(plasticRate);
+        g(temperature); g(damage); g(failed); g(spallTime); g(porosity); g(bulking); g(burnTime); g(burn);
+        g(material); g(part);
     }
 
     // Append a copy of particle i; returns the new index.

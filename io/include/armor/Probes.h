@@ -47,6 +47,7 @@ public:
     void update(const Solver& solver);
 
     const std::vector<ProbeSpec>& probes() const { return probes_; }
+    // The probe's particle number at the start (see Solver::slotOf for where it is now).
     std::size_t particleOf(std::size_t probe) const { return particle_[probe]; }
     // Distance from the requested position to the picked particle, m.
     double pickError(std::size_t probe) const { return pickError_[probe]; }

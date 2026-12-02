@@ -38,6 +38,7 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     }
 
     const armor::Diagnostics d0 = solver.diagnostics();
+    const std::size_t n0 = solver.particleCount();
     // Far above anything physical here; scenes that start at rest (an explosive
     // does the work) get an absolute 30 km/s instead of 5x their zero start.
     const double speedLimit = std::max(5.0 * d0.maxSpeed, 30000.0);
@@ -78,7 +79,7 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
         std::printf(" (%u threads)\n", solver.threadCount());
     }
     std::printf("  energy ratio %.4f, kinetic share %.3f, max speed %.1f m/s\n",
-                (d1.kinetic + d1.internal + d1.absorbed) / (d0.kinetic + d0.internal + d1.released),
+                (d1.kinetic + d1.internal + d1.absorbed + d1.escaped) / (d0.kinetic + d0.internal + d1.released),
                 d1.kinetic / (d1.kinetic + d1.internal),
                 d1.maxSpeed);
     if (solver.heldParticleCount() > 0 || d1.absorbed > 0.0)
@@ -86,6 +87,9 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
                     solver.heldParticleCount(), d1.absorbed, 100.0 * d1.absorbed / (d0.kinetic + d0.internal));
     if (!solver.mountNote().empty()) std::printf("  note: %s\n", solver.mountNote().c_str());
     if (d1.released > 0.0) std::printf("  explosives: %.3g J of chemical energy released\n", d1.released);
+    if (d1.escaped > 0.0)
+        std::printf("  %.3g J carried out of the scene by removed particles (%zu particles left of %zu)\n", d1.escaped,
+                    solver.particleCount(), n0);
     if (blewUp) { // where it went wrong: the fastest particle
         std::size_t f = 0;
         for (std::size_t i = 0; i < solver.particleCount(); ++i)

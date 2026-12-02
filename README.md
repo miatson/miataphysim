@@ -21,7 +21,7 @@ The solver itself has no dependencies.
 | E | Validation: Lanz-Odermatt long-rod penetration, V50 ballistic-limit tool | ✅ mostly (long rods within 0–5% in wide targets, Børvik plate within ~1%; ricochet check open) |
 | F | Ceramics (JH-2), layered/spaced armor, NERA, tank armour, obliquity & ricochet | ✅ mostly (ceramics, NERA rubber, 10 tank cross-sections, mounts, debris; ERA explosive needs G) |
 | G | Explosives (JWL + programmed burn): ERA, HEAT jets, HESH | 🔨 mostly (TNT, Comp B, C-4; contact/timed/impact fuzes; 7 HEAT/HEAT-FS rounds with programmed, calibrated jets; ERA; HESH scab open) |
-| H | Optional: performance, 3D | 🔨 started (~25% faster steps, low-priority threads; 3D open) |
+| H | Performance (3D is not planned: the simulator stays 2D) | 🔨 well along (steps ~2× faster than v0.5: single-pass neighbour search, particles re-sorted by position, escaped particles removed; low-priority threads) |
 
 > **Metals yield, flow and heat up** (Johnson-Cook), shocks follow measured Hugoniots,
 > and they **fail**: Johnson-Cook ductile fracture, spall under sustained tension,

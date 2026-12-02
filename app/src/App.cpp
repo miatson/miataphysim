@@ -1108,8 +1108,11 @@ void App::drawDetailsTab() {
                 ImGui::Text("Absorbed by mounts %s", formatEnergy(f->absorbedEnergy, perMetre).c_str());
             if (f->releasedEnergy > 0.0)
                 ImGui::Text("Released by explosives %s", formatEnergy(f->releasedEnergy, perMetre).c_str());
+            if (f->escapedEnergy > 0.0)
+                ImGui::Text("Carried out of the scene %s", formatEnergy(f->escapedEnergy, perMetre).c_str());
             ImGui::Text("Total            %s",
-                        formatEnergy(f->kineticEnergy + f->internalEnergy + f->absorbedEnergy - f->releasedEnergy,
+                        formatEnergy(f->kineticEnergy + f->internalEnergy + f->absorbedEnergy + f->escapedEnergy -
+                                         f->releasedEnergy,
                                      perMetre).c_str());
             helpMarker("Kinetic: motion. Internal: compression, plastic work and heat. The total should stay nearly "
                        "constant - a few percent is lost to numerical damping, it should never grow.");

@@ -144,6 +144,16 @@ Solver::Solver(Scenario scenario, std::vector<Material> materials)
                                                                                    : scenario_.settings.artStressEps;
     particles_ = buildParticles(scenario_, materials_);
     nReal_ = particles_.size();
+    {   // The scene: where everything starts, plus a margin.
+        Vec2 lo{1e300, 1e300}, hi{-1e300, -1e300};
+        for (const Vec2& p : particles_.pos) {
+            lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)};
+            hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
+        }
+        const double margin = 0.25 * std::max(hi.x - lo.x, hi.y - lo.y) + 20.0 * scenario_.dx;
+        sceneMin_ = {lo.x - margin, lo.y - margin};
+        sceneMax_ = {hi.x + margin, hi.y + margin};
+    }
     if (nReal_ == 0) {
         throw std::invalid_argument("the scenario contains no particles");
     }
@@ -183,6 +193,84 @@ Solver::Solver(Scenario scenario, std::vector<Material> materials)
 // with the explosives' (Diagnostics::released), so the energy books close.
 // The slug part is left to the explosive.
 // -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
+// REORDER. As material moves and mixes, particles that are neighbours in space
+// end up far apart in memory, and every neighbour loop waits on memory. Every
+// reorderInterval steps the particles are re-sorted by their neighbour-grid
+// cell (row by row), and particles that have left the scene (beyond the start
+// box plus a margin) with no neighbour at all are removed: they can never
+// touch anything again. Their kinetic and internal energy (and, for explosive
+// gas, the chemical energy they carried) is counted as escaped, so the energy
+// balance still closes. Everything that remembers particles by number is
+// remapped (mounts, jets, fuzes; probes through slotOf()).
+// -----------------------------------------------------------------------------
+void Solver::reorder() {
+    Particles& P = particles_;
+    const std::size_t n = nReal_;
+    if (idOf_.empty()) {
+        idOf_.resize(n);
+        slotOf_.resize(n);
+        for (std::size_t i = 0; i < n; ++i) idOf_[i] = slotOf_[i] = static_cast<std::uint32_t>(i);
+    }
+    std::vector<char> keep(n, 1);
+    for (const Fuze& f : fuzes_) keep[f.ref] = 2; // never removed
+    for (std::size_t i : held_) keep[i] = 2;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (keep[i] == 2 || (!forming_.empty() && forming_[i])) continue;
+        const Vec2 x = P.pos[i];
+        if (x.x >= sceneMin_.x && x.x <= sceneMax_.x && x.y >= sceneMin_.y && x.y <= sceneMax_.y) continue;
+        bool alone = true; // (neighbour lists from the last step)
+        for (const std::uint32_t j : grid_.neighbors(i))
+            if (j < n) { alone = false; break; }
+        if (!alone) continue;
+        keep[i] = 0;
+        escaped_ += P.mass[i] * (0.5 * lengthSquared(P.vel[i]) + P.energy[i]);
+        const Material& mat = materials_[P.material[i]];
+        if (mat.explosive) escapedReleased_ += P.mass[i] * P.burn[i] * mat.explosive->E0 / mat.density0;
+    }
+    // Sort the kept particles by cell, row by row.
+    const double inv = 1.0 / kernel_.support();
+    std::vector<std::pair<std::uint64_t, std::uint32_t>> key;
+    key.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!keep[i]) continue;
+        const std::int64_t cx = static_cast<std::int64_t>(std::floor(P.pos[i].x * inv)) + (1LL << 30);
+        const std::int64_t cy = static_cast<std::int64_t>(std::floor(P.pos[i].y * inv)) + (1LL << 30);
+        key.push_back({(static_cast<std::uint64_t>(cy) << 32) | static_cast<std::uint64_t>(cx), static_cast<std::uint32_t>(i)});
+    }
+    std::sort(key.begin(), key.end());
+    std::vector<std::uint32_t> order(key.size());
+    std::vector<std::uint32_t> newOf(n, UINT32_MAX);
+    for (std::size_t k = 0; k < key.size(); ++k) {
+        order[k] = key[k].second;
+        newOf[key[k].second] = static_cast<std::uint32_t>(k);
+    }
+    P.resize(n); // (drop any leftover ghosts)
+    P.gather(order);
+    auto gatherVec = [&](auto& v) {
+        if (v.size() < n) return;
+        std::remove_reference_t<decltype(v)> out(order.size());
+        for (std::size_t k = 0; k < order.size(); ++k) out[k] = v[order[k]];
+        v.swap(out);
+    };
+    gatherVec(balsara_);
+    gatherVec(forming_);
+    for (std::size_t i = 0; i < n; ++i)
+        if (!keep[i]) slotOf_[idOf_[i]] = UINT32_MAX;
+    gatherVec(idOf_);
+    for (std::size_t k = 0; k < idOf_.size(); ++k) slotOf_[idOf_[k]] = static_cast<std::uint32_t>(k);
+    for (std::size_t& i : held_) i = newOf[i];
+    for (Fuze& f : fuzes_) f.ref = newOf[f.ref];
+    for (JetForm& J : jets_) {
+        if (newOf[J.apex] != UINT32_MAX) J.apex = newOf[J.apex];
+        for (std::size_t m = 0; m < J.idx.size(); ++m) {
+            if (newOf[J.idx[m]] == UINT32_MAX) { J.idx[m] = 0; if (!J.state.empty()) J.state[m] = 2; }
+            else J.idx[m] = newOf[J.idx[m]];
+        }
+    }
+    nReal_ = order.size();
+}
+
 void Solver::setupJets() {
     const Particles& P = particles_;
     for (std::size_t k = 0; k < scenario_.parts.size(); ++k) {
@@ -583,6 +671,8 @@ void Solver::step() {
     if (finished()) {
         return;
     }
+    const int every = scenario_.settings.reorderInterval;
+    if (every > 0 && steps_ > 0 && steps_ % static_cast<std::uint64_t>(every) == 0) reorder();
     const std::size_t n = nReal_;
     auto mark = std::chrono::steady_clock::now();
     auto lap = [&](int phase) {
@@ -1297,7 +1387,8 @@ Diagnostics Solver::diagnostics() const {
         d.maxSpeed = std::max(d.maxSpeed, length(v));
     }
     d.absorbed = absorbed_;
-    d.released = jetEnergy_; // shaped-charge jets (see formJets), plus the explosives below
+    d.escaped = escaped_;
+    d.released = jetEnergy_ + escapedReleased_; // jets (formJets), removed gas (reorder), plus the explosives below
     if (anyExplosive_)
         for (std::size_t i = 0; i < nReal_; ++i) {
             const Material& mat = materials_[particles_.material[i]];
@@ -1316,6 +1407,7 @@ std::unique_ptr<Frame> Solver::captureFrame() const {
     f->internalEnergy = d.internal;
     f->absorbedEnergy = d.absorbed;
     f->releasedEnergy = d.released;
+    f->escapedEnergy = d.escaped;
     f->x.resize(n);
     f->y.resize(n);
     f->body.resize(n);

@@ -75,6 +75,7 @@ struct Frame {
     double internalEnergy = 0.0; // J
     double absorbedEnergy = 0.0; // J taken out by the mounts of held bodies
     double releasedEnergy = 0.0; // J of chemical energy released by explosives
+    double escapedEnergy = 0.0;  // J carried away by particles removed after leaving the scene
     std::vector<float> x, y;
     std::vector<std::uint16_t> body; // contact body id per particle
     std::vector<std::uint8_t> debris; // 1 = flying debris (drawn small and faded)
