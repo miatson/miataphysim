@@ -1,9 +1,11 @@
 # MiataPhySim — 2D impact & armour physics simulator
 
-> **Work in progress — v0.6.0-alpha.** Stages A, B and D are done; C, E and F are mostly
+> **v1.0.0 — the first full release.** Stages A, B and D are done; C, E and F are mostly
 > done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) is well
 > along (ERA, HESH, and seven HEAT/HEAT-FS rounds with calibrated jets).
-> Expect changes and fixes. Windows builds: [Releases](https://github.com/miatson/miataphysim/releases).
+> **Changes will still come**: more fixes, physics and features. **Feedback is very
+> welcome** — open an [issue](https://github.com/miatson/miataphysim/issues) with bugs,
+> ideas or results that look wrong. Windows builds: [Releases](https://github.com/miatson/miataphysim/releases).
 
 A learning project: a small **hydrocode** (the kind of program used to simulate
 armor penetration, explosions and hypervelocity impacts) written from scratch in
@@ -42,6 +44,9 @@ The solver itself has no dependencies.
 - **Setup view:** drag and rotate the projectile and armour with the mouse before a run.
 - **Validated:** long-rod penetration (DM53 502 mm vs Lanz-Odermatt 502 mm), the Børvik
   plate ballistic limit, the Taylor bar, Hugoniots, spall, and NERA against Fras 2021.
+- **Discord status:** while the app runs, your Discord profile shows *Playing MiataPhySim*
+  and what you're doing (setting up, simulating with progress, watching a result).
+  Turn it off in **Details → Display**.
 
 ---
 
@@ -130,7 +135,8 @@ Gauges (probes) are plotted live in the **Probes** window, bottom right, with
   slider.
 - **Theory & checks:** formula predictions and warnings.
 - **Resolution & duration:** automatic in the builder.
-- **Display, Solver settings (advanced):** including flying debris and failure.
+- **Display, Solver settings (advanced):** including flying debris and failure, and the
+  Discord status switch.
 - **Materials:** with sources.
 - **Controls, About.**
 
@@ -924,6 +930,10 @@ apart).
 
 ## Known limitations
 
+- **One validation test fails in v1.0.0:** in the Taylor bar, spall voids now start on
+  average ~4 mm behind the impact face and ~1.7 mm off-axis, not ~3 mm in front of it on
+  the axis (as before and as in Gray, Maudlin & Chen). The bar's final length (16.7 vs
+  16.2 mm) and foot still match. A recent solver change moved them; a fix will follow.
 - Depth numbers need a WIDE target: radius at least ~10 projectile diameters. Narrow blocks
   let rods go 13-30% too deep; the app warns.
 - Tank-scale NERA in a 2D slice is only about as effective as plain steel of the same mass

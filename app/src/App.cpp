@@ -287,11 +287,15 @@ void App::startSimulation() {
         }
         runName_ = "custom";
         runTheory_ = builderSummary();
+        const armor::BuildSpec spec = builderSpec();
+        runTitle_ = spec.layers.empty() ? spec.projectile.name : spec.projectile.name + " vs " + spec.layers.front().item.name +
+                    (spec.layers.size() > 1 ? " +" + std::to_string(spec.layers.size() - 1) + " layers" : "");
     } else {
         const Preset& preset = presets()[static_cast<std::size_t>(presetIndex_)];
         scenario = placedPresetScenario(nullptr, nullptr, &probes, nullptr); // with the user's moves
         probeInterval = preset.probeInterval;
         runName_ = preset.name;
+        runTitle_ = preset.name;
         runTheory_ = preset.theory(params_, materials_);
     }
     if (sourceMode_ == 0) scenario.dx *= detailFactor(detail_); // (the builder's spacing already has it)
@@ -570,6 +574,34 @@ void App::frame() {
     drawClickGauges();
     drawProbe();
     rlImGuiEnd();
+    updateDiscord();
+}
+
+void App::updateDiscord() {
+    std::string details, state;
+    char buf[128];
+    if (run_ && !run_->done) {
+        details = "Simulating: " + runTitle_;
+        std::snprintf(buf, sizeof buf, "%.0f%% done, t = %.1f of %.0f us", run_->progress.load() * 100.0,
+                      run_->simTime.load() * 1e6, run_->endTime.load() * 1e6);
+        state = buf;
+    } else if (run_ && !editSetup_) {
+        details = "Watching: " + runTitle_;
+        if (run_->failed) state = "Run failed";
+        else if (run_->cancel) state = "Cancelled";
+        else if (run_->timedOut) { std::snprintf(buf, sizeof buf, "Stopped at %.0f%%", run_->progress.load() * 100.0); state = buf; }
+        else { std::snprintf(buf, sizeof buf, "Finished in %.0f s", run_->wallSeconds.load()); state = buf; }
+    } else if (sourceMode_ == 0) {
+        details = "Setting up: " + presets()[static_cast<std::size_t>(presetIndex_)].name;
+        std::snprintf(buf, sizeof buf, "%.0f m/s", params_.velocity);
+        state = buf;
+    } else {
+        details = "Building a custom armour test";
+        std::snprintf(buf, sizeof buf, "%zu armour layer%s, %.0f m/s", layers_.size(), layers_.size() == 1 ? "" : "s", projSpeed_);
+        state = buf;
+    }
+    // shortcut: DiscordPresence sends at most every 5 s, so the profile's progress lags a little.
+    discord_.update(discordOn_, details, state);
 }
 
 void App::handleInput() {
@@ -1213,6 +1245,7 @@ void App::drawDetailsTab() {
         ImGui::Checkbox("Mirror round bodies (show the full cross-section)", &mirror_);
         ImGui::SliderFloat("Replay speed (frames/s)", &playFps_, 1.0f, 120.0f, "%.0f");
         ImGui::Checkbox("Follow the running simulation", &followLive_);
+        ImGui::Checkbox("Show what I'm doing on my Discord profile", &discordOn_);
         if (ImGui::Button("Fit view (F)")) fitView();
     }
 

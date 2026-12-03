@@ -4,6 +4,8 @@ add_executable(miataphysim
     src/App.cpp
     src/Presets.cpp
     src/Headless.cpp
+    src/Discord.cpp
+    resources/app.rc
 )
 target_include_directories(miataphysim PRIVATE src)
 # Fallback location of the example scenario files and library (see Presets.cpp).

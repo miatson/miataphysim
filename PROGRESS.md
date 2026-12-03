@@ -673,3 +673,20 @@ fracture validation (plate plugging / V50 overlaps Stage E).
 - Headless runner: blow-up limit max(5 v0, 30 km/s); energy ratio
   (K+I+absorbed)/(K0+I0+released).
 - Open: HESH scab separation; reactive-flow initiation; tank-section runs with ERA.
+
+## 2026-12-03 — session 29: v1.0.0 release, Discord status, icon
+
+- **Release v1.0.0** (first full release, not a pre-release). README top note: changes
+  still coming, feedback welcome via issues. CMake version 1.0.0.
+- **Discord Rich Presence** (app/src/Discord.cpp): talks to the Discord client's local
+  pipe (`discord-ipc-N`), no SDK. Discord app "MiataPhySim", id 1577970656421744761
+  (developer portal). Waits for READY before SET_ACTIVITY (earlier activity is dropped
+  silently). Lines: Setting up / Simulating (progress, sim time) / Watching. Off switch
+  in Details > Display (not saved). Icon sent as a URL (raw GitHub icon.png on main):
+  the client's cached portal asset list returned empty assets for the "icon" key.
+- **Icon:** tools/make_icon.py -> app/resources/icon.ico (exe resource named GLFW_ICON,
+  so GLFW uses it for the window/taskbar too), icon.png (1024), banner.png (Discord
+  invite cover, loading-screen style).
+- Tests: 40/41 cases; **Taylor void location fails** (mean start x -4.1 mm, r 1.71 mm;
+  was +3.4 mm). Length/foot fine. Came with recent solver work (density filter
+  8564b15?). Listed in README Known limitations. Open: bisect and fix.

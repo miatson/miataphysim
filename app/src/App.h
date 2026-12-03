@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include "Discord.h"
 #include <thread>
 #include <utility>
 #include <vector>
@@ -162,6 +163,10 @@ private:
     bool autoResolution_ = true;
     std::string builderStatus_;
     std::string runName_ = "run";      // name of what is running (for file names)
+    std::string runTitle_;               // what is running, for people (Discord status)
+    DiscordPresence discord_;
+    bool discordOn_ = true;              // Details > Display: show activity on the Discord profile
+    void updateDiscord();
     std::string runTheory_;              // Details > Theory text of the current setup
     // Advanced solver settings (Details tab); applied only once edited, so
     // scenario files keep their own settings otherwise.

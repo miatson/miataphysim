@@ -1,0 +1,2 @@
+// Exe icon. The name GLFW_ICON makes raylib's window (GLFW) use it for the window and taskbar too.
+GLFW_ICON ICON "icon.ico"
