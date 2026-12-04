@@ -45,6 +45,9 @@ public:
     bool finished() const { return time_ >= scenario_.endTime * (1.0 - 1e-12); }
     double time() const { return time_; }
     double dt() const { return dt_; }
+    // The particle that set the last time step (CFL), and its sound speed: for diagnosing slow runs.
+    std::size_t dtLimiter() const { return dtLimiter_; }
+    double soundSpeedOf(std::size_t i) const { return i < soundSpeed_.size() ? soundSpeed_[i] : 0.0; }
     std::uint64_t stepCount() const { return steps_; }
     double smoothingLength() const { return kernel_.h(); }
 
@@ -191,9 +194,12 @@ private:
     std::vector<SymTensor> SDot_;
     std::vector<double> strainRate_; // effective (von Mises) strain rate, 1/s - for Johnson-Cook
     std::vector<double> filteredRho_; // scratch for the density filter
+    std::vector<char> debrisScratch_; // stickDebris: debris touching solid
+    std::vector<int> solidScratch_;   // stickDebris: solid neighbours within 1.5 dx
 
     double time_ = 0.0;
     double dt_ = 0.0;
+    mutable std::size_t dtLimiter_ = 0;
     std::uint64_t steps_ = 0;
     std::array<double, 7> phaseSeconds_{};
 };

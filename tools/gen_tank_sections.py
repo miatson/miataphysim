@@ -233,14 +233,17 @@ nera(cavity(xc0, x, a), a + 30, [(25, RHA, "steel 25 mm"), (10, RUB, "rubber 10 
      "NERA packet", parts, 100)
 # DU: on the turret arrays' backing from M1A1HA (1988), 2nd generation on
 # M1A2, 3rd generation (graphite-coated) on SEP (Wikipedia, citing Zaloga).
-stack(x, a, [(10, None, "gap"), (25, "tungsten_wha", "DU armour layer 1 (tungsten stand-in)"), (10, None, "gap"),
-             (25, "tungsten_wha", "DU armour layer 2 (tungsten stand-in)"), (10, None, "gap"),
+# Thickness: DU took the turret from ~600 (M1A1) to ~800 mm vs APFSDS (M1A1HA,
+# Zaloga 2009); +200 mm at ~2.4x steel density needs ~80-100 mm of DU along
+# the shot line -> 2 x 40 mm at 30 deg (~92 mm).
+stack(x, a, [(10, None, "gap"), (40, "tungsten_wha", "DU armour layer 1 (tungsten stand-in)"), (10, None, "gap"),
+             (40, "tungsten_wha", "DU armour layer 2 (tungsten stand-in)"), (10, None, "gap"),
              (120, RHA, "Back plate 120 mm")], parts)
 write("tank_m1a2_turret_section.json", "Tank cross-section: M1A2 SEP Abrams turret cheek",
       "Slanted cheek (~30 deg) seen from above: 50 mm front plate, ~500 mm cavity of Burlington-type NERA packets "
       "(25 mm steel + 10 mm rubber + 6 mm steel, tilted a further 30 deg), two depleted-uranium layers on the "
       "array's backing (3rd-generation, graphite-coated DU on the SEP; tungsten stand-in, no sourced DU data) and a "
-      "120 mm back plate. Estimates vs long rods: M1A2 SEP 940-960 mm (Zaloga 2009; M1A1HA ~800)." + COMMON,
+      "120 mm back plate (DU 2 x 40 mm, sized from the M1A1 -> M1A1HA gain of ~200 mm). Estimates vs long rods: M1A2 SEP 940-960 mm (Zaloga 2009; M1A1HA ~800)." + COMMON,
       parts, [880, 960])
 
 # ---- Leopard 2A6 turret cheek -----------------------------------------------------

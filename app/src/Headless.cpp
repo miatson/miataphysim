@@ -46,10 +46,25 @@ int runScenario(const std::string& title, const armor::Scenario& scenario, const
     bool blewUp = false;
     unsigned long long steps = 0;
     double firedAt = -1.0; // first explosive energy released (a fuze firing / impact initiation)
+    const double reportEvery = 0.05 * solver.scenario().endTime;
+    double nextReport = reportEvery;
     while (!solver.finished()) {
         solver.step();
         recorder.update(solver);
         ++steps;
+        if (solver.time() >= nextReport) { // progress: what sets the time step (slow runs)
+            nextReport += reportEvery;
+            const armor::Particles& Q = solver.particles();
+            const std::size_t k = std::min(solver.dtLimiter(), solver.particleCount() - 1);
+            std::printf("  t %7.1f us  dt %6.2f ns  steps %llu  wall %6.1f s  | step set by particle %zu: %s, part %u, "
+                        "at (%.1f, %.2f) mm, c %.0f m/s, |v| %.0f m/s, failed %u\n",
+                        solver.time() * 1e6, solver.dt() * 1e9, steps,
+                        std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), k,
+                        solver.materials()[Q.material[k]].name.c_str(), static_cast<unsigned>(Q.part[k]),
+                        Q.pos[k].x * 1e3, Q.pos[k].y * 1e3, solver.soundSpeedOf(k), length(Q.vel[k]),
+                        static_cast<unsigned>(Q.failed[k]));
+            std::fflush(stdout);
+        }
         const armor::Diagnostics dn = solver.diagnostics();
         if (firedAt < 0.0 && dn.released > 0.0) firedAt = solver.time();
         if (dn.maxSpeed > speedLimit) {

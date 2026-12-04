@@ -610,18 +610,27 @@ void Solver::stickDebris() {
     // particles): one particle taking every stuck piece's momentum rammed its
     // neighbours and made pressure spikes of ~70 GPa.
     const double shareSq = 2.25 * scenario_.dx * scenario_.dx;
+    const std::size_t n = nReal_;
+    // Which debris touches solid depends only on positions and flags, which
+    // this loop does not change: found on all threads, then applied in index
+    // order exactly as before (this phase ran on one thread: ~17% of a tank run).
+    std::vector<char>& touch = debrisScratch_;
+    touch.assign(n, 0);
+    pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
+        for (std::size_t i = b; i < e; ++i) {
+            if (P.failed[i] != kDebris) continue;
+            for (const std::uint32_t j : grid_.neighbors(i))
+                if (j < n && P.failed[j] != kDebris && lengthSquared(P.pos[i] - P.pos[j]) < r0sq) { touch[i] = 1; break; }
+        }
+    });
     std::vector<std::size_t> group;
-    for (std::size_t i = 0; i < nReal_; ++i) {
-        if (P.failed[i] != kDebris) continue;
-        bool touching = false;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!touch[i]) continue;
         group.clear();
         for (const std::uint32_t j : grid_.neighbors(i)) {
-            if (j >= nReal_ || P.failed[j] == kDebris) continue; // ghosts and other debris
-            const double d2 = lengthSquared(P.pos[i] - P.pos[j]);
-            if (d2 < r0sq) touching = true;
-            if (d2 < shareSq) group.push_back(j);
+            if (j >= n || P.failed[j] == kDebris) continue; // ghosts and other debris
+            if (lengthSquared(P.pos[i] - P.pos[j]) < shareSq) group.push_back(j);
         }
-        if (!touching) continue;
         // Perfectly inelastic: debris and the group's mean motion end up equal;
         // every group particle gets the same velocity change (its internal
         // motion is untouched). The kinetic energy lost becomes the debris' heat.
@@ -639,19 +648,31 @@ void Solver::stickDebris() {
     // A solid particle left (almost) alone among debris is itself a crumb:
     // with fewer than 2 solid neighbours within 1.5 dx its density estimate
     // breaks down (it showed pressure spikes of 40-85 GPa). Make it debris.
-    for (std::size_t i = 0; i < nReal_; ++i) {
-        if (P.failed[i] == kDebris || lengthSquared(P.vel[i]) == 0.0 || linerBody_[P.part[i]] ||
-            materials_[P.material[i]].explosive) continue; // jets and detonation gas spread out by nature
-        int solid = 0;
-        for (const std::uint32_t j : grid_.neighbors(i)) {
-            if (j == i || j >= nReal_ || P.failed[j] == kDebris) continue;
-            if (lengthSquared(P.pos[i] - P.pos[j]) < shareSq && ++solid >= 2) break;
+    // Solid neighbours are counted on all threads; the pass in index order then
+    // marks crumbs and takes each one off the counts of the particles after it,
+    // which is exactly what the old one-thread loop saw.
+    auto candidate = [&](std::size_t i) {
+        return P.failed[i] != kDebris && lengthSquared(P.vel[i]) != 0.0 && !linerBody_[P.part[i]] &&
+               !materials_[P.material[i]].explosive; // jets and detonation gas spread out by nature
+    };
+    std::vector<int>& solid = solidScratch_;
+    solid.assign(n, 2);
+    pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
+        for (std::size_t i = b; i < e; ++i) {
+            if (!candidate(i)) continue;
+            int c = 0;
+            for (const std::uint32_t j : grid_.neighbors(i))
+                if (j != i && j < n && P.failed[j] != kDebris && lengthSquared(P.pos[i] - P.pos[j]) < shareSq) ++c;
+            solid[i] = c;
         }
-        if (solid < 2) { // (also projectile crumbs: a lone particle cannot bend anything)
-            P.failed[i] = kDebris;
-            P.S[i] = {};
-            P.pressure[i] = 0.0;
-        }
+    });
+    for (std::size_t i = 0; i < n; ++i) {
+        if (solid[i] >= 2 || !candidate(i)) continue; // (also projectile crumbs: a lone particle cannot bend anything)
+        P.failed[i] = kDebris;
+        P.S[i] = {};
+        P.pressure[i] = 0.0;
+        for (const std::uint32_t j : grid_.neighbors(i))
+            if (j > i && j < n && lengthSquared(P.pos[i] - P.pos[j]) < shareSq) --solid[j];
     }
 }
 
@@ -976,9 +997,15 @@ double Solver::stableTimeStep() const {
     double dt = 1e30;
     for (std::size_t i = 0; i < nReal_; ++i) {
         if (particles_.failed[i] == kDebris) continue; // no interactions: no stability limit
+        // Same for a particle with no solid neighbours. In axisymmetry a lone fragment
+        // flying outward is a ring thinning as 1/r, so its sound speed keeps climbing:
+        // it alone shrank dt ~2x and stalled runs halfway through the penetration.
+        const auto nb = grid_.neighbors(i);
+        if (std::none_of(nb.begin(), nb.end(), [&](std::uint32_t j) { return particles_.failed[j] != kDebris; }))
+            continue;
         const double signal = soundSpeed_[i] + length(particles_.vel[i]);
         const double len = axisymmetric_ ? std::min(h, k * particles_.pos[i].y) : h;
-        dt = std::min(dt, len / signal);
+        if (len / signal < dt) { dt = len / signal; dtLimiter_ = i; }
     }
     return scenario_.settings.cfl * dt;
 }

@@ -760,3 +760,38 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   plate, plate one piece pushed out at 181 m/s.
 - Calibration rule: c = (sim limit effectiveness) x P_real / estimate = 0.90 x 632 / 860-940
   = 0.61-0.66 -> automatic 0.65 KEPT (no code change).
+
+## 2026-12-05 — session 32: speed (parallel debris pass, mid-run slowdown fixed)
+
+- stickDebris: contact search and crumb count on the thread pool, applied in index order ->
+  identical output, leo_3bm59 600 us 102.5 -> 90.0 s (-12%).
+- Headless prints every 5% of the run: dt and the particle that set it (Solver::dtLimiter()).
+- User report: runs crawl once the round is halfway in. Cause (axisymmetric): a lone failed
+  fragment flying outward is a ring thinning as 1/r, so its sound speed (K/rho, 4G/3rho) climbs
+  (7.6 -> 17 km/s) and it alone halved dt for the whole run. Fix: particles with no solid
+  neighbours don't limit dt (they have no interactions to go unstable).
+  Tungsten L/D 10 held, 0.75 mm, 300 us: 153 -> 42 s, depth 79 -> 78 mm, energy 0.9985 -> 0.9982.
+  Tried first and REVERTED: dropping the hoop stretch from failed particles' density
+  (energy ratio 3.8 - the hoop force then did unpaid work).
+- Tests: only the known Taylor-bar spall-void failure.
+- Open: user sees 3BM60 perforate the M1A2 SEP cheek while the instant estimate says stopped.
+  The SEP section (624 mm steel-eq, mostly RHA NERA + 58 mm tungsten) is about as heavy as the
+  Leopard cheek (608 mm, mostly high-hardness steel + ceramic + tungsten) but far softer, and
+  the 0.65 round effectiveness was tuned on the Leopard -> SEP slice under-performs its estimate.
+
+## 2026-12-05 — session 32b: tank sections re-checked against public data
+
+- Sources re-read: Below The Turret Ring (Leopard 2A4 front ~860 mm, ~800 without back
+  plate, photo-measured; Abrams lower hull = exterior steel, four NERA sandwiches ~half the
+  volume, thick inner steel), Wikipedia/Zaloga (Abrams DU on the turret arrays' backing from the
+  M1A1HA; M1A1 600 -> M1A1HA 800 mm vs APFSDS; SEP turret 940-960, LFP 580-650; Leopard 2A6
+  "high-hardness steel, tungsten, plastic filler with ceramic"; 2A5 wedge -> ~1500 mm max
+  physical), Tankograd (Soviet arrays, as in session 31). Challenger 2: nothing public beyond
+  "Dorchester = 2nd-gen Chobham" - stays marked speculative.
+- All sections agree with these, and every mass budget sits in the public-estimate / ME band,
+  EXCEPT the Abrams cheek DU: 2 x 25 mm (58 mm on the line) was too little for the ~200 mm the
+  DU added. Now 2 x 40 mm (92 mm on the line); steel-eq mass 624 -> 701 mm (ME 1.26-1.37 -
+  DU armour is heavy for what it gives, so slightly below the Western 1.3-1.5 is expected).
+- NOT re-run: 3BM60 vs the SEP cheek (~5 min). The section's steel is still plain RHA NERA, so
+  the slice may still under-perform its estimate; a run would show whether a harder backing or
+  ceramic (BTTR suspects later backplates went multi-layer with ceramic) is warranted.

@@ -612,7 +612,7 @@ Tankograd). `tools/los.py` measures it.
 |---|---|---|---|---|
 | T-90A turret | 59° | Kontakt-5, 100 mm wall, ~250 mm cavity of reflecting NERA modules (21 mm steel + 6 mm rubber + 3 mm steel, 22 mm gaps), 95 + 45 mm walls | 738 mm | 700–850 mm |
 | T-80U turret | 47° | Kontakt-5, 98 mm cast wall, 260 mm **cellular** insert (two rows of steel-walled cells filled with polyurethane, 30 mm high-hardness plate between), 190 mm cast wall | 608 mm | 600–860 mm |
-| M1A2 SEP turret | 30° | 50 mm front plate, ~500 mm NERA cavity (packets at a further 30°), two DU layers on the backing (3rd-gen DU on SEP; tungsten stand-in), 120 mm back plate | 624 mm | 880–960 mm |
+| M1A2 SEP turret | 30° | 50 mm front plate, ~500 mm NERA cavity (packets at a further 30°), two 40 mm DU layers on the backing (3rd-gen DU on SEP; tungsten stand-in; sized from the M1A1 → M1A1HA gain of ~200 mm), 120 mm back plate | 701 mm | 880–960 mm |
 | Leopard 2A6 turret | 60° wedge, 10° front | spaced wedge (2 × 45 mm hard steel + rubber), 50 mm hard-steel front plate, ~600 mm cavity: hard-steel/rubber NERA at 45° (front part), 40 mm ceramic in polymer filler, two 20 mm tungsten plates, 30 mm hard steel; 60 mm back plate | 608 mm | 860–940 mm |
 | Challenger 2 turret | 36° | 60 mm front plate, five steel / rubber / 40 mm ceramic groups, 120 mm back plate (speculative) | 533 mm | 750–950 mm |
 | T-90A hull | 68° | Kontakt-5, steel 60-10-10-20-20-50 with gaps (inner plates high-hardness) | 508 mm | 550–750 mm |
