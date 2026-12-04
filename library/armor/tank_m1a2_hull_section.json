@@ -1,10 +1,10 @@
 {
  "name": "Tank cross-section: M1A2 Abrams hull front (nose)",
  "category": "armor",
- "description": "Lower front / nose special armour at ~50 deg (side view): 50 mm exterior steel, four NERA sandwiches (25 mm steel + 12 mm rubber + 10 mm steel) taking about half the volume, 90 mm inner steel (~530 mm thick). The upper glacis above is thin, very sloped steel. Estimates vs long rods ~560-650 mm. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "description": "Lower front / nose special armour at ~50 deg (side view): 50 mm exterior steel, four NERA sandwiches (25 mm steel + 12 mm rubber + 10 mm steel) taking about half the volume, 90 mm inner steel (~530 mm thick). The upper glacis above is thin, very sloped steel. Estimates vs long rods (SEP lower front hull, Zaloga 2009) ~580-650 mm. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
  "material": "steel_rha",
  "estimate_range_mm": [
-  560,
+  580,
   650
  ],
  "shape": {

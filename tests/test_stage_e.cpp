@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <armor/BallisticLimit.h>
+#include <armor/QuickVerdict.h>
 #include <armor/ScenarioFile.h>
 #include <armor/Solver.h>
 #include <armor/Validation.h>
@@ -111,4 +112,41 @@ TEST_CASE("VALIDATION Borvik: ballistic limit of 12 mm Weldox 460 E vs blunt pro
     // Measured: 0.4 mm spacing V50 207.8 m/s (+12.6%); 0.25 mm (the file's default) 184.1 m/s (-0.2%),
     // Recht-Ipson 182.6 m/s. Plugging needs ~48 particles across the plate - see README.
     CHECK(r.v50() == Approx(184.5).epsilon(0.05).scale(0));
+}
+
+TEST_CASE("Instant estimate: verdict from Odermatt and armour efficiencies") {
+    const std::vector<Material> mats = defaultMaterials();
+    BuildSpec s;
+    s.projectile.shape = ItemShape::Rod;
+    s.projectile.diameter = 0.025;
+    s.projectile.length = 0.6; // L/D 24, flat nose
+    s.projectileMaterial = kTungstenHeavyAlloy;
+    s.speed = 1650.0;
+    const double perf = odermattPerforation(24.0, mats[kTungstenHeavyAlloy].density0, 7850.0, kThickRHABrinell, 1650.0,
+                                            0.0, PenetratorKind::Tungsten) * 0.6;
+    ArmorLayer l;
+    l.material = kSteelRHA;
+    auto verdictFor = [&](double t) {
+        s.layers = {l};
+        s.layers[0].thickness = t;
+        return quickVerdict(s, mats);
+    };
+    CHECK(verdictFor(0.5 * perf).verdict == Verdict::GetsThrough);
+    CHECK(verdictFor(perf).verdict == Verdict::TooClose);
+    CHECK(verdictFor(2.0 * perf).verdict == Verdict::Stopped);
+    CHECK(verdictFor(perf).capabilityLow == Approx(0.965 * perf));
+    // 60 degrees: the plate counts twice along the shot line.
+    s.obliquity = 3.14159265358979323846 / 3.0;
+    CHECK(verdictFor(0.1).armourLow == Approx(0.2));
+    s.obliquity = 0.0;
+    // Ceramics get a range; copper is in the table too.
+    l.material = kAluminaAD995;
+    const QuickVerdict a = verdictFor(0.1);
+    CHECK(a.ok);
+    CHECK(a.armourLow < a.armourHigh);
+    l.material = kCopperOFHC;
+    CHECK(verdictFor(0.1).ok);
+    // Short rods are outside the formula.
+    s.projectile.length = 0.05;
+    CHECK_FALSE(verdictFor(0.1).ok);
 }

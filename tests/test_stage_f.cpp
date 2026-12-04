@@ -4,12 +4,15 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <fstream>
 #include <string>
 #include <variant>
 #include <vector>
 
 #include <armor/BallisticLimit.h>
 #include <armor/Fragments.h>
+#include <armor/Library.h>
 #include <armor/Solver.h>
 
 using namespace armor;
@@ -203,4 +206,36 @@ TEST_CASE("reorder: a lone particle that leaves the scene is removed, energy sti
     CHECK(solver.slotOf(crumb) == Solver::kGone);
     CHECK(d1.escaped >= 0.999 * d0.kinetic); // only the crumb moved
     CHECK((d1.kinetic + d1.internal + d1.escaped) == Approx(d0.kinetic + d0.internal).epsilon(1e-6));
+}
+
+// Calibration helper (skipped in normal runs): writes the builder's 3BM59 vs
+// Leopard 2A6 turret cheek setup, as the app builds it, to $ARMOR_EXPORT. Run
+// with: armor_tests -tc="export*" -ns ; then miataphysim --headless --file it
+// --speed v (round effectiveness only changes the strike speed, effectiveSpeed).
+TEST_CASE("export: 3BM59 vs Leopard 2A6 cheek scenario (round effectiveness calibration)" * doctest::skip()) {
+    const char* out = std::getenv("ARMOR_EXPORT");
+    REQUIRE(out != nullptr);
+    const auto mats = defaultMaterials();
+    const Library lib = loadLibrary(ARMOR_LIBRARY_DIR, mats);
+    auto find = [](const std::vector<LibraryItem>& v, const std::string& f) {
+        for (const LibraryItem& it : v)
+            if (it.file == f) return it;
+        FAIL("missing " << f);
+        return LibraryItem{};
+    };
+    BuildSpec s;
+    s.projectile = find(lib.projectiles, "apfsds_3bm59.json");
+    s.projectileMaterial = s.projectile.material;
+    s.speed = s.projectile.speed;
+    ArmorLayer l;
+    l.item = find(lib.armor, "tank_leopard2a6_turret_section.json");
+    l.material = l.item.material;
+    l.thickness = l.item.thickness;
+    l.held = true;
+    s.layers = {l};
+    s.placements.resize(2);
+    s.spacing = std::round(suggestSpacing(s) / 1e-5) * 1e-5;
+    s.endTime = suggestEndTime(s);
+    std::ofstream(out) << scenarioToJson(buildScenario(s, mats), mats) << "\n";
+    MESSAGE("speed ", s.speed, " m/s, spacing ", s.spacing * 1e3, " mm, end ", s.endTime * 1e6, " us");
 }

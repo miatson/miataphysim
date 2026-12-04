@@ -41,6 +41,10 @@ The solver itself has no dependencies.
 - **Round effectiveness:** an openly artificial correction that makes 2D tank
   cross-sections stop the rounds they really stop (e.g. 3BM59 vs the Leopard 2A6 cheek).
 - **Tank check:** an instant round-vs-tank verdict from Odermatt's perforation equation.
+- **Instant estimate:** while you build a setup, a live verdict (gets through / too close / stopped)
+  appears under the angle slider, from formulas instead of a simulation: Odermatt's equation for
+  tungsten/DU long rods or the published penetration of HEAT rounds, against the armour counted as
+  mm of armour steel along the shot line (each material's efficiency range from public figures).
 - **Setup view:** drag and rotate the projectile and armour with the mouse before a run.
 - **Validated:** long-rod penetration (DM53 502 mm vs Lanz-Odermatt 502 mm), the Børvik
   plate ballistic limit, the Taylor bar, Hugoniots, spall, and NERA against Fras 2021.
@@ -549,7 +553,7 @@ used; estimates of ~800 mm give the ~680 mm calculator figures.
 Tank fronts are blocks of armour steel as thick as the estimated protection against long
 rods (RHA equivalent): M1A2 Abrams turret 700–900 mm (770 used), hull 470–600 (550);
 T-90A turret 700–850 (790); T-80U turret 630–860 (750), hull 630–800 (715); Challenger 2
-hull 400–660 (530); Leopard 2A6 turret 800–850 (825). Real armour is secret composite,
+hull 400–660 (530); Leopard 2A6 turret 860–940 (900). Real armour is secret composite,
 so treat these as a rough guide.
 
 **Details › Tank check** compares the builder's round with every tank front instantly,
@@ -590,9 +594,9 @@ pieces, each its own polygon and material (`"type": "assembly"`):
 | Item | Layout (approximate, public reconstructions) |
 |---|---|
 | T-90A turret cheek | Kontakt-5 (two 15 mm plates at 60°, explosive gap), 65 mm outer wall, ~500 mm of "reflecting sheet" packets tilted 55°, 150 mm inner wall |
-| T-80U turret cheek | Kontakt-5, cast walls, two 80 mm cellular inserts with 40 mm hollows (polymer cells as aluminium) |
+| T-80U turret cheek | Kontakt-5, cast walls, cellular insert (steel-walled polyurethane cells, two rows) |
 | M1A2 Abrams turret cheek | 60 mm front plate, ~640 mm NERA array tilted 60°, 120 mm back plate (DU layers not modelled) |
-| Leopard 2A6 turret cheek | Spaced wedge (two 45 mm hard-steel plates at 60°), 50 mm front plate, NERA array tilted 45°, 100 mm back plate |
+| Leopard 2A6 turret cheek | Spaced wedge (two 45 mm hard-steel plates at 60°), 50 mm front plate, NERA tilted 45°, ceramic and tungsten layers, 60 mm back plate |
 | Challenger 2 turret front | Speculative Chobham-type array: steel plates, gaps, alumina tiles, 80 / 120 mm front / back plates |
 
 Sources are forum posts, modders' and game reconstructions, which is the best public
@@ -607,14 +611,14 @@ Tankograd). `tools/los.py` measures it.
 | Section | Angle | Make-up (public reconstructions) | Steel-eq. mass | Estimate vs long rods |
 |---|---|---|---|---|
 | T-90A turret | 59° | Kontakt-5, 100 mm wall, ~250 mm cavity of reflecting NERA modules (21 mm steel + 6 mm rubber + 3 mm steel, 22 mm gaps), 95 + 45 mm walls | 738 mm | 700–850 mm |
-| T-80U turret | 47° | Kontakt-5, 98 mm cast wall, 260 mm insert of alumina cylinders in polyurethane, 190 mm cast wall | 592 mm | 630–860 mm |
-| M1A2 SEP turret | 30° | 50 mm front plate, ~500 mm NERA cavity (packets at a further 30°), two DU layers (tungsten stand-in), 120 mm back plate | 624 mm | 770–960 mm |
-| Leopard 2A6 turret | 60° wedge, 10° front | spaced wedge (2 × 45 mm hard steel + rubber), 50 mm front plate, ~600 mm NERA cavity at 45°, 60 mm back plate | 586 mm | 800–850 mm |
-| Challenger 2 turret | 36° | 60 mm front plate, five steel / rubber / ceramic groups, 120 mm back plate (speculative) | 502 mm | 600–750 mm |
-| T-90A hull | 68° | Kontakt-5, steel 60-10-10-20-20-50 with gaps | 502 mm | 550–750 mm |
+| T-80U turret | 47° | Kontakt-5, 98 mm cast wall, 260 mm **cellular** insert (two rows of steel-walled cells filled with polyurethane, 30 mm high-hardness plate between), 190 mm cast wall | 608 mm | 600–860 mm |
+| M1A2 SEP turret | 30° | 50 mm front plate, ~500 mm NERA cavity (packets at a further 30°), two DU layers on the backing (3rd-gen DU on SEP; tungsten stand-in), 120 mm back plate | 624 mm | 880–960 mm |
+| Leopard 2A6 turret | 60° wedge, 10° front | spaced wedge (2 × 45 mm hard steel + rubber), 50 mm hard-steel front plate, ~600 mm cavity: hard-steel/rubber NERA at 45° (front part), 40 mm ceramic in polymer filler, two 20 mm tungsten plates, 30 mm hard steel; 60 mm back plate | 608 mm | 860–940 mm |
+| Challenger 2 turret | 36° | 60 mm front plate, five steel / rubber / 40 mm ceramic groups, 120 mm back plate (speculative) | 533 mm | 750–950 mm |
+| T-90A hull | 68° | Kontakt-5, steel 60-10-10-20-20-50 with gaps (inner plates high-hardness) | 508 mm | 550–750 mm |
 | T-80U hull | 68° | Kontakt-5, 50 steel / 35 glass textolite / 50 / 35 / 50 | 495 mm | 530–700 mm |
-| M1A2 hull (nose) | 50° | 50 mm steel, four NERA sandwiches, 90 mm inner steel | 435 mm | 560–650 mm |
-| Leopard 2A6 hull (nose) | 50° | 40 mm hard steel, six NERA packets, 110 mm inner plate | 419 mm | 500–620 mm |
+| M1A2 hull (nose) | 50° | 50 mm steel, four NERA sandwiches, 90 mm inner steel | 435 mm | 580–650 mm |
+| Leopard 2A6 hull (nose) | 50° | 40 mm hard steel, six NERA packets, 110 mm inner plate | 419 mm | 560–640 mm |
 | Challenger 2 hull | 60° | 50 mm plate, three steel / rubber / ceramic groups, 60 mm plate (speculative) | 405 mm | 400–660 mm |
 
 New material: **glass textolite** (`glass_textolite`), from Marsh's fibre-glass polyester
@@ -678,6 +682,12 @@ of the ~1.4× it is credited with, and rods got through armour that really stops
 - Other runs stay at 100%. Untick it to set your own value.
 - Check: 3BM59 against the Leopard 2A6 cheek is now stopped. The back plate stays intact,
   and the main piece is down to 293 m/s and turned 26°.
+- **Re-calibrated (v1.1, revised cheek with ceramic and tungsten):** 3BM59 at 100% still gets
+  through (~20 kg/m at ~400 m/s); at 90% (1505 m/s) it is at the limit (back plate holds,
+  pushed out at 181 m/s). The real 3BM59 penetrates ~632 mm (Odermatt) against the cheek's
+  860–940 mm, so the value that puts the slice's limit where the real one is comes out at
+  0.90 × 632 / (860–940) = 0.61–0.66. **65% kept.** (Helper: the skipped test
+  `export: 3BM59 vs Leopard 2A6 cheek scenario` writes the run file.)
 - HEAT rounds are never corrected this way (their jet speed comes from the explosive).
 
 ### Held by the tank (mounts)
@@ -935,13 +945,17 @@ apart).
   the axis (as before and as in Gray, Maudlin & Chen). The bar's final length (16.7 vs
   16.2 mm) and foot still match. A recent solver change moved them; a fix will follow.
 - Depth numbers need a WIDE target: radius at least ~10 projectile diameters. Narrow blocks
-  let rods go 13-30% too deep; the app warns.
+  let rods go 13-30% too deep; the app warns. Or tick **Held by the tank**: the held edges
+  stand in for the missing armour (a held 5 D block within ~4% of an 11 D one, ~3x faster).
 - Tank-scale NERA in a 2D slice is only about as effective as plain steel of the same mass
   (3BM59 into the Leopard 2A6 cheek vs 586 mm of plain steel: 52 vs 39 kg/m of rod exits,
   at 1054 vs 1155 m/s). Real Burlington-type NERA is credited with ~1.4× steel. At small
   scale NERA works (Fras 2021 check), but a slab rod cannot yaw or shatter as a round rod
   does. Use the Tank check for verdicts.
 
+- The instant estimate is a rough guide: material efficiencies are assumed ranges from public
+  figures, gaps and NERA/ERA sandwich effects are not counted, and tank cross-sections have
+  published figures against long rods only (no verdict for HEAT against them).
 - Ceramics are checked for consistency, plus an equal-weight comparison: an alumina face
   beats aluminium and roughly matches steel. They are not yet checked against a ceramic
   penetration experiment, so ceramic results are approximate.

@@ -516,7 +516,9 @@ void Solver::checkImpactInitiation() {
 // particles there are damped, v <- v exp(-rate dt), with the rate growing
 // smoothly (w^2) across the band to rate_max = 4 c / band. A gradual layer
 // soaks up outgoing waves instead of reflecting them (a rigid clamp would
-// reflect them too) and keeps the piece in place.
+// reflect them too) and keeps the piece in place. Checked as an absorbing
+// edge (session 30): a held block only 5 rod diameters wide gives the depth
+// of an 11 D wide block within 4% (79 vs 76 mm), a free one 16% too deep.
 //  - The zone follows the shot: it is placed from the projectile's position
 //    and direction, with a free zone around the shot path (MountZone).
 //  - A held particle that gets damaged, cracked or strongly deformed is

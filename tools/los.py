@@ -2,7 +2,8 @@
 # around it): sum of thickness x density / 7850. Usage: python tools/los.py library/armor
 import json, glob, sys
 rho = {"steel_rha": 7850, "tool_steel_hrc53": 7850, "weldox_460e": 7850, "rubber_neoprene": 1439, "polyurethane": 1264,
-       "alumina_ad995": 3890, "tungsten_wha": 17600, "aluminium_6061": 2703, "glass_textolite": 1942, "tungsten_y925": 17700}
+       "alumina_ad995": 3890, "tungsten_wha": 17600, "aluminium_6061": 2703, "glass_textolite": 1942, "tungsten_y925": 17700,
+       "explosive_c4": 1601, "boron_carbide": 2510, "silicon_carbide": 3215}
 def cross(poly, y):
     xs = []
     n = len(poly)

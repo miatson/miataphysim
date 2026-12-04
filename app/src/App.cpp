@@ -15,6 +15,7 @@
 
 #include <armor/Fragments.h>
 #include <armor/Probes.h>
+#include <armor/QuickVerdict.h>
 #include <armor/Validation.h>
 #include <armor/Solver.h>
 
@@ -95,7 +96,7 @@ namespace {
 // Detail level -> particle spacing factor (High = the automatic spacing).
 double detailFactor(int d) { return d <= 0 ? 2.0 : d == 1 ? 1.4 : d == 2 ? 1.0 : 0.7; }
 // Run length -> computer-time cap, s.
-double runLimitSeconds(int r) { return r <= 0 ? 60.0 : r == 1 ? 170.0 : 315.0; }
+double runLimitSeconds(int r) { return r <= 0 ? 60.0 : r == 1 ? 170.0 : r == 2 ? 315.0 : 615.0; }
 } // namespace
 
 armor::BuildSpec App::builderSpec() const {
@@ -198,16 +199,21 @@ std::string App::builderSummary() const {
         // Target width: a block narrower than ~10 rod diameters (radius) is not
         // the 'thick armour' of the experiments - its free outer surface lets
         // the crater widen and rods go too deep (radius 4.3 D: +13% / +32%;
-        // radius 11 D: +1.8% / 0%, see README).
+        // radius 11 D: +1.8% / 0%, see README). HELD edges absorb like the
+        // missing armour: a held 5 D block came within 4% of an 11 D one
+        // (79 vs 76 mm, free 5 D: 88 mm; session 30), ~3.4x faster.
         for (const armor::ArmorLayer& l : spec.layers) {
             if (l.thickness < 2.0 * spec.projectile.diameter || l.item.shape == armor::ItemShape::Assembly) continue;
             const double radius = 0.5 * l.item.width;
-            if (radius < 10.0 * spec.projectile.diameter) {
+            const double d = spec.projectile.diameter;
+            const bool heldOk = l.held && armor::mountZone(radius, d, spec.spacing).ok;
+            if (radius < 10.0 * d && !heldOk) {
                 std::snprintf(buf, sizeof buf,
                               "Narrow target: this block is only %.1f rod diameters wide (radius). Real thick armour is "
-                              "much wider; narrow blocks let rods go 13-30%% too deep. Use a block of radius ~%.0f mm "
-                              "or more for depth numbers.\n",
-                              radius / spec.projectile.diameter, 10.0 * spec.projectile.diameter * 1e3);
+                              "much wider; narrow blocks let rods go 13-30%% too deep. Tick 'Held by the tank' (its held "
+                              "edges stand in for the missing armour: within ~4%% of a wide block, ~3x faster), or use a "
+                              "block of radius ~%.0f mm or more.\n",
+                              radius / d, 10.0 * d * 1e3);
                 t += buf;
                 break;
             }
@@ -920,14 +926,14 @@ void App::drawSimulateTab() {
     if (!running) {
         if (run_ && run_->done && run_->costPerStep.load() > 0.0) costPerParticleStep_ = run_->costPerStep.load();
         const char* details[] = {"Low", "Medium", "High", "Max"};
-        const char* lengths[] = {"Short (~60 s)", "Medium (~170 s)", "Long (~5 min)"};
+        const char* lengths[] = {"Short (~60 s)", "Medium (~170 s)", "Long (~5 min)", "Very long (~10 min)"};
         ImGui::SetNextItemWidth(140.0f);
         ImGui::Combo("Detail", &detail_, details, 4);
         helpMarker("Particle size. Low: big particles, fast and rough. Max: small particles, slow and detailed. "
                    "High is the automatic spacing; each step down roughly halves the computer time.");
         ImGui::SameLine();
         ImGui::SetNextItemWidth(150.0f);
-        ImGui::Combo("Run length", &runLength_, lengths, 3);
+        ImGui::Combo("Run length", &runLength_, lengths, 4);
         helpMarker("How long your PC may work on the run. If it is not finished by then it stops there and you watch "
                    "what was computed. The estimate below says whether it will finish.");
         updateEstimate();
@@ -1054,9 +1060,10 @@ void App::drawBuilder() {
     helpMarker("An openly ARTIFICIAL correction for tank cross-sections. A 2D slice treats the rod as an endless slab, "
                "so NERA and reactive armour cannot bend, yaw and shatter it as they do a real round rod, and rods "
                "get through armour that really stops them. With 'automatic', a run against a tank cross-section "
-               "lowers the strike speed so the round penetrates 65% of what it really would (that makes up for "
-               "NERA counted at ~0.95x steel instead of ~1.4x, and the slab rod doing ~15% better than a real rod). "
-               "Other runs stay at 100% (real). Untick to set your own value.");
+               "lowers the strike speed so the round penetrates 65% of what it really would. Calibrated so the "
+               "slice stops a round where the real armour does: 3BM59 vs the Leopard 2A6 cheek is just stopped "
+               "at 90% in the slice, while the real round (~632 mm) has only ~70% of the cheek's estimate "
+               "(860-940 mm) -> 0.9 x 0.7 = ~0.63-0.65. Other runs stay at 100% (real). Untick to set your own value.");
     if (!roundEffAuto_)
         ImGui::SliderFloat("Effectiveness (%)", &roundEffPct_, 30.0f, 100.0f, "%.0f");
 
@@ -1134,6 +1141,28 @@ void App::drawBuilder() {
     helpMarker("0 = straight on: simulated exactly as real round bodies (axisymmetric). Any angle uses a 2D slice "
                "instead (plane strain): good for seeing ricochet and deflection, but depths are only qualitative.");
     drawPlacementControls();
+
+    // Instant estimate: formulas, no simulation (see QuickVerdict.h).
+    ImGui::SeparatorText("Instant estimate");
+    {
+        const armor::QuickVerdict q = armor::quickVerdict(builderSpec(), materials_);
+        if (q.ok) {
+            static constexpr const char* kWords[] = {"GETS THROUGH", "TOO CLOSE TO CALL", "STOPPED"};
+            static constexpr ImVec4 kColors[] = {{1.0f, 0.45f, 0.4f, 1.0f}, {1.0f, 0.8f, 0.35f, 1.0f}, {0.45f, 0.9f, 0.5f, 1.0f}};
+            const int v = static_cast<int>(q.verdict);
+            ImGui::TextColored(kColors[v], "%s", kWords[v]);
+            helpMarker((q.method + ". Armour counted as mm of armour steel along the shot line, using each "
+                        "material's efficiency range from public figures. A rough guide: press Simulate to see it.")
+                           .c_str());
+            ImGui::TextWrapped("Round defeats %.0f-%.0f mm, armour is worth %.0f-%.0f mm (of armour steel).",
+                               q.capabilityLow * 1e3, q.capabilityHigh * 1e3, q.armourLow * 1e3, q.armourHigh * 1e3);
+        }
+        if (!q.note.empty()) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            ImGui::TextWrapped("%s", q.note.c_str());
+            ImGui::PopStyleColor();
+        }
+    }
 
     if (ImGui::Button("Save as scenario file")) {
         try {

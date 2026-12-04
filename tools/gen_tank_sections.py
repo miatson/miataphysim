@@ -181,30 +181,44 @@ write("tank_t90a_turret_section.json", "Tank cross-section: T-90A turret cheek",
 # ---- T-80U turret cheek ----------------------------------------------------------
 # Tankograd: cast walls 98 (front) and 190 (rear), 260 mm insert, ~548 mm
 # physical but >800 mm along a frontal shot (-> ~47 deg); Kontakt-5 panels at
-# 50-55 deg. Insert: ceramic cylinders (~60 mm) in polyurethane (one public
-# estimate) / cellular polymer NERA (another).
+# 50-55 deg. Insert: CELLULAR armour (Tankograd: "cellular polymer", no air
+# gaps; topwar 2024 "Tower with cells": metal-walled cells filled with
+# polyester-urethane ~1 g/cc, two rows in the frontal niches, supplemented with
+# high-hardness plates; cell size ~10-13% and walls ~5-6% of a jet's
+# penetration). Earlier version: ceramic cylinders (one forum estimate) - dropped.
+# Estimates vs long rods: ~500 without ERA (topwar), 550 (Tankograd reader),
+# 600-625 / 780 with Kontakt-5 (topwar / Russian claim).
 parts = []
 a = 46.8
 x = kontakt5(parts, 0.0, a)
 x = stack(x, a, [(98, RHA, "Cast outer wall 98 mm")], parts)
-xc0, xc1 = x, x + 260 / math.cos(math.radians(a))
-reg = cavity(xc0, xc1, a)
-c, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
-for row, depth in enumerate([50, 130, 210]):
-    for j in range(-8, 9):
-        u = j * 72 + (36 if row == 1 else 0)  # along the cavity face
-        cx, cy = xc0 + depth * c + u * sn, -depth * sn + u * c  # depth behind the face crossing (xc0, 0)
-        d = disc(cx, cy, 30)
-        if len(clip_convex(d, reg)) == len(d) and len(clip_convex(d, box())) == len(d):
-            parts.append({"name": "Ceramic cylinder r%d-%d" % (row + 1, j + 9), "material": "alumina_ad995",
-                          "group": 200, "points_mm": d})
-parts.append({"name": "Insert polyurethane matrix 260 mm", "material": "polyurethane", "group": 200, "points_mm": reg})
-stack(xc1, a, [(190, RHA, "Cast rear wall 190 mm")], parts)
+xc0 = x
+c = math.cos(math.radians(a))
+CELL, WALL, ROW = 70.0, 8.0, 100.0  # cell pitch along the face, wall, row depth (mm, normal to the face)
+
+
+def cell_row(x0, label, g):
+    """One row of cells: front and back sheet plus side walls (steel), polyurethane inside."""
+    x1 = stack(x0, a, [(WALL, RHA, label + " front sheet")], parts)
+    reg = cavity(x1, x1 + (ROW - 2 * WALL) / c, a)
+    for j in range(-12, 13):  # walls across the row, every CELL along the face
+        u = j * CELL
+        wall = clip_convex(band(a + 90.0, u - WALL / 2, u + WALL / 2), reg)  # perpendicular to the face
+        if ok(wall):
+            parts.append({"name": "%s cell wall %d" % (label, j + 13), "material": RHA, "group": g, "points_mm": wall})
+    parts.append({"name": label + " polyurethane filler", "material": "polyurethane", "group": g, "points_mm": reg})
+    return stack(x1 + (ROW - 2 * WALL) / c, a, [(WALL, RHA, label + " back sheet")], parts)
+
+
+x = cell_row(x, "Cell row 1", 200)
+x = stack(x, a, [(30, HHS, "High-hardness plate 30 mm")], parts)
+x = cell_row(x, "Cell row 2", 201)
+stack(xc0 + 260 / c, a, [(190, RHA, "Cast rear wall 190 mm")], parts)
 write("tank_t80u_turret_section.json", "Tank cross-section: T-80U turret cheek",
       "Cast turret seen from above: Kontakt-5 in front, then the cheek at ~47 deg to a frontal shot - 98 mm cast "
-      "outer wall, a 260 mm insert of ~60 mm alumina cylinders in polyurethane (estimates disagree: ceramic "
-      "cylinders vs cellular polymer), 190 mm cast rear wall. Estimates vs long rods 630-860 mm with Kontakt-5." + COMMON,
-      parts, [630, 860])
+      "outer wall, a 260 mm CELLULAR insert (two rows of steel-walled cells filled with polyurethane, a 30 mm "
+      "high-hardness plate between them), 190 mm cast rear wall. Estimates vs long rods ~500-550 mm without ERA, "
+      "~600-860 mm with Kontakt-5 (sources disagree)." + COMMON, parts, [600, 860])
 
 # ---- M1A2 (SEP) Abrams turret cheek ----------------------------------------------
 # Slanted cheek; special-armour cavity with Burlington-type NERA packets and
@@ -217,33 +231,53 @@ xc0 = x
 x += 500 / math.cos(math.radians(a))
 nera(cavity(xc0, x, a), a + 30, [(25, RHA, "steel 25 mm"), (10, RUB, "rubber 10 mm"), (6, RHA, "steel 6 mm")], 62,
      "NERA packet", parts, 100)
+# DU: on the turret arrays' backing from M1A1HA (1988), 2nd generation on
+# M1A2, 3rd generation (graphite-coated) on SEP (Wikipedia, citing Zaloga).
 stack(x, a, [(10, None, "gap"), (25, "tungsten_wha", "DU armour layer 1 (tungsten stand-in)"), (10, None, "gap"),
              (25, "tungsten_wha", "DU armour layer 2 (tungsten stand-in)"), (10, None, "gap"),
              (120, RHA, "Back plate 120 mm")], parts)
 write("tank_m1a2_turret_section.json", "Tank cross-section: M1A2 SEP Abrams turret cheek",
       "Slanted cheek (~30 deg) seen from above: 50 mm front plate, ~500 mm cavity of Burlington-type NERA packets "
-      "(25 mm steel + 10 mm rubber + 6 mm steel, tilted a further 30 deg), two depleted-uranium armour layers (HA "
-      "package; tungsten stand-in, no sourced DU data) and a 120 mm back plate. Estimates vs long rods: M1A1HA "
-      "~800 mm, M1A2 SEP ~940-960 mm." + COMMON, parts, [770, 960])
+      "(25 mm steel + 10 mm rubber + 6 mm steel, tilted a further 30 deg), two depleted-uranium layers on the "
+      "array's backing (3rd-generation, graphite-coated DU on the SEP; tungsten stand-in, no sourced DU data) and a "
+      "120 mm back plate. Estimates vs long rods: M1A2 SEP 940-960 mm (Zaloga 2009; M1A1HA ~800)." + COMMON,
+      parts, [880, 960])
 
 # ---- Leopard 2A6 turret cheek -----------------------------------------------------
 # Below The Turret Ring: Leopard 2A4 front ~860 mm LOS (800 without back
-# plate), high-hardness steels + NERA, ME ~1.5 vs KE (forum); 2A5/2A6 wedge
-# of two 45 mm high-hardness plates with interlayers, spaced in front.
+# plate); Krapke: "steel alloys of high hardness and ductility in combination
+# with non-metallic and elastic materials" (-> NERA). 2A5/2A6: the turret's
+# internal modules replaced by an improved composition ("D-Technologie");
+# Wikipedia infobox for the 2A6: "high-hardness steel, tungsten and plastic
+# filler with ceramic component". Wedge: spaced, laminated high-hardness plates
+# with interlayers (Nordic Defence Review: NERA-type). Estimates vs long rods:
+# 2A6 turret 920-940 mm (frapdo via Wikipedia, flagged unreliable).
+# Layout here (assumed): wedge, front plate, NERA packets in the front ~60% of
+# the cavity, then a ceramic-in-polymer layer, two tungsten plates and the
+# back plate. Steel-equivalent mass ~630 mm (ME ~1.45).
 parts = []
 stack(30.0, 60.0, [(45, HHS, "Wedge plate 1 (45 mm high-hardness)"), (20, RUB, "Wedge interlayer (rubber)"),
                    (45, HHS, "Wedge plate 2 (45 mm high-hardness)")], parts, box(0.0, 330.0))
 a = 10.0
+c = math.cos(math.radians(a))
 x = stack(350.0, a, [(50, HHS, "Turret front plate 50 mm (high-hardness)")], parts)
 xc0 = x
-x += 600 / math.cos(math.radians(a))
-nera(cavity(xc0, x, a), 45.0, [(20, HHS, "steel 20 mm"), (8, RUB, "rubber 8 mm")], 44, "NERA packet", parts, 100)
-stack(x, a, [(60, RHA, "Back plate 60 mm")], parts)
+x += 360 / c
+nera(cavity(xc0, x, a), 45.0, [(20, HHS, "steel 20 mm"), (8, RUB, "rubber 8 mm")], 45, "NERA packet", parts, 100)
+x = stack(x, a, [(10, None, "gap"), (10, "polyurethane", "Polymer filler 10 mm"),
+                 (40, "alumina_ad995", "Ceramic layer 40 mm (in polymer filler)", 150),
+                 (10, "polyurethane", "Polymer filler 10 mm"), (20, None, "gap"),
+                 (20, "tungsten_wha", "Tungsten plate 1 (20 mm)"), (15, None, "gap"),
+                 (20, "tungsten_wha", "Tungsten plate 2 (20 mm)"), (15, None, "gap"),
+                 (30, HHS, "High-hardness plate 30 mm")], parts)
+stack(xc0 + 600 / c, a, [(60, RHA, "Back plate 60 mm")], parts)
 write("tank_leopard2a6_turret_section.json", "Tank cross-section: Leopard 2A6 turret cheek",
       "Seen from above: the spaced add-on wedge (two 45 mm high-hardness plates with a rubber interlayer, ~60 deg) "
-      "then the near-square turret front - 50 mm high-hardness front plate, ~600 mm NERA cavity (20 mm steel + "
-      "8 mm rubber packets at 45 deg) and a 60 mm back plate (~860 mm deep, like the measured 2A4). Estimates vs "
-      "long rods ~800-850 mm." + COMMON, parts, [800, 850])
+      "then the near-square turret front - 50 mm high-hardness front plate, a ~600 mm cavity holding high-hardness "
+      "steel / rubber NERA packets (front part), a ceramic layer in polymer filler, two 20 mm tungsten plates and a "
+      "30 mm high-hardness plate, then a 60 mm back plate (~860 mm deep, like the measured 2A4). Make-up follows "
+      "the public description (high-hardness steel, elastic layers, tungsten, ceramic in plastic filler); "
+      "thicknesses assumed. Estimates vs long rods ~920-940 mm (unofficial)." + COMMON, parts, [860, 940])
 
 # ---- Challenger 2 turret front ----------------------------------------------------
 # Dorchester (second-generation Chobham) is the least public: ceramic tiles in
@@ -253,13 +287,14 @@ parts = []
 layers = [(60, RHA, "Front plate 60 mm")]
 for k in range(5):
     layers += [(30, RHA, "Array steel %d (30 mm)" % (k + 1), 300 + k), (10, RUB, "Array rubber %d (10 mm)" % (k + 1), 300 + k),
-               (30, "alumina_ad995", "Array ceramic %d (30 mm, assumed)" % (k + 1), 300 + k), (20, None, "gap")]
+               (40, "alumina_ad995", "Array ceramic %d (40 mm, assumed)" % (k + 1), 300 + k), (10, None, "gap")]
 layers += [(120, RHA, "Back plate 120 mm")]
 stack(0.0, 36.0, layers, parts)
 write("tank_challenger2_turret_section.json", "Tank cross-section: Challenger 2 turret front",
       "Sloped turret front (~36 deg combined) seen from above: 60 mm front plate, five steel / rubber / ceramic "
       "groups with gaps, 120 mm back plate. SPECULATIVE - Dorchester's make-up is classified; layout follows the "
-      "public Chobham description (ceramic tiles, metal framework, elastic layers)." + COMMON, parts, [600, 750])
+      "public Chobham description (ceramic tiles, metal framework, elastic layers). Estimates vs long rods are "
+      "unofficial: commonly quoted ~850-950 mm, older ones lower." + COMMON, parts, [750, 950])
 
 # =============================================================================
 # HULLS (vertical slices)
@@ -271,12 +306,14 @@ write("tank_challenger2_turret_section.json", "Tank cross-section: Challenger 2 
 parts = []
 a = 68.0
 x = kontakt5(parts, 0.0, a)
-stack(x, a, [(60, RHA, "Front plate 60 mm"), (10, None, "gap"), (10, RHA, "Plate 10 mm"), (10, None, "gap"),
-                 (10, RHA, "Plate 10 mm"), (10, None, "gap"), (20, RHA, "Plate 20 mm"), (10, None, "gap"),
-                 (20, RHA, "Plate 20 mm"), (10, None, "gap"), (50, RHA, "Rear plate 50 mm")], parts)
+# (Tankograd: the inner plates are likely high-hardness BT-70 / BT-70Sh.)
+stack(x, a, [(60, RHA, "Front plate 60 mm"), (10, None, "gap"), (10, HHS, "High-hardness plate 10 mm"), (10, None, "gap"),
+                 (10, HHS, "High-hardness plate 10 mm"), (10, None, "gap"), (20, HHS, "High-hardness plate 20 mm"),
+                 (10, None, "gap"), (20, HHS, "High-hardness plate 20 mm"), (10, None, "gap"),
+                 (50, RHA, "Rear plate 50 mm")], parts)
 write("tank_t90a_hull_section.json", "Tank cross-section: T-90A hull front",
       "Upper front plate at 68 deg (side view): Kontakt-5 on top, then the spaced steel array 60-10-10-20-20-50 mm "
-      "(170 mm of steel in ~220 mm). Estimates vs long rods ~550 mm without ERA, more with Kontakt-5." + COMMON,
+      "(170 mm of steel in ~220 mm; the inner plates high-hardness). Estimates vs long rods ~550 mm without ERA, more with Kontakt-5." + COMMON,
       parts, [550, 750])
 
 # ---- T-80U hull front -------------------------------------------------------------
@@ -307,8 +344,8 @@ stack(0.0, 50.0, layers, parts)
 write("tank_m1a2_hull_section.json", "Tank cross-section: M1A2 Abrams hull front (nose)",
       "Lower front / nose special armour at ~50 deg (side view): 50 mm exterior steel, four NERA sandwiches (25 mm "
       "steel + 12 mm rubber + 10 mm steel) taking about half the volume, 90 mm inner steel (~530 mm thick). The "
-      "upper glacis above is thin, very sloped steel. Estimates vs long rods ~560-650 mm." + COMMON,
-      parts, [560, 650])
+      "upper glacis above is thin, very sloped steel. Estimates vs long rods (SEP lower front hull, Zaloga 2009) "
+      "~580-650 mm." + COMMON, parts, [580, 650])
 
 # ---- Leopard 2A6 hull front -------------------------------------------------------
 # Glacis relies on its extreme slope; the special armour is in the hull nose
@@ -323,7 +360,7 @@ stack(0.0, 50.0, layers, parts)
 write("tank_leopard2a6_hull_section.json", "Tank cross-section: Leopard 2A6 hull front (nose)",
       "Hull nose special armour at ~50 deg (side view): 40 mm high-hardness exterior plate, six steel-rubber NERA "
       "packets with gaps, 110 mm inner plate. The glacis above relies on its extreme slope. Estimates vs long rods "
-      "~500-620 mm." + COMMON, parts, [500, 620])
+      "~560-640 mm (2A6 ~620, unofficial)." + COMMON, parts, [560, 640])
 
 # ---- Challenger 2 hull front ------------------------------------------------------
 parts = []

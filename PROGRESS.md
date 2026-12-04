@@ -690,3 +690,73 @@ fracture validation (plate plugging / V50 overlaps Stage E).
 - Tests: 40/41 cases; **Taylor void location fails** (mean start x -4.1 mm, r 1.71 mm;
   was +3.4 mm). Length/foot fine. Came with recent solver work (density filter
   8564b15?). Listed in README Known limitations. Open: bisect and fix.
+
+## 2026-12-04 — session 30: instant estimate (speed: answer first, simulate second)
+
+- New io/QuickVerdict.{h,cpp}: quickVerdict(BuildSpec) gives gets through / too close / stopped
+  in microseconds. Capability: Odermatt perforation at the angle (+-3.5%) for tungsten/DU rods
+  with L/D >= 4, or a HEAT round's published penetration range. Armour: sum of t/cos(theta) x
+  thickness efficiency (KE and HEAT ranges per material, ASSUMED from public DOP figures), tank
+  cross-sections as their RHA estimates (KE only). Not counted: gaps, NERA/ERA sandwich, setup-view
+  rotations (stated in the UI).
+- Builder shows it live under the angle slider ("Instant estimate").
+- Test "Instant estimate: verdict from Odermatt and armour efficiencies" (fast, passes).
+- Next (from the speed/realism list): absorbing edges so targets can be narrower than 10 D.
+
+## 2026-12-04 — session 30b: absorbing edges tried (held mounts over-confine)
+
+- Check: tungsten 100 x 10 mm rod, 1500 m/s, block radius 50 mm (5 D), 0.75 mm, 300 us
+  (~65-70 s per run). Lanz-Odermatt 85 mm. Free block 88 mm (+3%: at this scale a 5 D block
+  barely overshoots; earlier 6 D at 0.5 mm gave +2.3%). HELD (existing damping band) 79 mm
+  (-7%); held + elastic spring 2G/R (cylindrical cavity) spread over the band 73 mm (-14%).
+- => The held band over-confines: it damps ALL velocity with the P-wave rate (4c/band), so
+  shear and the block's axial motion are held ~2.6x too hard, and a 2G/R spring on the axial
+  component is several times too stiff. Spring reverted (not kept).
+- Consequence to remember: tank sections are held by default, and the automatic round
+  effectiveness (0.65) was calibrated with this held band. Fixing the band (radial P-wave rate,
+  axial shear rate, no axial spring) would shift that calibration -> re-run 3BM59 vs Leopard
+  (~3 min) afterwards.
+
+## 2026-12-04 — session 30c: held band IS a good absorbing edge (wide reference)
+
+- Same check, wide FREE block radius 110 mm (11 D), 0.75 mm: 76 mm (40k particles, 238 s).
+  So: narrow free 88 (+16% vs wide), narrow HELD 79 (+4%), ~3.4x faster than wide.
+  The 30b reading ("held over-confines") was wrong: it compared with Lanz-Odermatt, not with a
+  wide block at the same resolution. Tried a shear-aware band (along-shot motion damped at the
+  shear-wave rate): 79 mm, no change -> reverted. Solver unchanged; tank calibration intact.
+- Side note: wide block at 0.75 mm (D/dx 13) gives 76 vs Lanz-Odermatt 85 (-11%); the earlier
+  "+2.3%" (6 D, 0.5 mm) was partly the narrow-block overshoot. Resolution study still open.
+- App: the narrow-target warning now suggests 'Held by the tank' and is not shown for a held
+  block whose mount zone fits.
+
+## 2026-12-04 — session 31: tank sections reviewed against public sources
+
+- Sources read: Below The Turret Ring (Leopard 2A4 ~860 mm LOS; Abrams early-armour drawings:
+  NERA sandwiches, nose half NERA), Wikipedia (Leopard 2 protection text, 2A6 infobox "high-
+  hardness steel, tungsten and plastic filler with ceramic component", frapdo 2A6 turret
+  920-940 / hull 620; Abrams Zaloga 2009 SEP turret 940-960, lower hull 580-650; DU generations),
+  Tankograd (T-72B/T-90 hull 60-10-10-20-20-50 = 3562 kg/m2, inner plates likely BT-70Sh;
+  T-80BV glacis 444.6 mm steel-eq; T-80U insert "cellular polymer"), topwar 2024 (T-80U cellular
+  armour: steel-walled polyester-urethane cells, two rows, high-hardness plates; ~500 / 600-625
+  mm vs KE without / with ERA, author estimate). No public hard data on the 2A5/2A6 wedge plates
+  or Challenger 2 Dorchester.
+- Changes (tools/gen_tank_sections.py): T-80U insert alumina cylinders -> cellular (two rows of
+  8 mm steel-walled polyurethane cells, 70 mm pitch, 30 mm HHS plate between); Leopard 2A6 turret
+  cavity now NERA (front ~360 mm, pitch 45) + 40 mm ceramic in polymer + 2 x 20 mm tungsten +
+  30 mm HHS (assumed thicknesses), estimate 860-940 (block file too, 900 mm thick); M1A2 SEP
+  turret estimate 880-960, hull 580-650; Leopard hull 560-640; T-90A hull inner plates HHS;
+  Challenger 2 turret ceramic 30 -> 40 mm, estimate 750-950 (unofficial). los.py knows C-4,
+  B4C, SiC. Implied mass efficiency now ~1.4-1.6 (West), Soviet hulls match Tankograd mass.
+- NOT re-run: the automatic round effectiveness (0.65) was tuned on the old Leopard 2A6 cheek;
+  the new cheek (ceramic, tungsten, higher mass) will likely stop rods more -> re-check 3BM59 vs
+  Leopard 2A6 cheek (~3 min run).
+
+## 2026-12-04 — session 31b: round effectiveness re-checked on the revised Leopard cheek
+
+- Export helper: skipped test "export: 3BM59 vs Leopard 2A6 cheek scenario ..." (test_stage_f)
+  writes the builder's run ($ARMOR_EXPORT): 2 mm, 1500 us, 49k particles, ~320 s per run.
+- 100% (1650 m/s): perforates, rod ~17-20 kg/m exits at ~380-460 m/s, back plate broken
+  (old cheek: 51.7 kg/m at 1054 m/s). 90% (1505 m/s): at the limit - rod 80 mm into the back
+  plate, plate one piece pushed out at 181 m/s.
+- Calibration rule: c = (sim limit effectiveness) x P_real / estimate = 0.90 x 632 / 860-940
+  = 0.61-0.66 -> automatic 0.65 KEPT (no code change).
