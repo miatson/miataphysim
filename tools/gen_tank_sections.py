@@ -527,3 +527,180 @@ write("tank_t72a_turret_section.json", "Tank cross-section: T-72A turret cheek",
       "Seen from above: cast turret cheek at ~30 deg with the 'sand bar' insert - 200 mm cast outer wall, ~120 mm of "
       "quartz-based filler (glass textolite stands in: quartz is not in the material list), 130 mm cast inner wall. "
       "Estimates vs long rods ~380-420 mm (Tankograd)." + COMMON, parts, [380, 420])
+
+# =============================================================================
+# More modern tanks (special armour). Same method as above: layouts from public
+# descriptions, armour amount = public estimate / mass efficiency. Challenger 1,
+# Leclerc and Merkava 4 are SPECULATIVE (their make-up is not public).
+# =============================================================================
+
+
+def kontakt1(parts, x, a, region=None):
+    """Kontakt-1 brick (approx.): thin steel plates around a 4S20 charge (C-4 stand-in), then a stand-off.
+    Built against shaped charges; it does little to a long rod."""
+    return stack(x, a, [(4, HHS, "Kontakt-1 front plate 4 mm (approx.)"),
+                        (8, "explosive_c4", "Kontakt-1 explosive 8 mm (C-4 stand-in for 4S20)"),
+                        (4, HHS, "Kontakt-1 rear plate 4 mm (approx.)"), (25, None, "stand-off")], parts, region)
+
+
+def turret_nera(fname, name, desc, rng, a, front, cavity_mm, pack, pitch, pack_tilt, back, era=None):
+    """Front plate(s), a cavity of NERA packets tilted a further pack_tilt, back layers - all at angle a."""
+    parts = []
+    x = era(parts, 0.0, a) if era else 0.0
+    x = stack(x, a, front, parts)
+    xc0 = x
+    x += cavity_mm / math.cos(math.radians(a))
+    nera(cavity(xc0, x, a), a + pack_tilt, pack, pitch, "NERA packet", parts, 100)
+    stack(x, a, back, parts)
+    write(fname, name, desc + COMMON, parts, rng)
+
+
+# ---- T-72B (1989): T-72B turret with Kontakt-5 -------------------------------------
+# Tankograd: cast turret, cheek cavity with "reflecting plate" modules (21 mm
+# steel + 6 mm rubber + 3 mm steel), ~520-540 mm vs long rods without ERA; the
+# 1989 model added Kontakt-5. Hull as the T-90A's.
+turret_nera("tank_t72b89_turret_section.json", "Tank cross-section: T-72B (1989) turret cheek",
+            "Cast turret seen from above: Kontakt-5 in front, then the cheek at ~55 deg - 85 mm cast outer wall, ~250 mm "
+            "of 'reflecting plate' modules (21 mm steel + 6 mm rubber + 3 mm steel), 80 mm cast inner wall. Estimates vs "
+            "long rods ~520-540 mm without ERA (Tankograd), ~650-780 mm with Kontakt-5.",
+            [650, 780], 55.0, [(85, RHA, "Cast outer wall 85 mm")], 250,
+            [(21, RHA, "steel 21 mm"), (6, RUB, "rubber 6 mm"), (3, RHA, "bulging plate 3 mm")], 52, 0.0,
+            [(80, RHA, "Cast inner wall 80 mm")], era=kontakt5)
+hull_front("tank_t72b89_hull_section.json", "Tank cross-section: T-72B (1989) hull front",
+           "Side view of the hull front. UPPER plate at 68 deg: Kontakt-5, then the 60-10-10-20-20-50 mm spaced steel "
+           "array (~480-550 mm vs long rods without ERA, Tankograd). LOWER plate: ~80 mm steel at ~60 deg." + COMMON,
+           (68.0, UFP_T90, "Upper front plate (Kontakt-5 + array)", [550, 750]),
+           (60.0, [(80, RHA, "Lower front plate 80 mm")], "Lower front plate (80 mm steel)", los_est(80, 60)), k5=True)
+
+# ---- T-80BV: T-80B with Kontakt-1 -----------------------------------------------------
+# Tankograd: glacis 50 / 35 textolite / 50 / 35 / 50 at 68 deg, 444.6 mm steel-eq;
+# cast turret with a filler insert (~500 mm vs long rods, composition not public).
+parts = []
+x = kontakt1(parts, 0.0, 35.0)
+stack(x, 35.0, [(210, RHA, "Cast outer wall 210 mm"),
+                (130, "glass_textolite", "Filler insert 130 mm (composition not public; glass textolite stands in)"),
+                (140, RHA, "Cast inner wall 140 mm")], parts)
+write("tank_t80bv_turret_section.json", "Tank cross-section: T-80BV turret cheek",
+      "Cast turret seen from above: Kontakt-1 bricks in front (built against shaped charges - little use against "
+      "long rods), then the cheek at ~35 deg: 210 mm cast outer wall, ~130 mm filler insert (composition not public; "
+      "glass textolite stands in), 140 mm cast inner wall. Estimates vs long rods ~450-520 mm." + COMMON, parts, [450, 520])
+parts = []
+hull_front("tank_t80bv_hull_section.json", "Tank cross-section: T-80BV hull front",
+           "Side view of the hull front. UPPER plate at 68 deg: Kontakt-1 bricks, then 50 mm steel / 35 mm glass "
+           "textolite / 50 / 35 / 50 mm (Tankograd: ~445 mm steel-equivalent). LOWER plate: ~80 mm steel at ~60 deg. "
+           "(Kontakt-1 is approximated as Kontakt-5's position with thinner plates.)" + COMMON,
+           (68.0, [(4, HHS, "Kontakt-1 front plate 4 mm (approx.)"),
+                   (8, "explosive_c4", "Kontakt-1 explosive 8 mm (C-4 stand-in for 4S20)"),
+                   (4, HHS, "Kontakt-1 rear plate 4 mm (approx.)"), (25, None, "stand-off"),
+                   (50, RHA, "Steel 50 mm"), (35, "glass_textolite", "Glass textolite 35 mm"), (50, RHA, "Steel 50 mm"),
+                   (35, "glass_textolite", "Glass textolite 35 mm"), (50, RHA, "Steel 50 mm")],
+            "Upper front plate (Kontakt-1 + array)", [420, 480]),
+           (60.0, [(80, RHA, "Lower front plate 80 mm")], "Lower front plate (80 mm steel)", los_est(80, 60)))
+
+# ---- Leopard 2A4 ------------------------------------------------------------------------
+# Below The Turret Ring: front ~860 mm deep (800 without the back plate), high-
+# hardness steel with non-metallic and elastic layers (NERA). Estimates vs long
+# rods ~590-700 mm (unofficial). Hull: the nose array also used on 2A5/2A6.
+turret_nera("tank_leopard2a4_turret_section.json", "Tank cross-section: Leopard 2A4 turret cheek",
+            "Seen from above: the near-square turret front (~10 deg) - 50 mm high-hardness front plate, a ~600 mm cavity "
+            "of high-hardness steel / rubber NERA packets (tilted a further 35 deg), 60 mm back plate (~860 mm deep, "
+            "as measured by Below The Turret Ring). Thicknesses assumed. Estimates vs long rods ~590-700 mm (unofficial).",
+            [590, 700], 10.0, [(50, HHS, "Turret front plate 50 mm (high-hardness)")], 600,
+            [(25, HHS, "steel 25 mm"), (8, RUB, "rubber 8 mm")], 45, 35.0,
+            [(10, None, "gap"), (60, RHA, "Back plate 60 mm")])
+hull_front("tank_leopard2a4_hull_section.json", "Tank cross-section: Leopard 2A4 hull front",
+           "Side view of the hull front. UPPER glacis: steel (~50 mm, assumed) at ~81 deg - it relies on its slope. "
+           "LOWER front (nose) at ~50 deg: 40 mm high-hardness exterior plate, six steel-rubber NERA packets, 110 mm "
+           "inner plate - ~500-620 mm vs long rods for late 2A4 hulls (unofficial)." + COMMON,
+           (81.0, [(50, HHS, "Upper glacis 50 mm (assumed, high-hardness)")], "Upper glacis (thin, steep)", [300, 380]),
+           (50.0, NOSE_L2, "Lower front / nose (special armour)", [500, 620]))
+
+# ---- M1A1HA Abrams ------------------------------------------------------------------------
+# Zaloga 2009: M1A1 ~600 mm vs APFSDS, M1A1HA (1988, first DU generation) ~800 mm;
+# hull ~560-600. Same layout as the SEP cheek with thinner DU (2 x 30 mm).
+parts = []
+a = 30.0
+x = stack(0.0, a, [(50, RHA, "Front plate 50 mm")], parts)
+xc0 = x
+x += 500 / math.cos(math.radians(a))
+nera(cavity(xc0, x, a), a + 30, [(25, RHA, "steel 25 mm"), (10, RUB, "rubber 10 mm"), (6, RHA, "steel 6 mm")], 62,
+     "NERA packet", parts, 100)
+stack(x, a, [(10, None, "gap"), (30, "uranium_du", "DU armour layer 1 (1st generation)"), (10, None, "gap"),
+             (30, "uranium_du", "DU armour layer 2 (1st generation)"), (10, None, "gap"),
+             (120, RHA, "Back plate 120 mm")], parts)
+write("tank_m1a1ha_turret_section.json", "Tank cross-section: M1A1HA Abrams turret cheek",
+      "Slanted cheek (~30 deg) seen from above: 50 mm front plate, ~500 mm cavity of Burlington-type NERA packets, two "
+      "first-generation depleted-uranium layers on the backing (2 x 30 mm, sized from the M1A1 -> M1A1HA gain) and a "
+      "120 mm back plate. Estimates vs long rods ~800 mm (Zaloga 2009)." + COMMON, parts, [750, 850])
+hull_front("tank_m1a1ha_hull_section.json", "Tank cross-section: M1A1HA Abrams hull front",
+           "Side view of the hull front. UPPER glacis: thin steel (~50 mm, assumed) at ~82 deg. LOWER front (nose) at "
+           "~50 deg: 50 mm exterior steel, four NERA sandwiches, 90 mm inner steel - ~560-600 mm vs long rods "
+           "(Zaloga 2009). No DU in the hull." + COMMON,
+           (82.0, [(50, RHA, "Upper glacis 50 mm (assumed)")], "Upper glacis (thin, steep)", [300, 380]),
+           (50.0, NOSE_M1, "Lower front / nose (special armour)", [560, 600]))
+
+# ---- Challenger 1 (SPECULATIVE) -----------------------------------------------------------
+turret_nera("tank_challenger1_turret_section.json", "Tank cross-section: Challenger 1 turret front",
+            "Sloped turret front (~36 deg) seen from above: 60 mm front plate, ~400 mm cavity of first-generation "
+            "Chobham (steel / rubber / ceramic groups), 100 mm back plate. SPECULATIVE - Chobham's make-up is "
+            "classified. Estimates vs long rods are unofficial (~500-600 mm).",
+            [500, 600], 36.0, [(60, RHA, "Front plate 60 mm")], 400,
+            [(25, RHA, "steel 25 mm"), (10, RUB, "rubber 10 mm"), (25, "alumina_ad995", "ceramic 25 mm (assumed)")], 80, 0.0,
+            [(10, None, "gap"), (100, RHA, "Back plate 100 mm")])
+hull_front("tank_challenger1_hull_section.json", "Tank cross-section: Challenger 1 hull front",
+           "Side view of the hull front. UPPER glacis at ~60 deg: 50 mm front plate, two steel / rubber / ceramic groups, "
+           "60 mm back plate; LOWER plate ~80 mm steel at ~50 deg. SPECULATIVE (Chobham is classified); estimates "
+           "vary widely (~400-500 mm)." + COMMON,
+           (60.0, [(50, RHA, "Front plate 50 mm"), (20, RHA, "Array steel 1 (20 mm)", 650), (10, RUB, "Array rubber 1", 650),
+                   (25, "alumina_ad995", "Array ceramic 1 (25 mm, assumed)", 650), (15, None, "gap"),
+                   (20, RHA, "Array steel 2 (20 mm)", 651), (10, RUB, "Array rubber 2", 651),
+                   (25, "alumina_ad995", "Array ceramic 2 (25 mm, assumed)", 651), (15, None, "gap"),
+                   (60, RHA, "Back plate 60 mm")], "Upper glacis (Chobham array)", [400, 500]),
+           (50.0, [(80, RHA, "Lower plate 80 mm (assumed)")], "Lower front plate (steel)", los_est(80, 50)))
+
+# ---- Leclerc (SPECULATIVE) ------------------------------------------------------------------
+# Public: welded turret with replaceable composite modules ("cassettes") behind
+# the front; make-up not public. Unofficial estimates vs long rods ~650-800 mm.
+turret_nera("tank_leclerc_turret_section.json", "Tank cross-section: Leclerc turret front",
+            "Seen from above (~20 deg): 40 mm high-hardness front plate, ~450 mm of replaceable composite modules "
+            "(modelled as high-hardness steel / rubber NERA packets), then a ceramic layer, two 20 mm high-hardness "
+            "plates and a 100 mm back plate. SPECULATIVE - the module make-up is not public. Unofficial estimates vs long "
+            "rods ~650-800 mm.",
+            [650, 800], 20.0, [(40, HHS, "Front plate 40 mm (high-hardness)")], 450,
+            [(28, HHS, "steel 28 mm"), (8, RUB, "rubber 8 mm")], 45, 35.0,
+            [(10, None, "gap"), (40, "alumina_ad995", "Ceramic layer 40 mm (assumed)"), (10, None, "gap"),
+             (20, HHS, "High-hardness plate 20 mm"), (10, None, "gap"), (20, HHS, "High-hardness plate 20 mm"),
+             (10, None, "gap"), (100, RHA, "Back plate 100 mm")])
+hull_front("tank_leclerc_hull_section.json", "Tank cross-section: Leclerc hull front",
+           "Side view of the hull front. UPPER glacis: steel (~60 mm, assumed) at ~78 deg. LOWER front at ~50 deg: "
+           "composite nose (40 mm high-hardness plate, five NERA packets, 100 mm inner plate). SPECULATIVE; unofficial "
+           "estimates ~450-550 mm vs long rods." + COMMON,
+           (78.0, [(60, HHS, "Upper glacis 60 mm (assumed, high-hardness)")], "Upper glacis (thin, steep)", [270, 320]),
+           (50.0, [(40, HHS, "Exterior plate 40 mm (high-hardness)")] +
+            [y for k in range(5) for y in ((20, HHS, "NERA %d: steel 20 mm" % (k + 1), 700 + k),
+                                          (8, RUB, "NERA %d: rubber 8 mm" % (k + 1), 700 + k), (30, None, "gap"))] +
+            [(100, RHA, "Inner plate 100 mm")], "Lower front / nose (special armour)", [450, 550]))
+
+# ---- Merkava Mk 4 (SPECULATIVE) ------------------------------------------------------------
+# Public: modular special armour, a sharply wedged turret front, engine in the
+# front of the hull adding protection for the crew. Make-up classified.
+turret_nera("tank_merkava4_turret_section.json", "Tank cross-section: Merkava Mk 4 turret front",
+            "Seen from above: the long, sharply wedged turret front (~65 deg to a frontal shot) - 30 mm high-hardness "
+            "outer plate, ~300 mm of modular special armour (modelled as steel / rubber / ceramic groups), 80 mm turret "
+            "wall. SPECULATIVE - the modules are classified. Unofficial estimates vs long rods ~650-800 mm.",
+            [650, 800], 65.0, [(30, HHS, "Outer plate 30 mm (high-hardness)")], 300,
+            [(20, HHS, "steel 20 mm"), (8, RUB, "rubber 8 mm"), (20, "alumina_ad995", "ceramic 20 mm (assumed)")], 70, 0.0,
+            [(10, None, "gap"), (80, RHA, "Turret wall 80 mm")])
+hull_front("tank_merkava4_hull_section.json", "Tank cross-section: Merkava Mk 4 hull front",
+           "Side view of the hull front. UPPER glacis at ~70 deg: modular special armour (modelled as three steel / rubber / "
+           "ceramic groups on a 60 mm plate) - and behind it the ENGINE, which the Merkava puts in front to shield the "
+           "crew (not modelled). LOWER plate ~80 mm steel at ~55 deg. SPECULATIVE; unofficial estimates ~500-650 mm "
+           "(armour only)." + COMMON,
+           (70.0, [(20, HHS, "Module steel 1 (20 mm)", 800), (8, RUB, "Module rubber 1", 800),
+                   (20, "alumina_ad995", "Module ceramic 1 (20 mm, assumed)", 800), (20, None, "gap"),
+                   (20, HHS, "Module steel 2 (20 mm)", 801), (8, RUB, "Module rubber 2", 801),
+                   (20, "alumina_ad995", "Module ceramic 2 (20 mm, assumed)", 801), (20, None, "gap"),
+                   (20, HHS, "Module steel 3 (20 mm)", 802), (8, RUB, "Module rubber 3", 802),
+                   (20, "alumina_ad995", "Module ceramic 3 (20 mm, assumed)", 802), (20, None, "gap"),
+                   (60, RHA, "Hull plate 60 mm")], "Upper glacis (modular armour)", [500, 650]),
+           (55.0, [(80, RHA, "Lower plate 80 mm (assumed)")], "Lower front plate (steel)", los_est(80, 55)))

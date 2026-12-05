@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS L26 CHARM 1 (UK, 120 mm rifled)",
+  "category": "projectile",
+  "description": "Challenger 1's depleted-uranium dart for the rifled L11 gun, used in the 1991 Gulf War, ~1534 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "uranium_du",
+  "shape": {
+    "type": "rod",
+    "length_mm": 470,
+    "diameter_mm": 26,
+    "nose_length_mm": 35
+  },
+  "speed_mps": 1534
+}

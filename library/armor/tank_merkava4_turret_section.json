@@ -1,0 +1,381 @@
+{
+ "name": "Tank cross-section: Merkava Mk 4 turret front",
+ "category": "armor",
+ "description": "Seen from above: the long, sharply wedged turret front (~65 deg to a frontal shot) - 30 mm high-hardness outer plate, ~300 mm of modular special armour (modelled as steel / rubber / ceramic groups), 80 mm turret wall. SPECULATIVE - the modules are classified. Unofficial estimates vs long rods ~650-800 mm. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  650,
+  800
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Outer plate 30 mm (high-hardness)",
+    "material": "tool_steel_hrc53",
+    "points_mm": [
+     [
+      321.68,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -33.1
+     ],
+     [
+      392.66,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 3: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 102,
+    "points_mm": [
+     [
+      392.66,
+      150.0
+     ],
+     [
+      -0.0,
+      -33.1
+     ],
+     [
+      0.0,
+      -35.37
+     ],
+     [
+      397.52,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 3: ceramic 20 mm (assumed)",
+    "material": "alumina_ad995",
+    "group": 102,
+    "points_mm": [
+     [
+      397.52,
+      150.0
+     ],
+     [
+      0.0,
+      -35.37
+     ],
+     [
+      0.0,
+      -57.44
+     ],
+     [
+      444.85,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 4: steel 20 mm",
+    "material": "tool_steel_hrc53",
+    "group": 103,
+    "points_mm": [
+     [
+      496.9,
+      150.0
+     ],
+     [
+      0.0,
+      -81.71
+     ],
+     [
+      0.0,
+      -103.78
+     ],
+     [
+      544.23,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 4: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 103,
+    "points_mm": [
+     [
+      544.23,
+      150.0
+     ],
+     [
+      -0.0,
+      -103.78
+     ],
+     [
+      0.0,
+      -112.6
+     ],
+     [
+      563.16,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 4: ceramic 20 mm (assumed)",
+    "material": "alumina_ad995",
+    "group": 103,
+    "points_mm": [
+     [
+      563.16,
+      150.0
+     ],
+     [
+      0.0,
+      -112.6
+     ],
+     [
+      0.0,
+      -134.67
+     ],
+     [
+      610.48,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 5: steel 20 mm",
+    "material": "tool_steel_hrc53",
+    "group": 104,
+    "points_mm": [
+     [
+      662.54,
+      150.0
+     ],
+     [
+      19.18,
+      -150.0
+     ],
+     [
+      66.51,
+      -150.0
+     ],
+     [
+      709.86,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 5: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 104,
+    "points_mm": [
+     [
+      709.86,
+      150.0
+     ],
+     [
+      66.51,
+      -150.0
+     ],
+     [
+      85.44,
+      -150.0
+     ],
+     [
+      728.79,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 5: ceramic 20 mm (assumed)",
+    "material": "alumina_ad995",
+    "group": 104,
+    "points_mm": [
+     [
+      728.79,
+      150.0
+     ],
+     [
+      85.44,
+      -150.0
+     ],
+     [
+      132.76,
+      -150.0
+     ],
+     [
+      776.11,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 6: steel 20 mm",
+    "material": "tool_steel_hrc53",
+    "group": 105,
+    "points_mm": [
+     [
+      828.17,
+      150.0
+     ],
+     [
+      184.82,
+      -150.0
+     ],
+     [
+      232.14,
+      -150.0
+     ],
+     [
+      875.49,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 6: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 105,
+    "points_mm": [
+     [
+      875.49,
+      150.0
+     ],
+     [
+      232.14,
+      -150.0
+     ],
+     [
+      251.07,
+      -150.0
+     ],
+     [
+      894.42,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 6: ceramic 20 mm (assumed)",
+    "material": "alumina_ad995",
+    "group": 105,
+    "points_mm": [
+     [
+      894.42,
+      150.0
+     ],
+     [
+      251.07,
+      -150.0
+     ],
+     [
+      298.4,
+      -150.0
+     ],
+     [
+      941.75,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 7: steel 20 mm",
+    "material": "tool_steel_hrc53",
+    "group": 106,
+    "points_mm": [
+     [
+      993.8,
+      150.0
+     ],
+     [
+      350.45,
+      -150.0
+     ],
+     [
+      397.78,
+      -150.0
+     ],
+     [
+      1041.13,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 7: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 106,
+    "points_mm": [
+     [
+      1041.13,
+      150.0
+     ],
+     [
+      397.78,
+      -150.0
+     ],
+     [
+      416.71,
+      -150.0
+     ],
+     [
+      1060.06,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 7: ceramic 20 mm (assumed)",
+    "material": "alumina_ad995",
+    "group": 106,
+    "points_mm": [
+     [
+      1060.06,
+      150.0
+     ],
+     [
+      416.71,
+      -150.0
+     ],
+     [
+      459.17,
+      -150.0
+     ],
+     [
+      1102.52,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "Turret wall 80 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      1126.18,
+      150.0
+     ],
+     [
+      482.83,
+      -150.0
+     ],
+     [
+      672.13,
+      -150.0
+     ],
+     [
+      1315.48,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

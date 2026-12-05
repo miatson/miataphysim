@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS 3BM32 Vant (USSR, 125 mm)",
+  "category": "projectile",
+  "description": "The first Soviet depleted-uranium dart (1985), a one-piece DU rod for the T-72B, T-80BV and T-64BV, ~1700 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "uranium_du",
+  "shape": {
+    "type": "rod",
+    "length_mm": 380,
+    "diameter_mm": 25,
+    "nose_length_mm": 35
+  },
+  "speed_mps": 1700
+}

@@ -1,0 +1,688 @@
+{
+ "name": "Tank cross-section: Leopard 2A4 turret cheek",
+ "category": "armor",
+ "description": "Seen from above: the near-square turret front (~10 deg) - 50 mm high-hardness front plate, a ~600 mm cavity of high-hardness steel / rubber NERA packets (tilted a further 35 deg), 60 mm back plate (~860 mm deep, as measured by Below The Turret Ring). Thicknesses assumed. Estimates vs long rods ~590-700 mm (unofficial). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  590,
+  700
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Turret front plate 50 mm (high-hardness)",
+    "material": "tool_steel_hrc53",
+    "points_mm": [
+     [
+      26.45,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -150.0
+     ],
+     [
+      24.32,
+      -150.0
+     ],
+     [
+      77.22,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 2: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 101,
+    "points_mm": [
+     [
+      87.96,
+      150.0
+     ],
+     [
+      74.92,
+      136.96
+     ],
+     [
+      67.35,
+      94.04
+     ],
+     [
+      123.31,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 2: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 101,
+    "points_mm": [
+     [
+      123.31,
+      150.0
+     ],
+     [
+      67.35,
+      94.04
+     ],
+     [
+      64.93,
+      80.3
+     ],
+     [
+      134.63,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 3: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 102,
+    "points_mm": [
+     [
+      151.6,
+      150.0
+     ],
+     [
+      61.3,
+      59.7
+     ],
+     [
+      53.73,
+      16.77
+     ],
+     [
+      186.95,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 3: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 102,
+    "points_mm": [
+     [
+      186.95,
+      150.0
+     ],
+     [
+      53.73,
+      16.77
+     ],
+     [
+      51.31,
+      3.04
+     ],
+     [
+      198.27,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 4: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 103,
+    "points_mm": [
+     [
+      215.24,
+      150.0
+     ],
+     [
+      47.67,
+      -17.57
+     ],
+     [
+      40.1,
+      -60.49
+     ],
+     [
+      250.59,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 4: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 103,
+    "points_mm": [
+     [
+      250.59,
+      150.0
+     ],
+     [
+      40.1,
+      -60.49
+     ],
+     [
+      37.68,
+      -74.23
+     ],
+     [
+      261.91,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 5: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 104,
+    "points_mm": [
+     [
+      278.88,
+      150.0
+     ],
+     [
+      34.05,
+      -94.83
+     ],
+     [
+      26.48,
+      -137.75
+     ],
+     [
+      314.23,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 5: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 104,
+    "points_mm": [
+     [
+      314.23,
+      150.0
+     ],
+     [
+      26.48,
+      -137.75
+     ],
+     [
+      24.32,
+      -150.0
+     ],
+     [
+      25.55,
+      -150.0
+     ],
+     [
+      325.55,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 6: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 105,
+    "points_mm": [
+     [
+      342.52,
+      150.0
+     ],
+     [
+      42.52,
+      -150.0
+     ],
+     [
+      77.87,
+      -150.0
+     ],
+     [
+      377.87,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 6: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 105,
+    "points_mm": [
+     [
+      377.87,
+      150.0
+     ],
+     [
+      77.87,
+      -150.0
+     ],
+     [
+      89.19,
+      -150.0
+     ],
+     [
+      389.19,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 7: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 106,
+    "points_mm": [
+     [
+      406.16,
+      150.0
+     ],
+     [
+      106.16,
+      -150.0
+     ],
+     [
+      141.51,
+      -150.0
+     ],
+     [
+      441.51,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 7: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 106,
+    "points_mm": [
+     [
+      441.51,
+      150.0
+     ],
+     [
+      141.51,
+      -150.0
+     ],
+     [
+      152.83,
+      -150.0
+     ],
+     [
+      452.83,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 8: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 107,
+    "points_mm": [
+     [
+      469.8,
+      150.0
+     ],
+     [
+      169.8,
+      -150.0
+     ],
+     [
+      205.15,
+      -150.0
+     ],
+     [
+      505.15,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 8: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 107,
+    "points_mm": [
+     [
+      505.15,
+      150.0
+     ],
+     [
+      205.15,
+      -150.0
+     ],
+     [
+      216.47,
+      -150.0
+     ],
+     [
+      516.47,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 9: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 108,
+    "points_mm": [
+     [
+      533.44,
+      150.0
+     ],
+     [
+      233.44,
+      -150.0
+     ],
+     [
+      268.79,
+      -150.0
+     ],
+     [
+      568.79,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 9: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 108,
+    "points_mm": [
+     [
+      568.79,
+      150.0
+     ],
+     [
+      268.79,
+      -150.0
+     ],
+     [
+      280.11,
+      -150.0
+     ],
+     [
+      580.11,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 10: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 109,
+    "points_mm": [
+     [
+      597.08,
+      150.0
+     ],
+     [
+      297.08,
+      -150.0
+     ],
+     [
+      332.43,
+      -150.0
+     ],
+     [
+      632.43,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 10: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 109,
+    "points_mm": [
+     [
+      632.43,
+      150.0
+     ],
+     [
+      332.43,
+      -150.0
+     ],
+     [
+      343.75,
+      -150.0
+     ],
+     [
+      643.75,
+      150.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 11: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 110,
+    "points_mm": [
+     [
+      686.48,
+      150.0
+     ],
+     [
+      660.72,
+      150.0
+     ],
+     [
+      360.72,
+      -150.0
+     ],
+     [
+      396.07,
+      -150.0
+     ],
+     [
+      684.43,
+      138.36
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 11: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 110,
+    "points_mm": [
+     [
+      684.43,
+      138.36
+     ],
+     [
+      396.07,
+      -150.0
+     ],
+     [
+      407.39,
+      -150.0
+     ],
+     [
+      682.0,
+      124.62
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 12: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 111,
+    "points_mm": [
+     [
+      678.37,
+      104.02
+     ],
+     [
+      424.36,
+      -150.0
+     ],
+     [
+      459.71,
+      -150.0
+     ],
+     [
+      670.8,
+      61.09
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 12: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 111,
+    "points_mm": [
+     [
+      670.8,
+      61.09
+     ],
+     [
+      459.71,
+      -150.0
+     ],
+     [
+      471.02,
+      -150.0
+     ],
+     [
+      668.38,
+      47.36
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 13: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 112,
+    "points_mm": [
+     [
+      664.75,
+      26.75
+     ],
+     [
+      488.0,
+      -150.0
+     ],
+     [
+      523.35,
+      -150.0
+     ],
+     [
+      657.18,
+      -16.17
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 13: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 112,
+    "points_mm": [
+     [
+      657.18,
+      -16.17
+     ],
+     [
+      523.35,
+      -150.0
+     ],
+     [
+      534.66,
+      -150.0
+     ],
+     [
+      654.76,
+      -29.91
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 14: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 113,
+    "points_mm": [
+     [
+      651.12,
+      -50.51
+     ],
+     [
+      551.63,
+      -150.0
+     ],
+     [
+      586.99,
+      -150.0
+     ],
+     [
+      643.55,
+      -93.44
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 14: rubber 8 mm",
+    "material": "rubber_neoprene",
+    "group": 113,
+    "points_mm": [
+     [
+      643.55,
+      -93.44
+     ],
+     [
+      586.99,
+      -150.0
+     ],
+     [
+      598.3,
+      -150.0
+     ],
+     [
+      641.13,
+      -107.17
+     ]
+    ]
+   },
+   {
+    "name": "NERA packet 15: steel 25 mm",
+    "material": "tool_steel_hrc53",
+    "group": 114,
+    "points_mm": [
+     [
+      637.5,
+      -127.78
+     ],
+     [
+      615.27,
+      -150.0
+     ],
+     [
+      633.58,
+      -150.0
+     ]
+    ]
+   },
+   {
+    "name": "Back plate 60 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      696.63,
+      150.0
+     ],
+     [
+      643.73,
+      -150.0
+     ],
+     [
+      704.66,
+      -150.0
+     ],
+     [
+      757.56,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

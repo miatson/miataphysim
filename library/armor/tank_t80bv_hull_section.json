@@ -1,0 +1,241 @@
+{
+ "name": "Tank cross-section: T-80BV hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER plate at 68 deg: Kontakt-1 bricks, then 50 mm steel / 35 mm glass textolite / 50 / 35 / 50 mm (Tankograd: ~445 mm steel-equivalent). LOWER plate: ~80 mm steel at ~60 deg. (Kontakt-1 is approximated as Kontakt-5's position with thinner plates.) Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  152,
+  480
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Kontakt-1 front plate 4 mm (approx.)",
+    "material": "tool_steel_hrc53",
+    "points_mm": [
+     [
+      618.77,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.68,
+      0.0
+     ],
+     [
+      629.45,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Kontakt-1 explosive 8 mm (C-4 stand-in for 4S20)",
+    "material": "explosive_c4",
+    "points_mm": [
+     [
+      629.45,
+      250.0
+     ],
+     [
+      10.68,
+      0.0
+     ],
+     [
+      32.03,
+      0.0
+     ],
+     [
+      650.81,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Kontakt-1 rear plate 4 mm (approx.)",
+    "material": "tool_steel_hrc53",
+    "points_mm": [
+     [
+      650.81,
+      250.0
+     ],
+     [
+      32.03,
+      0.0
+     ],
+     [
+      42.71,
+      0.0
+     ],
+     [
+      661.48,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Steel 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      728.22,
+      250.0
+     ],
+     [
+      109.45,
+      0.0
+     ],
+     [
+      242.92,
+      0.0
+     ],
+     [
+      861.69,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Glass textolite 35 mm",
+    "material": "glass_textolite",
+    "points_mm": [
+     [
+      861.69,
+      250.0
+     ],
+     [
+      242.92,
+      0.0
+     ],
+     [
+      336.35,
+      -0.0
+     ],
+     [
+      955.12,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Steel 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      955.12,
+      250.0
+     ],
+     [
+      336.35,
+      0.0
+     ],
+     [
+      469.83,
+      -0.0
+     ],
+     [
+      1088.6,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Glass textolite 35 mm",
+    "material": "glass_textolite",
+    "points_mm": [
+     [
+      1088.6,
+      250.0
+     ],
+     [
+      469.83,
+      0.0
+     ],
+     [
+      563.26,
+      0.0
+     ],
+     [
+      1182.03,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Steel 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      1182.03,
+      250.0
+     ],
+     [
+      563.26,
+      0.0
+     ],
+     [
+      696.73,
+      0.0
+     ],
+     [
+      1315.5,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower front plate 80 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      433.01,
+      -250.0
+     ],
+     [
+      593.01,
+      -250.0
+     ],
+     [
+      160.0,
+      -0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper front plate (Kontakt-1 + array)",
+   "point_mm": [
+    309.39,
+    125.0
+   ],
+   "estimate_range_mm": [
+    420,
+    480
+   ]
+  },
+  {
+   "name": "Lower front plate (80 mm steel)",
+   "point_mm": [
+    216.51,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    152,
+    168
+   ]
+  }
+ ]
+}

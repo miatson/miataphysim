@@ -842,3 +842,8 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   Centurion Mk 5/2, M48A3) and 6 rounds (Pzgr 39 KwK 40, M61, 17-pdr APCBC, BR-540, L52 APDS also on
   M60A1 / Leopard 1, M318) -> 30 tanks. Library pair test particle cap 80k -> 90k (KV-2's upright
   turret plate vs 5 mm lab projectiles ~81k; its own shell runs coarse).
+- Session 34c: +7 special-armour tanks -> 37. Cold War: T-72B (1989, K-5), T-80BV (Kontakt-1, new
+  kontakt1() helper), Leopard 2A4, M1A1HA (DU 2 x 30 mm), Challenger 1. Modern: Leclerc, Merkava Mk 4.
+  Challenger 1 / Leclerc / Merkava are SPECULATIVE (labelled). Mass check (los.py): implied ME 1.22-1.39
+  West, ~1.0-1.1 Soviet; Leclerc turret and Merkava glacis were 1.8 / 1.6 -> armour added. New darts
+  (sizes APPROXIMATE): 3BM32, DM33, M829A1, L26, OFL 120 F1, M338. Left out: T-14, K2 (too little public).

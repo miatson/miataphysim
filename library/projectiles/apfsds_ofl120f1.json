@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS OFL 120 F1 (France, 120 mm)",
+  "category": "projectile",
+  "description": "Leclerc's tungsten dart (France chose tungsten over DU), ~1750 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 570,
+    "diameter_mm": 25,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1750
+}

@@ -264,6 +264,74 @@
       ]
     },
     {
+      "name": "T-72B (1989)", "nation": "USSR", "years": "1989-today", "era": 1,
+      "about": "T-72B with Kontakt-5 explosive reactive armour, which also works against long rods. The backbone of Russian tank forces for decades; heavily used in Ukraine.",
+      "hull": "tank_t72b89_hull_section.json", "turret": "tank_t72b89_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_3bm32.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~500 mm at 2000 m (public estimate)",
+         "about": "The first Soviet DU dart, one piece."},
+        {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "about": "Main Soviet dart of the late 1980s."},
+        {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
+         "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
+         "about": "Standard 125 mm shaped-charge round."}
+      ]
+    },
+    {
+      "name": "T-80BV", "nation": "USSR", "years": "1985-today", "era": 1,
+      "about": "Gas-turbine T-80B with Kontakt-1 reactive armour, which stops shaped charges but does little against long rods. Used in Chechnya - with heavy losses in 1994-95 - and in Ukraine.",
+      "hull": "tank_t80bv_hull_section.json", "turret": "tank_t80bv_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_3bm32.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~500 mm at 2000 m (public estimate)",
+         "about": "The first Soviet DU dart, one piece."},
+        {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "about": "Main Soviet dart of the late 1980s."},
+        {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
+         "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
+         "about": "Standard 125 mm shaped-charge round."}
+      ]
+    },
+    {
+      "name": "Leopard 2A4", "nation": "West Germany", "years": "1985-today", "era": 1,
+      "about": "The most widespread Leopard 2: special armour with a near-square turret front, the 120 mm L44 smoothbore and excellent mobility. Used by over a dozen armies; combat in Syria (Turkey) and Ukraine.",
+      "hull": "tank_leopard2a4_hull_section.json", "turret": "tank_leopard2a4_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_dm33.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "~470-560 mm at 2000 m (public estimate)",
+         "about": "German tungsten dart for the L44."}
+      ]
+    },
+    {
+      "name": "M1A1HA Abrams", "nation": "USA", "years": "1988-today", "era": 1,
+      "about": "M1A1 with 'Heavy Armor': depleted-uranium layers inside the turret's special armour. The main US tank of the 1991 Gulf War, where Iraqi guns mostly failed to get through its front.",
+      "hull": "tank_m1a1ha_hull_section.json", "turret": "tank_m1a1ha_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_m829a1.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~600-700 mm at 2000 m (public estimate)",
+         "about": "'Silver Bullet' of the Gulf War."},
+        {"file": "heat_m830.json", "type": "HEAT-MP - shaped charge, also used against buildings",
+         "core": "Copper liner, explosive charge", "penetration": "~450-600 mm (does not depend on range)",
+         "about": "Multi-purpose shaped-charge round."}
+      ]
+    },
+    {
+      "name": "Challenger 1", "nation": "United Kingdom", "years": "1983-2001", "era": 1,
+      "about": "First British tank with Chobham special armour and the rifled 120 mm L11. In the 1991 Gulf War it lost none to enemy fire and scored the longest confirmed tank kill of its time (~5 km).",
+      "hull": "tank_challenger1_hull_section.json", "turret": "tank_challenger1_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_l26.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~550 mm (unofficial)",
+         "about": "CHARM 1: DU dart for the rifled gun."},
+        {"file": "cw_120mm_l15a4.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten alloy", "penetration": "~330-380 mm at close range (flat plate)",
+         "about": "The older Chieftain round, still in the racks in 1991."}
+      ]
+    },
+    {
       "name": "T-80U", "nation": "USSR / Russia", "years": "1985-today", "era": 2,
       "about": "Gas-turbine Soviet tank: very fast, Kontakt-5 explosive reactive armour, a cast turret with cellular inserts. Fuel-hungry; used in Chechnya and Ukraine.",
       "hull": "tank_t80u_hull_section.json", "turret": "tank_t80u_turret_section.json",
@@ -323,6 +391,26 @@
         {"file": "apfsds_l27a1.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
          "core": "Depleted uranium", "penetration": "not public (unofficial ~650-700 mm)",
          "about": "CHARM 3: two-piece charge and dart for the rifled L30 gun."}
+      ]
+    },
+    {
+      "name": "Leclerc", "nation": "France", "years": "1992-today", "era": 2,
+      "about": "French tank with a three-man crew and an autoloader, modular composite armour cassettes and very good fire control on the move. Also serves with the UAE (combat in Yemen).",
+      "hull": "tank_leclerc_hull_section.json", "turret": "tank_leclerc_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_ofl120f1.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "~650-700 mm at 2000 m (unofficial)",
+         "about": "France kept to tungsten instead of DU."}
+      ]
+    },
+    {
+      "name": "Merkava Mk 4", "nation": "Israel", "years": "2004-today", "era": 2,
+      "about": "Israeli tank built around crew survival: engine in front of the crew, modular special armour, a rear door, and the Trophy active protection system on later versions (not modelled).",
+      "hull": "tank_merkava4_hull_section.json", "turret": "tank_merkava4_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_m338.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "not public (unofficial ~650-700 mm)",
+         "about": "Israeli dart for the MG253 gun."}
       ]
     }
   ]

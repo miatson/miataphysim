@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS M338 (Israel, 120 mm)",
+  "category": "projectile",
+  "description": "Israeli tungsten dart for the Merkava Mk 4's MG253 gun, ~1705 m/s; little is public. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 570,
+    "diameter_mm": 25,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1705
+}

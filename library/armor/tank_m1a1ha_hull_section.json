@@ -1,0 +1,385 @@
+{
+ "name": "Tank cross-section: M1A1HA Abrams hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER glacis: thin steel (~50 mm, assumed) at ~82 deg. LOWER front (nose) at ~50 deg: 50 mm exterior steel, four NERA sandwiches, 90 mm inner steel - ~560-600 mm vs long rods (Zaloga 2009). No DU in the hull. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  300,
+  600
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis 50 mm (assumed)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      1778.84,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      359.26,
+      0.0
+     ],
+     [
+      2138.11,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Exterior steel 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      375.72,
+      -250.0
+     ],
+     [
+      77.79,
+      0.0
+     ]
+    ]
+   },
+   {
+    "name": "NERA sandwich 1: steel 25 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      77.79,
+      0.0
+     ],
+     [
+      375.72,
+      -250.0
+     ],
+     [
+      414.62,
+      -250.0
+     ],
+     [
+      116.68,
+      0.0
+     ]
+    ],
+    "group": 400
+   },
+   {
+    "name": "NERA sandwich 1: rubber 12 mm",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      116.68,
+      0.0
+     ],
+     [
+      414.62,
+      -250.0
+     ],
+     [
+      433.29,
+      -250.0
+     ],
+     [
+      135.35,
+      0.0
+     ]
+    ],
+    "group": 400
+   },
+   {
+    "name": "NERA sandwich 1: steel 10 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      135.35,
+      0.0
+     ],
+     [
+      433.29,
+      -250.0
+     ],
+     [
+      448.84,
+      -250.0
+     ],
+     [
+      150.91,
+      0.0
+     ]
+    ],
+    "group": 400
+   },
+   {
+    "name": "NERA sandwich 2: steel 25 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      228.69,
+      0.0
+     ],
+     [
+      526.63,
+      -250.0
+     ],
+     [
+      565.52,
+      -250.0
+     ],
+     [
+      267.58,
+      0.0
+     ]
+    ],
+    "group": 401
+   },
+   {
+    "name": "NERA sandwich 2: rubber 12 mm",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      267.58,
+      0.0
+     ],
+     [
+      565.52,
+      -250.0
+     ],
+     [
+      584.19,
+      -250.0
+     ],
+     [
+      286.25,
+      0.0
+     ]
+    ],
+    "group": 401
+   },
+   {
+    "name": "NERA sandwich 2: steel 10 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      286.25,
+      0.0
+     ],
+     [
+      584.19,
+      -250.0
+     ],
+     [
+      599.75,
+      -250.0
+     ],
+     [
+      301.81,
+      0.0
+     ]
+    ],
+    "group": 401
+   },
+   {
+    "name": "NERA sandwich 3: steel 25 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      379.6,
+      0.0
+     ],
+     [
+      677.54,
+      -250.0
+     ],
+     [
+      716.43,
+      -250.0
+     ],
+     [
+      418.49,
+      0.0
+     ]
+    ],
+    "group": 402
+   },
+   {
+    "name": "NERA sandwich 3: rubber 12 mm",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      418.49,
+      -0.0
+     ],
+     [
+      716.43,
+      -250.0
+     ],
+     [
+      735.1,
+      -250.0
+     ],
+     [
+      437.16,
+      0.0
+     ]
+    ],
+    "group": 402
+   },
+   {
+    "name": "NERA sandwich 3: steel 10 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      437.16,
+      0.0
+     ],
+     [
+      735.1,
+      -250.0
+     ],
+     [
+      750.65,
+      -250.0
+     ],
+     [
+      452.72,
+      0.0
+     ]
+    ],
+    "group": 402
+   },
+   {
+    "name": "NERA sandwich 4: steel 25 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      530.5,
+      0.0
+     ],
+     [
+      828.44,
+      -250.0
+     ],
+     [
+      867.33,
+      -250.0
+     ],
+     [
+      569.39,
+      0.0
+     ]
+    ],
+    "group": 403
+   },
+   {
+    "name": "NERA sandwich 4: rubber 12 mm",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      569.39,
+      0.0
+     ],
+     [
+      867.33,
+      -250.0
+     ],
+     [
+      886.0,
+      -250.0
+     ],
+     [
+      588.06,
+      0.0
+     ]
+    ],
+    "group": 403
+   },
+   {
+    "name": "NERA sandwich 4: steel 10 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      588.06,
+      0.0
+     ],
+     [
+      886.0,
+      -250.0
+     ],
+     [
+      901.56,
+      -250.0
+     ],
+     [
+      603.62,
+      -0.0
+     ]
+    ],
+    "group": 403
+   },
+   {
+    "name": "Inner steel 90 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      681.41,
+      0.0
+     ],
+     [
+      979.35,
+      -250.0
+     ],
+     [
+      1119.36,
+      -250.0
+     ],
+     [
+      821.42,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis (thin, steep)",
+   "point_mm": [
+    889.42,
+    125.0
+   ],
+   "estimate_range_mm": [
+    300,
+    380
+   ]
+  },
+  {
+   "name": "Lower front / nose (special armour)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    560,
+    600
+   ]
+  }
+ ]
+}

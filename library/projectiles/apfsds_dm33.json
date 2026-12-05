@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS DM33 (W. Germany, 120 mm L44)",
+  "category": "projectile",
+  "description": "Leopard 2's tungsten dart of the late 1980s, ~1650 m/s from the L44. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 520,
+    "diameter_mm": 26,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1650
+}

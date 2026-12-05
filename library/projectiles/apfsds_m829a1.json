@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS M829A1 'Silver Bullet' (USA, 120 mm)",
+  "category": "projectile",
+  "description": "The depleted-uranium dart that made its name in the 1991 Gulf War, ~1575 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "uranium_du",
+  "shape": {
+    "type": "rod",
+    "length_mm": 600,
+    "diameter_mm": 27,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1575
+}

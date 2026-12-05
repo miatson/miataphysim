@@ -97,3 +97,19 @@ rnd("apfsds_3bm42.json", "APFSDS 3BM42 Mango (USSR, 125 mm)", W, 28, 1700,
 rnd("apfsds_l27a1.json", "APFSDS L27A1 CHARM 3 (UK, 120 mm rifled)", "uranium_du", 26, 1650,
     "Challenger 2's depleted-uranium dart for its rifled gun, ~1650 m/s. Rod size APPROXIMATE (not public); "
     "fins and sabot not modelled.", length=600, nose=40)
+# ---- Late Cold War / modern darts (rod sizes APPROXIMATE: public figures vary) ----------
+DART = " Rod size APPROXIMATE; fins and sabot not modelled."
+rnd("apfsds_3bm32.json", "APFSDS 3BM32 Vant (USSR, 125 mm)", "uranium_du", 25, 1700,
+    "The first Soviet depleted-uranium dart (1985), a one-piece DU rod for the T-72B, T-80BV and T-64BV, ~1700 m/s." + DART,
+    length=380, nose=35)
+rnd("apfsds_dm33.json", "APFSDS DM33 (W. Germany, 120 mm L44)", W, 26, 1650,
+    "Leopard 2's tungsten dart of the late 1980s, ~1650 m/s from the L44." + DART, length=520, nose=40)
+rnd("apfsds_m829a1.json", "APFSDS M829A1 'Silver Bullet' (USA, 120 mm)", "uranium_du", 27, 1575,
+    "The depleted-uranium dart that made its name in the 1991 Gulf War, ~1575 m/s." + DART, length=600, nose=40)
+rnd("apfsds_l26.json", "APFSDS L26 CHARM 1 (UK, 120 mm rifled)", "uranium_du", 26, 1534,
+    "Challenger 1's depleted-uranium dart for the rifled L11 gun, used in the 1991 Gulf War, ~1534 m/s." + DART,
+    length=470, nose=35)
+rnd("apfsds_ofl120f1.json", "APFSDS OFL 120 F1 (France, 120 mm)", W, 25, 1750,
+    "Leclerc's tungsten dart (France chose tungsten over DU), ~1750 m/s." + DART, length=570, nose=40)
+rnd("apfsds_m338.json", "APFSDS M338 (Israel, 120 mm)", W, 25, 1705,
+    "Israeli tungsten dart for the Merkava Mk 4's MG253 gun, ~1705 m/s; little is public." + DART, length=570, nose=40)

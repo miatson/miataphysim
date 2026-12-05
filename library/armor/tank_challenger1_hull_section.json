@@ -1,0 +1,247 @@
+{
+ "name": "Tank cross-section: Challenger 1 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER glacis at ~60 deg: 50 mm front plate, two steel / rubber / ceramic groups, 60 mm back plate; LOWER plate ~80 mm steel at ~50 deg. SPECULATIVE (Chobham is classified); estimates vary widely (~400-500 mm). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  118,
+  500
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Front plate 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      433.01,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      100.0,
+      -0.0
+     ],
+     [
+      533.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Array steel 1 (20 mm)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      533.01,
+      250.0
+     ],
+     [
+      100.0,
+      0.0
+     ],
+     [
+      140.0,
+      -0.0
+     ],
+     [
+      573.01,
+      250.0
+     ]
+    ],
+    "group": 650
+   },
+   {
+    "name": "Array rubber 1",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      573.01,
+      250.0
+     ],
+     [
+      140.0,
+      0.0
+     ],
+     [
+      160.0,
+      0.0
+     ],
+     [
+      593.01,
+      250.0
+     ]
+    ],
+    "group": 650
+   },
+   {
+    "name": "Array ceramic 1 (25 mm, assumed)",
+    "material": "alumina_ad995",
+    "points_mm": [
+     [
+      593.01,
+      250.0
+     ],
+     [
+      160.0,
+      0.0
+     ],
+     [
+      210.0,
+      0.0
+     ],
+     [
+      643.01,
+      250.0
+     ]
+    ],
+    "group": 650
+   },
+   {
+    "name": "Array steel 2 (20 mm)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      673.01,
+      250.0
+     ],
+     [
+      240.0,
+      0.0
+     ],
+     [
+      280.0,
+      0.0
+     ],
+     [
+      713.01,
+      250.0
+     ]
+    ],
+    "group": 651
+   },
+   {
+    "name": "Array rubber 2",
+    "material": "rubber_neoprene",
+    "points_mm": [
+     [
+      713.01,
+      250.0
+     ],
+     [
+      280.0,
+      -0.0
+     ],
+     [
+      300.0,
+      0.0
+     ],
+     [
+      733.01,
+      250.0
+     ]
+    ],
+    "group": 651
+   },
+   {
+    "name": "Array ceramic 2 (25 mm, assumed)",
+    "material": "alumina_ad995",
+    "points_mm": [
+     [
+      733.01,
+      250.0
+     ],
+     [
+      300.0,
+      0.0
+     ],
+     [
+      350.0,
+      -0.0
+     ],
+     [
+      783.01,
+      250.0
+     ]
+    ],
+    "group": 651
+   },
+   {
+    "name": "Back plate 60 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      813.01,
+      250.0
+     ],
+     [
+      380.0,
+      0.0
+     ],
+     [
+      500.0,
+      0.0
+     ],
+     [
+      933.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower plate 80 mm (assumed)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      422.4,
+      -250.0
+     ],
+     [
+      124.46,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis (Chobham array)",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    400,
+    500
+   ]
+  },
+  {
+   "name": "Lower front plate (steel)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    118,
+    131
+   ]
+  }
+ ]
+}
