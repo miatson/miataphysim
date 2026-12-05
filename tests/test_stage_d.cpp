@@ -451,3 +451,39 @@ TEST_CASE("mounts: held edges follow the shot, keep the plate in place, energy s
     const auto offAim = run(true, 35e-3);
     CHECK(offAim.held > 0);
 }
+
+TEST_CASE("shell fuze: an APHE filler goes off one fuze delay after the shell hits, not before") {
+    // Coarse BR-350A (76 mm, 155 g TNT, ~1.2 ms base-fuze delay) against 20 mm of steel: the
+    // suggested run must last past the delay, and the filler must release its energy then.
+    const auto mats = defaultMaterials();
+    const Library lib = loadLibrary(ARMOR_LIBRARY_DIR, mats);
+    auto find = [](const std::vector<LibraryItem>& items, const std::string& file) {
+        for (const LibraryItem& it : items)
+            if (it.file == file) return it;
+        FAIL("missing " << file);
+        return items.front();
+    };
+    BuildSpec spec;
+    spec.projectile = find(lib.projectiles, "ww2_76mm_br350a.json");
+    spec.projectileMaterial = spec.projectile.material;
+    spec.speed = spec.projectile.speed;
+    const LibraryItem plate = find(lib.armor, "rha_20mm.json");
+    spec.layers.push_back({plate, plate.material, plate.thickness, 0.0});
+    double delay = -1.0;
+    for (const AssemblyPart& a : spec.projectile.parts) delay = std::max(delay, a.fuzeDelay);
+    REQUIRE(delay > 0.5e-3);
+    spec.spacing = 3e-3; // coarse: a few thousand particles
+    spec.endTime = suggestEndTime(spec);
+    CHECK(spec.endTime > delay + 50e-6);
+    const ScenarioFile f = buildScenario(spec, mats);
+    Solver solver(f.scenario, mats);
+    double firedAt = -1.0;
+    while (!solver.finished() && firedAt < 0.0) {
+        solver.step();
+        if (solver.diagnostics().released > 0.0) firedAt = solver.time();
+    }
+    MESSAGE("BR-350A filler went off at ", firedAt * 1e6, " us (fuze delay ", delay * 1e6, " us, run ",
+            spec.endTime * 1e6, " us)");
+    CHECK(firedAt >= delay);              // not set off early by the impact shock
+    CHECK(firedAt < delay + 100e-6);      // the shell starts ~touching the plate
+}

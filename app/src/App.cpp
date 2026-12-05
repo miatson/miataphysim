@@ -984,6 +984,26 @@ void App::drawSimulateTab() {
                 ImGui::TextColored({1.0f, 0.8f, 0.35f, 1.0f}, "~%zu particles, needs about %.0f s: stops at ~%.0f%% "
                                    "(longer run length or lower detail to finish).", estimateParticles_, estimateSeconds_,
                                    100.0 * limit / estimateSeconds_);
+            // A shell with a delay fuze bursts only ~1 ms after it hits: say whether this run gets that far.
+            double fuze = -1.0;
+            bool shaped = false;
+            for (const armor::Part& p : preview_.scenario.parts) {
+                shaped = shaped || p.liner;
+                if (p.fuzeDelay >= 0.0) fuze = std::max(fuze, p.fuzeDelay);
+            }
+            const double endT = preview_.scenario.endTime;
+            if (fuze > 0.0 && !shaped && endT > 0.0) {
+                const double reach = std::min(1.0, limit / estimateSeconds_) * endT; // simulated time this run reaches
+                if (endT < fuze)
+                    ImGui::TextColored({1.0f, 0.55f, 0.35f, 1.0f}, "Filler: the fuze fires %.0f us after impact, but only "
+                                       "%.0f us is simulated - the burst is not shown (raise the simulated time).", fuze * 1e6, endT * 1e6);
+                else if (reach < fuze)
+                    ImGui::TextColored({1.0f, 0.55f, 0.35f, 1.0f}, "Filler: the fuze fires %.0f us after impact; this run "
+                                       "stops at ~%.0f us - pick a longer run length or lower detail to see the burst.",
+                                       fuze * 1e6, reach * 1e6);
+                else
+                    ImGui::TextDisabled("Filler: the fuze fires %.0f us after impact - this run shows the burst.", fuze * 1e6);
+            }
         }
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.16f, 0.45f, 0.30f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{0.20f, 0.56f, 0.38f, 1.0f});
@@ -1555,7 +1575,7 @@ void App::drawDetailsTab() {
                 ImGui::TextDisabled("Spacing %.2f mm, %.0f us simulated", spacingMm_, endTimeUs_);
             } else {
                 ImGui::SliderFloat("Particle spacing (mm)", &spacingMm_, 0.05f, 2.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
-                ImGui::SliderFloat("Simulated time (us)", &endTimeUs_, 1.0f, 500.0f, "%.0f");
+                ImGui::SliderFloat("Simulated time (us)", &endTimeUs_, 1.0f, 3000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
             }
             helpMarker("Automatic: fine enough for the smallest part (1/20 of the projectile, 1/8 of the thinnest "
                        "plate), capped near 40,000 particles; long enough for the projectile to cross the armour.");

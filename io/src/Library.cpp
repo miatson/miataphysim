@@ -394,7 +394,8 @@ double suggestEndTime(const BuildSpec& spec) {
         for (const AssemblyPart& a : spec.projectile.parts) extra = std::max(extra, a.fuzeDelay + 100e-6);
     }
     const double t = 1.5 * distance / std::max(speed, 1.0) + extra;
-    return std::round(std::clamp(t, 5e-6, 1500e-6) / 1e-6) * 1e-6;
+    // Cap at 1.5 ms, but never cut off a fuzed filler before it has gone off.
+    return std::round(std::clamp(t, 5e-6, std::max(1500e-6, extra + 100e-6)) / 1e-6) * 1e-6;
 }
 
 bool needsSlice(const BuildSpec& spec) {

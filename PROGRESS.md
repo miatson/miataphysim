@@ -861,3 +861,10 @@ fracture validation (plate plugging / V50 overlaps Stage E).
 - `gen_rounds.py` now only makes the one-piece darts. Tank catalogue "core" texts list the modelled parts.
 - Tests: two older limits were updated for the steel WW2 sections (1–2 plates) and the 1980s darts (lower
   penetration); the KV-2 turret particle cap is 90k in both tests. Fast tests pass. No full simulation of the new shells run yet.
+
+## 2026-12-05 — session 35b: shell fuzes checked
+- User saw no filler burst. Cause: the fuze works (new test: BR-350A filler goes off at 1202 us for a 1200 us
+  delay, not earlier), but the burst comes ~1.2 ms after impact and tank runs stop at their wall-time limit
+  long before that; the manual time slider also stopped at 500 us.
+- Run panel now says when the filler fires and whether this run reaches it; manual slider goes to 3000 us;
+  the suggested end time is never cut below fuze delay + 100 us.
