@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: KV-1 (1941) turret front",
+ "category": "armor",
+ "description": "Seen from above: Welded turret front (some had 25-35 mm add-on plates, not modelled) - 75 mm at 15 deg to a frontal shot (77 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  74,
+  82
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Welded turret front (some had 25-35 mm add-on plates, not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      40.19,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      37.45,
+      -150.0
+     ],
+     [
+      117.84,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

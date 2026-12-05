@@ -795,3 +795,46 @@ fracture validation (plate plugging / V50 overlaps Stage E).
 - NOT re-run: 3BM60 vs the SEP cheek (~5 min). The section's steel is still plain RHA NERA, so
   the slice may still under-perform its estimate; a run would show whether a harder backing or
   ceramic (BTTR suspects later backplates went multi-layer with ceramic) is warranted.
+
+## 2026-12-05 — session 33: depleted uranium material; "Until finished" run length
+
+- User report: T-80U cheek vs DM63 stops at ~75% in the app. Not a slowdown: a 4 mm headless
+  run kept dt flat (~190 ns) to the end; at 2 mm the run needs ~400 s and "Long" allows 315 s.
+  Added Run length "Until finished" (no wall-clock cap; Cancel still stops it).
+- New material `uranium_du` (index kDepletedUranium, appended last so other indices stay):
+  JC 1983 DU-.75Ti A 1079 MPa, B 1120 MPa, n 0.25, C 0.007, m 1.0, melt 1473 K, G 77.5 GPa,
+  cp 117 (as widely reproduced - the archive.org scan of JC 1983 could not be read here, so
+  NOT re-checked against the original); EOS Steinberg uranium c0 2487, s 2.2, gamma 2.03 at
+  18.6 g/cc; fracture = tungsten-alloy JC form (approx.); spall 3.5 GPa (approx.).
+- Using it: 3BM59 and M829A3 rods, the M1A2 SEP cheek's two 40 mm DU layers. Tank check and
+  instant estimate accept DU rods (Odermatt DU constants); Lanz-Odermatt fit stays tungsten-only.
+- Limit: self-sharpening (adiabatic shear bands) is far below the 2 mm particle size; only the
+  heat-softening part of DU's advantage can show.
+
+## 2026-12-05 — session 34: "Tank vs tank" mode, WW2 to modern tanks and rounds
+
+- New mode Simulate > **Tank vs tank** (sourceMode_ 2, fills the builder state, so runs, setup view,
+  Tank check and instant estimate all work as in Build your own). Pick a target tank (combo grouped by era),
+  shoot at Hull front upper / lower plate or Turret front/cheek, pick the firing tank and one of its rounds.
+  Cards: tank (nation, years, history), armour (RHA-equivalent range + full description + piece list),
+  round (type, core, published penetration, speed / simulated mass / size, about, how it is simulated).
+- Data: library/tanks.json (22 tanks: Tiger I/II, Panther A, M4A3(76)W, T-34-85, KV-1, IS-1/2/3/7,
+  Centurion Mk 3, T-55A, T-62, M60A1, Leopard 1A1, Chieftain Mk 5, T-72A, T-80U, T-90A, M1A2 SEP,
+  Leopard 2A6, Challenger 2), loaded by loadLibrary into Library::tanks (parseTankCatalog).
+- HULL FRONTS are now one model: upper and lower plate meeting at the nose (side view, 250 mm each way),
+  with "aims" (front-face point + estimate per plate). Choosing an aim moves the section so that point sits
+  on the shot line (App::applyAim); the builder shows "Fire at:" for such items too. Modern hulls rebuilt
+  this way (M1/Leopard special armour = LOWER nose, thin steep glacis above, thickness assumed).
+- tools/gen_tank_sections.py: hull_front(), steel_tank() (plain steel at published thickness/slope; cast
+  counted 0.85-0.95 in the estimate but simulated as rolled RHA); T-72A composite. tools/los.py reads aims.
+- tools/gen_rounds.py: 17 new rounds. Full-calibre shells / APDS cores = one solid rod of the published
+  mass and calibre (caps, filler, sabots not modelled), with published penetration as estimate_range_mm.
+  APDS core sizes and several dart sizes are APPROXIMATE (flagged in each description).
+- QuickVerdict: rounds outside Odermatt's range use their published figure if they have one.
+- Round effectiveness "automatic" 0.65 now only for sections containing non-steel pieces (NERA, ERA,
+  ceramic...); plain-steel WW2/Cold War sections run at 100%.
+- Test "tank catalogue: ..." (files exist, aims sit on the plate face, every KE round gets a verdict).
+  Library pair test still passes (~10 s now, ~2,500 pairs). NOT run: any simulation of the new tanks;
+  the 0.65 calibration was not re-checked on hull fronts. UI not checked by eye (user to look).
+- Build note: MSVC LTCG crashed (C1001 in BallisticLimit.cpp) on the test link; deleting
+  build/msvc/tests/armor_tests.dir/Release/armor_tests.iobj/.ipdb fixed it.

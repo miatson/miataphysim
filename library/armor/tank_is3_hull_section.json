@@ -1,0 +1,87 @@
+{
+ "name": "Tank cross-section: IS-3 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: 'Pike nose' (two plates angled in plan and side: ~64 deg combined to a frontal shot) - 110 mm at 64 deg (250 mm along the shot). LOWER: Lower front plate - 110 mm at 50 deg (171 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  163,
+  263
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "'Pike nose' (two plates angled in plan and side: ~64 deg combined to a frontal shot)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      512.58,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      250.93,
+      0.0
+     ],
+     [
+      763.5,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      -0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      469.07,
+      -250.0
+     ],
+     [
+      171.13,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "'Pike nose' (two plates angled in plan and side: ~64 deg combined to a frontal shot)",
+   "point_mm": [
+    256.29,
+    125.0
+   ],
+   "estimate_range_mm": [
+    238,
+    263
+   ]
+  },
+  {
+   "name": "Lower front plate",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    163,
+    180
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: Chieftain Mk 5 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Cast upper glacis - 120 mm at 72 deg (388 mm along the shot). LOWER: Lower glacis (assumed) - 80 mm at 55 deg (139 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  133,
+  369
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      769.42,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      388.33,
+      0.0
+     ],
+     [
+      1157.75,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower glacis (assumed)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      357.04,
+      -250.0
+     ],
+     [
+      496.51,
+      -250.0
+     ],
+     [
+      139.48,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Cast upper glacis",
+   "point_mm": [
+    384.71,
+    125.0
+   ],
+   "estimate_range_mm": [
+    330,
+    369
+   ]
+  },
+  {
+   "name": "Lower glacis (assumed)",
+   "point_mm": [
+    178.52,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    133,
+    146
+   ]
+  }
+ ]
+}

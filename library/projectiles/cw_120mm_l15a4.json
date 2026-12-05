@@ -1,0 +1,17 @@
+{
+  "name": "L15A4 APDS (UK, 120 mm L11)",
+  "category": "projectile",
+  "description": "Chieftain's discarding-sabot round: tungsten core at 1370 m/s. Only the core is fired (the light sabot / carrier falls away or strips off on impact); core size APPROXIMATE.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 142.3,
+    "diameter_mm": 48,
+    "nose_length_mm": 25
+  },
+  "speed_mps": 1370,
+  "estimate_range_mm": [
+    330,
+    380
+  ]
+}

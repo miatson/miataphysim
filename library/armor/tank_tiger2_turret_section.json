@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Tiger II turret front",
+ "category": "armor",
+ "description": "Seen from above: Production (Henschel) turret front - 180 mm at 9 deg to a frontal shot (182 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  173,
+  191
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Production (Henschel) turret front",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      23.76,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      158.49,
+      -150.0
+     ],
+     [
+      206.0,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

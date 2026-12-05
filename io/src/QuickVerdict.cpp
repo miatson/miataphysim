@@ -31,6 +31,7 @@ Efficiency thicknessEfficiency(const std::string& k, bool heat) {
         {"glass_textolite", {0.20, 0.35}, {0.40, 0.55}},
         {"tungsten_wha", {1.50, 2.00}, {1.40, 1.60}},
         {"tungsten_y925", {1.50, 2.00}, {1.40, 1.60}},
+        {"uranium_du", {1.50, 2.00}, {1.40, 1.60}}, // approx.: like tungsten, a bit denser
     };
     for (const Row& r : rows)
         if (k == r.key) return heat ? r.ce : r.ke;
@@ -62,23 +63,30 @@ QuickVerdict quickVerdict(const BuildSpec& spec, std::span<const Material> mater
         q.method = "HEAT: the round's published penetration into armour steel";
     } else {
         const Material& pm = materials[static_cast<std::size_t>(spec.projectileMaterial)];
-        if (p.shape != ItemShape::Rod || (pm.key != "tungsten_wha" && pm.key != "tungsten_y925")) {
-            q.note = "Instant estimate: only for tungsten or DU long rods and HEAT rounds. Simulate to find out.";
+        const bool longRod = p.shape == ItemShape::Rod && rodWorkingLength(p) / p.diameter >= 4.0 &&
+                             (pm.key == "tungsten_wha" || pm.key == "tungsten_y925" || pm.key == "uranium_du");
+        if (!longRod && p.isTankEstimate()) {
+            // Full-calibre shot, APDS...: no formula here, so the round's own published figure.
+            q.capabilityLow = p.estimateLow;
+            q.capabilityHigh = p.estimateHigh;
+            q.method = "The round's published penetration into armour steel (flat plate, close range)";
+        } else if (p.shape != ItemShape::Rod || (pm.key != "tungsten_wha" && pm.key != "tungsten_y925" && pm.key != "uranium_du")) {
+            q.note = "Instant estimate: only for tungsten or DU long rods, HEAT rounds and rounds with a published figure. Simulate to find out.";
             return q;
-        }
-        const double lw = rodWorkingLength(p);
-        if (lw / p.diameter < 4.0) {
+        } else if (!longRod) {
             q.note = "Instant estimate: the rod is too short (L/D below 4) for Odermatt's equation. Simulate to find out.";
             return q;
+        } else {
+            const double lw = rodWorkingLength(p);
+            const bool du = p.depletedUranium || pm.key == "uranium_du";
+            const double perf = odermattPerforation(lw / p.diameter, du ? kDepletedUraniumDensity : pm.density0, 7850.0,
+                                                    kThickRHABrinell, spec.speed, theta,
+                                                    du ? PenetratorKind::DepletedUranium : PenetratorKind::Tungsten) * lw;
+            q.capabilityLow = perf * (1.0 - 0.035);
+            q.capabilityHigh = perf * (1.0 + 0.035);
+            q.method = du ? "Long rod: Odermatt's perforation equation (DU, 42 firings, sd 3.5%)"
+                          : "Long rod: Odermatt's perforation equation (tungsten, 99 firings, sd 3.3%)";
         }
-        const bool du = p.depletedUranium;
-        const double perf = odermattPerforation(lw / p.diameter, du ? kDepletedUraniumDensity : pm.density0, 7850.0,
-                                                kThickRHABrinell, spec.speed, theta,
-                                                du ? PenetratorKind::DepletedUranium : PenetratorKind::Tungsten) * lw;
-        q.capabilityLow = perf * (1.0 - 0.035);
-        q.capabilityHigh = perf * (1.0 + 0.035);
-        q.method = du ? "Long rod: Odermatt's perforation equation (DU, 42 firings, sd 3.5%)"
-                      : "Long rod: Odermatt's perforation equation (tungsten, 99 firings, sd 3.3%)";
     }
 
     // What the armour is worth, in m of RHA along the shot line.

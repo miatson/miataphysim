@@ -1,34 +1,60 @@
 {
- "name": "Tank cross-section: M1A2 Abrams hull front (nose)",
+ "name": "Tank cross-section: M1A2 SEP Abrams hull front",
  "category": "armor",
- "description": "Lower front / nose special armour at ~50 deg (side view): 50 mm exterior steel, four NERA sandwiches (25 mm steel + 12 mm rubber + 10 mm steel) taking about half the volume, 90 mm inner steel (~530 mm thick). The upper glacis above is thin, very sloped steel. Estimates vs long rods (SEP lower front hull, Zaloga 2009) ~580-650 mm. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "description": "Side view of the hull front. UPPER glacis: thin steel (~50 mm, assumed) at ~82 deg - it relies on its slope (~360 mm along the shot; long rods may skid off). LOWER front (nose) at ~50 deg holds the special armour: 50 mm exterior steel, four NERA sandwiches (25 mm steel + 12 mm rubber + 10 mm steel), 90 mm inner steel - ~580-650 mm vs long rods (SEP, Zaloga 2009). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
  "material": "steel_rha",
  "estimate_range_mm": [
-  580,
+  300,
   650
  ],
  "shape": {
   "type": "assembly",
   "parts": [
    {
-    "name": "Exterior steel 50 mm",
+    "name": "Upper glacis 50 mm (assumed)",
     "material": "steel_rha",
     "points_mm": [
      [
-      178.76,
-      150.0
+      1778.84,
+      250.0
      ],
      [
       0.0,
       0.0
      ],
      [
-      -0.0,
-      -65.27
+      359.26,
+      0.0
      ],
      [
-      256.55,
-      150.0
+      2138.11,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Exterior steel 50 mm",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      375.72,
+      -250.0
+     ],
+     [
+      77.79,
+      0.0
      ]
     ]
    },
@@ -37,20 +63,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      256.55,
-      150.0
+      77.79,
+      0.0
      ],
      [
-      0.0,
-      -65.27
+      375.72,
+      -250.0
      ],
      [
-      0.0,
-      -97.91
+      414.62,
+      -250.0
      ],
      [
-      295.44,
-      150.0
+      116.68,
+      0.0
      ]
     ],
     "group": 400
@@ -60,20 +86,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      295.44,
-      150.0
+      116.68,
+      0.0
      ],
      [
-      0.0,
-      -97.91
+      414.62,
+      -250.0
      ],
      [
-      0.0,
-      -113.57
+      433.29,
+      -250.0
      ],
      [
-      314.11,
-      150.0
+      135.35,
+      0.0
      ]
     ],
     "group": 400
@@ -83,20 +109,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      314.11,
-      150.0
+      135.35,
+      0.0
      ],
      [
-      0.0,
-      -113.57
+      433.29,
+      -250.0
      ],
      [
-      0.0,
-      -126.62
+      448.84,
+      -250.0
      ],
      [
-      329.67,
-      150.0
+      150.91,
+      0.0
      ]
     ],
     "group": 400
@@ -106,20 +132,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      407.45,
-      150.0
+      228.69,
+      0.0
      ],
      [
-      49.93,
-      -150.0
+      526.63,
+      -250.0
      ],
      [
-      88.82,
-      -150.0
+      565.52,
+      -250.0
      ],
      [
-      446.35,
-      150.0
+      267.58,
+      0.0
      ]
     ],
     "group": 401
@@ -129,20 +155,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      446.35,
-      150.0
+      267.58,
+      0.0
      ],
      [
-      88.82,
-      -150.0
+      565.52,
+      -250.0
      ],
      [
-      107.49,
-      -150.0
+      584.19,
+      -250.0
      ],
      [
-      465.02,
-      150.0
+      286.25,
+      0.0
      ]
     ],
     "group": 401
@@ -152,20 +178,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      465.02,
-      150.0
+      286.25,
+      0.0
      ],
      [
-      107.49,
-      -150.0
+      584.19,
+      -250.0
      ],
      [
-      123.05,
-      -150.0
+      599.75,
+      -250.0
      ],
      [
-      480.57,
-      150.0
+      301.81,
+      0.0
      ]
     ],
     "group": 401
@@ -175,20 +201,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      558.36,
-      150.0
+      379.6,
+      0.0
      ],
      [
-      200.83,
-      -150.0
+      677.54,
+      -250.0
      ],
      [
-      239.73,
-      -150.0
+      716.43,
+      -250.0
      ],
      [
-      597.25,
-      150.0
+      418.49,
+      0.0
      ]
     ],
     "group": 402
@@ -198,20 +224,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      597.25,
-      150.0
+      418.49,
+      -0.0
      ],
      [
-      239.73,
-      -150.0
+      716.43,
+      -250.0
      ],
      [
-      258.4,
-      -150.0
+      735.1,
+      -250.0
      ],
      [
-      615.92,
-      150.0
+      437.16,
+      0.0
      ]
     ],
     "group": 402
@@ -221,20 +247,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      615.92,
-      150.0
+      437.16,
+      0.0
      ],
      [
-      258.4,
-      -150.0
+      735.1,
+      -250.0
      ],
      [
-      273.95,
-      -150.0
+      750.65,
+      -250.0
      ],
      [
-      631.48,
-      150.0
+      452.72,
+      0.0
      ]
     ],
     "group": 402
@@ -244,20 +270,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      709.26,
-      150.0
+      530.5,
+      0.0
      ],
      [
-      351.74,
-      -150.0
+      828.44,
+      -250.0
      ],
      [
-      390.63,
-      -150.0
+      867.33,
+      -250.0
      ],
      [
-      748.16,
-      150.0
+      569.39,
+      0.0
      ]
     ],
     "group": 403
@@ -267,20 +293,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      748.16,
-      150.0
+      569.39,
+      0.0
      ],
      [
-      390.63,
-      -150.0
+      867.33,
+      -250.0
      ],
      [
-      409.3,
-      -150.0
+      886.0,
+      -250.0
      ],
      [
-      766.83,
-      150.0
+      588.06,
+      0.0
      ]
     ],
     "group": 403
@@ -290,20 +316,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      766.83,
-      150.0
+      588.06,
+      0.0
      ],
      [
-      409.3,
-      -150.0
+      886.0,
+      -250.0
      ],
      [
-      424.86,
-      -150.0
+      901.56,
+      -250.0
      ],
      [
-      782.38,
-      150.0
+      603.62,
+      -0.0
      ]
     ],
     "group": 403
@@ -313,23 +339,47 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      860.17,
-      150.0
+      681.41,
+      0.0
      ],
      [
-      502.64,
-      -150.0
+      979.35,
+      -250.0
      ],
      [
-      642.66,
-      -150.0
+      1119.36,
+      -250.0
      ],
      [
-      1000.19,
-      150.0
+      821.42,
+      0.0
      ]
     ]
    }
   ]
- }
+ },
+ "aims": [
+  {
+   "name": "Upper glacis (thin, steep)",
+   "point_mm": [
+    889.42,
+    125.0
+   ],
+   "estimate_range_mm": [
+    300,
+    380
+   ]
+  },
+  {
+   "name": "Lower front / nose (special armour)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    580,
+    650
+   ]
+  }
+ ]
 }

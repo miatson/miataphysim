@@ -1,0 +1,17 @@
+{
+  "name": "3BM8 APDS (USSR, 100 mm D-10T)",
+  "category": "projectile",
+  "description": "T-55's discarding-sabot round: a tungsten-carbide core (tungsten alloy stands in) at 1415 m/s. Only the core is fired (the light sabot / carrier falls away or strips off on impact); core size APPROXIMATE.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 113.5,
+    "diameter_mm": 38,
+    "nose_length_mm": 20
+  },
+  "speed_mps": 1415,
+  "estimate_range_mm": [
+    280,
+    320
+  ]
+}

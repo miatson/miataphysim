@@ -1,0 +1,17 @@
+{
+  "name": "122 mm BR-471 APHE (USSR, D-25T)",
+  "category": "projectile",
+  "description": "IS-2 and IS-3 shell: 25 kg at 781 m/s - so heavy that even when it did not get through, it cracked plates and knocked off tank parts. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 345.8,
+    "diameter_mm": 122,
+    "nose_length_mm": 110
+  },
+  "speed_mps": 781,
+  "estimate_range_mm": [
+    145,
+    175
+  ]
+}

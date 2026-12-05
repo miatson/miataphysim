@@ -1,0 +1,13 @@
+{
+  "name": "DM23 APFSDS (W. Germany, 105 mm L7)",
+  "category": "projectile",
+  "description": "Leopard 1's tungsten dart, ~1455 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 350,
+    "diameter_mm": 29,
+    "nose_length_mm": 30
+  },
+  "speed_mps": 1455
+}

@@ -1,0 +1,17 @@
+{
+  "name": "76 mm BR-350A APHE (USSR, F-34 / ZiS-5)",
+  "category": "projectile",
+  "description": "KV-1 and T-34-76 shell: 6.3 kg at 662 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 222.6,
+    "diameter_mm": 76.2,
+    "nose_length_mm": 70
+  },
+  "speed_mps": 662,
+  "estimate_range_mm": [
+    75,
+    95
+  ]
+}

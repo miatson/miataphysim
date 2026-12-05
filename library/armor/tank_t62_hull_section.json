@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: T-62 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Upper glacis - 100 mm at 60 deg (199 mm along the shot). LOWER: Lower glacis - 100 mm at 55 deg (174 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  166,
+  210
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      433.01,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      200.0,
+      0.0
+     ],
+     [
+      633.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      357.04,
+      -250.0
+     ],
+     [
+      531.38,
+      -250.0
+     ],
+     [
+      174.34,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    190,
+    210
+   ]
+  },
+  {
+   "name": "Lower glacis",
+   "point_mm": [
+    178.52,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    166,
+    183
+   ]
+  }
+ ]
+}

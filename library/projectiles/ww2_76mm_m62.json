@@ -1,0 +1,17 @@
+{
+  "name": "76 mm M62 APC (USA, 76 mm M1)",
+  "category": "projectile",
+  "description": "The 76 mm Sherman's armour-piercing shell: 7.0 kg at 792 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 242.2,
+    "diameter_mm": 76.2,
+    "nose_length_mm": 70
+  },
+  "speed_mps": 792,
+  "estimate_range_mm": [
+    105,
+    125
+  ]
+}

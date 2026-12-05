@@ -1,34 +1,60 @@
 {
- "name": "Tank cross-section: Leopard 2A6 hull front (nose)",
+ "name": "Tank cross-section: Leopard 2A6 hull front",
  "category": "armor",
- "description": "Hull nose special armour at ~50 deg (side view): 40 mm high-hardness exterior plate, six steel-rubber NERA packets with gaps, 110 mm inner plate. The glacis above relies on its extreme slope. Estimates vs long rods ~560-640 mm (2A6 ~620, unofficial). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "description": "Side view of the hull front. UPPER glacis: steel (~50 mm, assumed) at ~81 deg - it relies on its slope. LOWER front (nose) at ~50 deg holds the special armour: 40 mm high-hardness exterior plate, six steel-rubber NERA packets with gaps, 110 mm inner plate - ~560-640 mm vs long rods (2A6 ~620, unofficial). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
  "material": "steel_rha",
  "estimate_range_mm": [
-  560,
+  300,
   640
  ],
  "shape": {
   "type": "assembly",
   "parts": [
    {
-    "name": "Exterior plate 40 mm (high-hardness)",
+    "name": "Upper glacis 50 mm (assumed, high-hardness)",
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      178.76,
-      150.0
+      1578.44,
+      250.0
      ],
      [
       0.0,
       0.0
      ],
      [
-      0.0,
-      -52.22
+      319.62,
+      0.0
      ],
      [
-      240.99,
-      150.0
+      1898.06,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Exterior plate 40 mm (high-hardness)",
+    "material": "tool_steel_hrc53",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      360.17,
+      -250.0
+     ],
+     [
+      62.23,
+      0.0
      ]
     ]
    },
@@ -37,20 +63,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      240.99,
-      150.0
+      62.23,
+      0.0
      ],
      [
-      0.0,
-      -52.22
+      360.17,
+      -250.0
      ],
      [
-      0.0,
-      -78.32
+      391.28,
+      -250.0
      ],
      [
-      272.11,
-      150.0
+      93.34,
+      0.0
      ]
     ],
     "group": 500
@@ -60,20 +86,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      272.11,
-      150.0
+      93.34,
+      0.0
      ],
      [
-      0.0,
-      -78.32
+      391.28,
+      -250.0
      ],
      [
-      0.0,
-      -88.77
+      403.73,
+      -250.0
      ],
      [
-      284.55,
-      150.0
+      105.79,
+      0.0
      ]
     ],
     "group": 500
@@ -83,24 +109,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      331.22,
-      150.0
+      152.46,
+      0.0
      ],
      [
-      0.0,
-      -127.93
+      450.4,
+      -250.0
      ],
      [
-      0.0,
-      -150.0
+      481.51,
+      -250.0
      ],
      [
-      4.81,
-      -150.0
-     ],
-     [
-      362.34,
-      150.0
+      183.58,
+      0.0
      ]
     ],
     "group": 501
@@ -110,20 +132,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      362.34,
-      150.0
+      183.58,
+      0.0
      ],
      [
-      4.81,
-      -150.0
+      481.51,
+      -250.0
      ],
      [
-      17.26,
-      -150.0
+      493.96,
+      -250.0
      ],
      [
-      374.78,
-      150.0
+      196.02,
+      0.0
      ]
     ],
     "group": 501
@@ -133,20 +155,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      421.46,
-      150.0
+      242.69,
+      0.0
      ],
      [
-      63.93,
-      -150.0
+      540.63,
+      -250.0
      ],
      [
-      95.04,
-      -150.0
+      571.75,
+      -250.0
      ],
      [
-      452.57,
-      150.0
+      273.81,
+      0.0
      ]
     ],
     "group": 502
@@ -156,20 +178,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      452.57,
-      150.0
+      273.81,
+      -0.0
      ],
      [
-      95.04,
-      -150.0
+      571.75,
+      -250.0
      ],
      [
-      107.49,
-      -150.0
+      584.19,
+      -250.0
      ],
      [
-      465.02,
-      150.0
+      286.25,
+      0.0
      ]
     ],
     "group": 502
@@ -179,20 +201,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      511.69,
-      150.0
+      332.92,
+      -0.0
      ],
      [
-      154.16,
-      -150.0
+      630.86,
+      -250.0
      ],
      [
-      185.28,
-      -150.0
+      661.98,
+      -250.0
      ],
      [
-      542.8,
-      150.0
+      364.04,
+      0.0
      ]
     ],
     "group": 503
@@ -202,20 +224,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      542.8,
-      150.0
+      364.04,
+      0.0
      ],
      [
-      185.28,
-      -150.0
+      661.98,
+      -250.0
      ],
      [
-      197.72,
-      -150.0
+      674.42,
+      -250.0
      ],
      [
-      555.25,
-      150.0
+      376.49,
+      0.0
      ]
     ],
     "group": 503
@@ -225,20 +247,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      601.92,
-      150.0
+      423.16,
+      -0.0
      ],
      [
-      244.39,
-      -150.0
+      721.1,
+      -250.0
      ],
      [
-      275.51,
-      -150.0
+      752.21,
+      -250.0
      ],
      [
-      633.03,
-      150.0
+      454.27,
+      0.0
      ]
     ],
     "group": 504
@@ -248,20 +270,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      633.03,
-      150.0
+      454.27,
+      -0.0
      ],
      [
-      275.51,
-      -150.0
+      752.21,
+      -250.0
      ],
      [
-      287.95,
-      -150.0
+      764.66,
+      -250.0
      ],
      [
-      645.48,
-      150.0
+      466.72,
+      0.0
      ]
     ],
     "group": 504
@@ -271,20 +293,20 @@
     "material": "tool_steel_hrc53",
     "points_mm": [
      [
-      692.15,
-      150.0
+      513.39,
+      -0.0
      ],
      [
-      334.63,
-      -150.0
+      811.33,
+      -250.0
      ],
      [
-      365.74,
-      -150.0
+      842.44,
+      -250.0
      ],
      [
-      723.27,
-      150.0
+      544.5,
+      0.0
      ]
     ],
     "group": 505
@@ -294,20 +316,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      723.27,
-      150.0
+      544.5,
+      0.0
      ],
      [
-      365.74,
-      -150.0
+      842.44,
+      -250.0
      ],
      [
-      378.19,
-      -150.0
+      854.89,
+      -250.0
      ],
      [
-      735.71,
-      150.0
+      556.95,
+      0.0
      ]
     ],
     "group": 505
@@ -317,23 +339,47 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      782.38,
-      150.0
+      603.62,
+      0.0
      ],
      [
-      424.86,
-      -150.0
+      901.56,
+      -250.0
      ],
      [
-      595.99,
-      -150.0
+      1072.69,
+      -250.0
      ],
      [
-      953.51,
-      150.0
+      774.75,
+      0.0
      ]
     ]
    }
   ]
- }
+ },
+ "aims": [
+  {
+   "name": "Upper glacis (thin, steep)",
+   "point_mm": [
+    789.22,
+    125.0
+   ],
+   "estimate_range_mm": [
+    300,
+    380
+   ]
+  },
+  {
+   "name": "Lower front / nose (special armour)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    560,
+    640
+   ]
+  }
+ ]
 }

@@ -1,0 +1,37 @@
+{
+ "name": "Tank cross-section: Leopard 1A1 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front (thin by design: speed over armour; modelled 60 mm at 50 deg) - 60 mm at 50 deg to a frontal shot (93 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  79,
+  89
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front (thin by design: speed over armour; modelled 60 mm at 50 deg)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      178.76,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -78.32
+     ],
+     [
+      272.11,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

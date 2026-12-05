@@ -271,6 +271,7 @@ enum MaterialId : int {
     kExplosiveTNT,
     kExplosiveCompB,
     kExplosiveC4,
+    kDepletedUranium,
 };
 
 std::vector<Material> defaultMaterials();

@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Chieftain Mk 5 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front, steeply sloped - 195 mm at 60 deg to a frontal shot (389 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  331,
+  370
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front, steeply sloped",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      259.81,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      130.19,
+      -150.0
+     ],
+     [
+      649.81,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

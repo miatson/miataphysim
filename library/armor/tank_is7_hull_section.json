@@ -1,0 +1,87 @@
+{
+ "name": "Tank cross-section: IS-7 (prototype) hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: 'Pike nose' (~63 deg combined to a frontal shot) - 150 mm at 63 deg (330 mm along the shot). LOWER: Lower front plate - 150 mm at 50 deg (233 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  222,
+  347
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "'Pike nose' (~63 deg combined to a frontal shot)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      490.65,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      330.4,
+      0.0
+     ],
+     [
+      821.06,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      531.3,
+      -250.0
+     ],
+     [
+      233.36,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "'Pike nose' (~63 deg combined to a frontal shot)",
+   "point_mm": [
+    245.33,
+    125.0
+   ],
+   "estimate_range_mm": [
+    314,
+    347
+   ]
+  },
+  {
+   "name": "Lower front plate",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    222,
+    245
+   ]
+  }
+ ]
+}

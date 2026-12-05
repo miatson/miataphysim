@@ -7,6 +7,7 @@
 #include <string>
 
 #include <armor/Library.h>
+#include <armor/QuickVerdict.h>
 #include <armor/ScenarioFile.h>
 #include <armor/Solver.h>
 
@@ -158,6 +159,61 @@ TEST_CASE("library: every item loads, and every projectile/armour pair builds a 
             const Particles P = buildParticles(f.scenario, mats);
             CHECK(P.size() > 50);
             CHECK(P.size() < 80000); // suggested spacing keeps runs reasonable (dense tank sections ~65k)
+        }
+    }
+}
+
+TEST_CASE("tank catalogue: every tank's armour and rounds exist; hull fronts aim at both plates") {
+    const auto mats = defaultMaterials();
+    const Library lib = loadLibrary(ARMOR_LIBRARY_DIR, mats);
+    REQUIRE(lib.tanks.tanks.size() >= 20);
+    auto find = [](const std::vector<LibraryItem>& items, const std::string& file) -> const LibraryItem* {
+        for (const LibraryItem& it : items)
+            if (it.file == file) return &it;
+        return nullptr;
+    };
+    for (const Tank& t : lib.tanks.tanks) {
+        CAPTURE(t.name);
+        const LibraryItem* hull = find(lib.armor, t.hullFile);
+        const LibraryItem* turret = find(lib.armor, t.turretFile);
+        REQUIRE(hull);
+        REQUIRE(turret);
+        CHECK(!t.rounds.empty());
+        REQUIRE(hull->aims.size() == 2); // upper and lower plate
+        for (const LibraryItem::Aim& a : hull->aims) {
+            CAPTURE(a.name);
+            CHECK(a.estimateHigh > 0.0);
+            // The aim point is on the plate's front face: material within 2 mm behind it, none 2 mm in front.
+            auto inside = [&](Vec2 q) {
+                for (const AssemblyPart& ap : hull->parts) {
+                    bool in = false;
+                    for (std::size_t i = 0, j = ap.points.size() - 1; i < ap.points.size(); j = i++) {
+                        const Vec2 &u = ap.points[i], &v = ap.points[j];
+                        if ((u.y > q.y) != (v.y > q.y) && q.x < (v.x - u.x) * (q.y - u.y) / (v.y - u.y) + u.x) in = !in;
+                    }
+                    if (in) return true;
+                }
+                return false;
+            };
+            CHECK(inside({a.point.x + 2e-3, a.point.y}));
+            CHECK_FALSE(inside({a.point.x - 2e-3, a.point.y}));
+        }
+        for (const TankRound& r : t.rounds) {
+            CAPTURE(r.file);
+            const LibraryItem* p = find(lib.projectiles, r.file);
+            REQUIRE(p);
+            CHECK(!r.type.empty());
+            CHECK(!r.penetration.empty());
+            if (p->shape == ItemShape::Assembly) continue; // HEAT: no tank estimates vs jets
+            // Every KE round gets an instant verdict against every catalogued armour section.
+            for (const LibraryItem* a : {hull, turret}) {
+                BuildSpec spec;
+                spec.projectile = *p;
+                spec.projectileMaterial = p->material;
+                spec.speed = p->speed;
+                spec.layers.push_back({*a, a->material, a->thickness, 0.0});
+                CHECK(quickVerdict(spec, mats).ok);
+            }
         }
     }
 }

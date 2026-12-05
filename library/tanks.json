@@ -1,0 +1,243 @@
+{
+  // Tank catalogue for the app's "Tank vs tank" picker. Files are library item names
+  // (library/armor, library/projectiles). Penetration texts are rounded public figures;
+  // sources disagree, so treat them as a guide.
+  "eras": ["Second World War", "Cold War", "Modern"],
+  "tanks": [
+    {
+      "name": "Tiger I", "nation": "Germany", "years": "1942-1944", "era": 0,
+      "about": "Heavy tank built around the 88 mm gun. Its thick but nearly upright armour made it close to immune from the front to most Allied guns of 1942-43; few were built (about 1,350) and they were costly to keep running.",
+      "hull": "tank_tiger1_hull_section.json", "turret": "tank_tiger1_turret_section.json",
+      "rounds": [
+        {"file": "ww2_88mm_pzgr39.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~140-165 mm at 100 m, ~120 mm at 1000 m (flat plate)",
+         "about": "The cap stops the hard nose from shattering on face-hardened armour; the small charge goes off after it gets through."}
+      ]
+    },
+    {
+      "name": "Tiger II", "nation": "Germany", "years": "1944-1945", "era": 0,
+      "about": "The 'King Tiger': sloped armour like the Panther's but much thicker, and the long 88 mm L/71 gun. Nearly impossible to defeat from the front in 1944-45; heavy (~68 t) and mechanically fragile.",
+      "hull": "tank_tiger2_hull_section.json", "turret": "tank_tiger2_turret_section.json",
+      "rounds": [
+        {"file": "ww2_88mm_pzgr39_43.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~215-250 mm at 100 m, ~190 mm at 1000 m (flat plate)",
+         "about": "Same shell as the Tiger I's, fired 230 m/s faster from the longer barrel."}
+      ]
+    },
+    {
+      "name": "Panther Ausf. A", "nation": "Germany", "years": "1943-1945", "era": 0,
+      "about": "Medium tank answering the Soviet T-34: a steeply sloped 80 mm glacis and a fast, flat-shooting 75 mm gun. Very strong from the front, weak on the sides; early ones were unreliable.",
+      "hull": "tank_panther_hull_section.json", "turret": "tank_panther_turret_section.json",
+      "rounds": [
+        {"file": "ww2_75mm_pzgr39_42.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~160-190 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "about": "The L/70 gun outperformed the Tiger I's 88 mm against armour despite the smaller shell."}
+      ]
+    },
+    {
+      "name": "M4A3(76)W Sherman", "nation": "USA", "years": "1944-1945", "era": 0,
+      "about": "Late-war Sherman with the 76 mm gun and wet ammunition stowage ('W') to cut fires. Reliable and built in huge numbers; its armour was modest for 1944.",
+      "hull": "tank_sherman76_hull_section.json", "turret": "tank_sherman76_turret_section.json",
+      "rounds": [
+        {"file": "ww2_76mm_m62.json", "type": "APC - armour-piercing shell with a piercing cap",
+         "core": "Hardened steel shell", "penetration": "~105-125 mm at 100 m, ~95 mm at 1000 m (flat plate)",
+         "about": "Standard 76 mm armour-piercing shell; enough for a Panzer IV, struggled with a Panther's glacis."}
+      ]
+    },
+    {
+      "name": "T-34-85", "nation": "USSR", "years": "1944-1950s", "era": 0,
+      "about": "The T-34 with a bigger turret and 85 mm gun. Sloped armour, wide tracks and simple mass production made it the backbone of the Red Army; ~55,000 built and in service for decades after.",
+      "hull": "tank_t34_85_hull_section.json", "turret": "tank_t34_85_turret_section.json",
+      "rounds": [
+        {"file": "ww2_85mm_br365.json", "type": "APBC-HE - blunt-nosed armour-piercing shell with a ballistic cap",
+         "core": "Hardened steel shell", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
+         "about": "The blunt nose bites better on sloped plates and resists shattering."}
+      ]
+    },
+    {
+      "name": "KV-1 (1941)", "nation": "USSR", "years": "1939-1943", "era": 0,
+      "about": "Soviet heavy tank (KV = Kliment Voroshilov; 'KW' in German). In 1941 its 75 mm armour shrugged off most German anti-tank guns, but it was slow and its transmission unreliable.",
+      "hull": "tank_kv1_hull_section.json", "turret": "tank_kv1_turret_section.json",
+      "rounds": [
+        {"file": "ww2_76mm_br350a.json", "type": "APHE - armour-piercing shell with an explosive charge",
+         "core": "Steel shell", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
+         "about": "Standard Soviet 76 mm armour-piercing shell of 1941-42."}
+      ]
+    },
+    {
+      "name": "IS-1", "nation": "USSR", "years": "1943-1944", "era": 0,
+      "about": "First of the 'Iosif Stalin' heavy tanks, with an 85 mm gun. Only ~130 built before the 122 mm IS-2 replaced it; many were rearmed.",
+      "hull": "tank_is1_hull_section.json", "turret": "tank_is1_turret_section.json",
+      "rounds": [
+        {"file": "ww2_85mm_br365.json", "type": "APBC-HE - blunt-nosed armour-piercing shell with a ballistic cap",
+         "core": "Hardened steel shell", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
+         "about": "Same 85 mm shell as the T-34-85's."}
+      ]
+    },
+    {
+      "name": "IS-2 (1944)", "nation": "USSR", "years": "1944-1950s", "era": 0,
+      "about": "Breakthrough heavy tank with a 122 mm gun firing 25 kg shells. The 1944 model's straightened glacis was hard for even the long 88 mm to defeat; slow to reload (two-piece ammunition, 28 rounds).",
+      "hull": "tank_is2_hull_section.json", "turret": "tank_is2_turret_section.json",
+      "rounds": [
+        {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
+         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "about": "Its sheer weight cracked plates and knocked turrets off their rings even without a clean hole."}
+      ]
+    },
+    {
+      "name": "IS-3", "nation": "USSR", "years": "1945-1960s", "era": 0,
+      "about": "Arrived as the war ended: a 'pike nose' of angled plates and a low dome turret gave far more protection for the weight. Its 1945 Berlin parade debut shocked Western observers and drove post-war tank design.",
+      "hull": "tank_is3_hull_section.json", "turret": "tank_is3_turret_section.json",
+      "rounds": [
+        {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
+         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "about": "Same 122 mm gun and shells as the IS-2."}
+      ]
+    },
+    {
+      "name": "IS-7 (prototype)", "nation": "USSR", "years": "1948", "era": 0,
+      "about": "Post-war super-heavy prototype (~68 t) with a 130 mm naval-derived gun and pike-nose armour up to 150 mm; fast for its weight. Never entered service - Soviet policy capped tank weight - and only a few were built.",
+      "hull": "tank_is7_hull_section.json", "turret": "tank_is7_turret_section.json",
+      "rounds": [
+        {"file": "ww2_130mm_br482.json", "type": "APCBC - capped armour-piercing shell",
+         "core": "Steel shell, 33 kg", "penetration": "~200-250 mm at 100 m (prototype data, uncertain)",
+         "about": "Fired from the S-70 gun with a loading assist for the 33 kg shell."}
+      ]
+    },
+    {
+      "name": "Centurion Mk 3", "nation": "United Kingdom", "years": "1948-1960s", "era": 1,
+      "about": "Britain's first post-war main tank, with the 20-pounder gun and gun stabilisation. Fought in Korea; later marks with the 105 mm L7 served into the 1990s in many armies.",
+      "hull": "tank_centurion3_hull_section.json", "turret": "tank_centurion3_turret_section.json",
+      "rounds": [
+        {"file": "cw_20pdr_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten carbide", "penetration": "~260-330 mm at close range (flat plate)",
+         "about": "A light sabot lets the gun throw a small, dense core very fast - roughly double the full-calibre shell's penetration."}
+      ]
+    },
+    {
+      "name": "T-55A", "nation": "USSR", "years": "1958-today", "era": 1,
+      "about": "The most-produced tank in history with the T-54 (~100,000 together). 100 mm gun, cast dome turret, NBC protection on the A model; still in service in some armies.",
+      "hull": "tank_t55_hull_section.json", "turret": "tank_t55_turret_section.json",
+      "rounds": [
+        {"file": "cw_100mm_3bm8.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten carbide", "penetration": "~280-320 mm at close range (flat plate)",
+         "about": "The T-55's 1960s answer to Western tanks with thicker armour."}
+      ]
+    },
+    {
+      "name": "T-62", "nation": "USSR", "years": "1961-today", "era": 1,
+      "about": "T-55 development with the first smoothbore tank gun in service (115 mm), firing fin-stabilised darts. Same hull armour as the T-55, thicker turret.",
+      "hull": "tank_t62_hull_section.json", "turret": "tank_t62_turret_section.json",
+      "rounds": [
+        {"file": "cw_115mm_3bm6.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Steel dart", "penetration": "~270-310 mm at close range (flat plate)",
+         "about": "Early darts were steel; the long thin shape gave very high speed (1615 m/s)."}
+      ]
+    },
+    {
+      "name": "M60A1", "nation": "USA", "years": "1962-1990s", "era": 1,
+      "about": "America's Cold War main tank: 105 mm M68 gun (the British L7), cast hull and a long-nosed cast turret. Upgraded through the M60A3; widely exported.",
+      "hull": "tank_m60a1_hull_section.json", "turret": "tank_m60a1_turret_section.json",
+      "rounds": [
+        {"file": "cw_105mm_m833.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~420 mm at 2000 m (public estimate)",
+         "about": "1980s depleted-uranium dart that kept the 105 mm guns of the M60 and early M1 relevant."}
+      ]
+    },
+    {
+      "name": "Leopard 1A1", "nation": "West Germany", "years": "1965-today", "era": 1,
+      "about": "Built on the idea that no armour of the day stopped shaped charges, so speed and firepower came first: light armour, fast, accurate 105 mm L7. A big export success.",
+      "hull": "tank_leopard1_hull_section.json", "turret": "tank_leopard1_turret_section.json",
+      "rounds": [
+        {"file": "cw_105mm_dm23.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "~350-400 mm at 2000 m (public estimate)",
+         "about": "West German tungsten dart for the L7, late 1970s."}
+      ]
+    },
+    {
+      "name": "Chieftain Mk 5", "nation": "United Kingdom", "years": "1966-1990s", "era": 1,
+      "about": "Heavily armoured for its day, with a steeply sloped cast turret and the powerful 120 mm rifled L11 gun; let down by its unreliable engine.",
+      "hull": "tank_chieftain5_hull_section.json", "turret": "tank_chieftain5_turret_section.json",
+      "rounds": [
+        {"file": "cw_120mm_l15a4.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten alloy", "penetration": "~330-380 mm at close range (flat plate)",
+         "about": "Big-calibre APDS, among the most powerful of its type."}
+      ]
+    },
+    {
+      "name": "T-72A", "nation": "USSR", "years": "1979-today", "era": 1,
+      "about": "The Soviet mass-produced tank of the late Cold War: 125 mm smoothbore with an autoloader (3 crew), composite glacis and 'sand bar' turret inserts. Widely exported.",
+      "hull": "tank_t72a_hull_section.json", "turret": "tank_t72a_turret_section.json",
+      "rounds": [
+        {"file": "cw_125mm_3bm15.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Steel dart with a tungsten-carbide slug", "penetration": "~400-460 mm at close range (flat plate)",
+         "about": "Standard Soviet dart of the 1970s-80s."},
+        {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
+         "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
+         "about": "The explosive squeezes the copper liner into a solid jet moving faster than 8 km/s - it pushes metal aside, it does not melt it."}
+      ]
+    },
+    {
+      "name": "T-80U", "nation": "USSR / Russia", "years": "1985-today", "era": 2,
+      "about": "Gas-turbine Soviet tank: very fast, Kontakt-5 explosive reactive armour, a cast turret with cellular inserts. Fuel-hungry; used in Chechnya and Ukraine.",
+      "hull": "tank_t80u_hull_section.json", "turret": "tank_t80u_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "about": "Main Soviet dart of the late 1980s, sized for the autoloader."},
+        {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
+         "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
+         "about": "Standard 125 mm shaped-charge round."}
+      ]
+    },
+    {
+      "name": "T-90A", "nation": "Russia", "years": "2004-today", "era": 2,
+      "about": "Deep T-72 development: welded turret with reflecting-plate armour, Kontakt-5, thermal sights. Russia's main export tank; used in Syria and Ukraine.",
+      "hull": "tank_t90a_hull_section.json", "turret": "tank_t90a_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_3bm60.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "~800-830 mm at 2000 m (claimed)",
+         "about": "Long Svinets-2 dart; needs the newer autoloader with longer trays."},
+        {"file": "apfsds_3bm59.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium (Svinets-1)", "penetration": "~740-800 mm at 2000 m (claimed)",
+         "about": "Svinets-1: the depleted-uranium sister of 3BM60."},
+        {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
+         "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
+         "about": "Standard 125 mm shaped-charge round."}
+      ]
+    },
+    {
+      "name": "M1A2 SEP Abrams", "nation": "USA", "years": "1999-today", "era": 2,
+      "about": "US main battle tank: gas turbine, 120 mm smoothbore, Burlington-type special armour with depleted uranium in the turret. Proven in Iraq; heavy (~63 t).",
+      "hull": "tank_m1a2_hull_section.json", "turret": "tank_m1a2_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_m829a3.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "~750-800 mm at 2000 m (public estimate)",
+         "about": "'Silver Bullet' generation built to beat heavy explosive reactive armour."},
+        {"file": "heat_m830.json", "type": "HEAT-MP - shaped charge, also used against buildings",
+         "core": "Copper liner, explosive charge", "penetration": "~450-600 mm (does not depend on range)",
+         "about": "Multi-purpose shaped-charge round."}
+      ]
+    },
+    {
+      "name": "Leopard 2A6", "nation": "Germany", "years": "2001-today", "era": 2,
+      "about": "Leopard 2 with the wedge add-on turret armour and the longer 120 mm L55 gun. Used by many European armies; combat in Afghanistan and Ukraine.",
+      "hull": "tank_leopard2a6_hull_section.json", "turret": "tank_leopard2a6_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_dm53.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Tungsten alloy", "penetration": "~750-810 mm at 2000 m (public estimate)",
+         "about": "German tungsten dart, ~1720 m/s from the L55."}
+      ]
+    },
+    {
+      "name": "Challenger 2", "nation": "United Kingdom", "years": "1998-today", "era": 2,
+      "about": "British tank with Dorchester (2nd-generation Chobham) armour and the only rifled 120 mm gun among Western main tanks. Famous for surviving many hits in Iraq.",
+      "hull": "tank_challenger2_hull_section.json", "turret": "tank_challenger2_turret_section.json",
+      "rounds": [
+        {"file": "apfsds_l27a1.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
+         "core": "Depleted uranium", "penetration": "not public (unofficial ~650-700 mm)",
+         "about": "CHARM 3: two-piece charge and dart for the rifled L30 gun."}
+      ]
+    }
+  ]
+}

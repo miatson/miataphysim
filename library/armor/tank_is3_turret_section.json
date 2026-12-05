@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: IS-3 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast dome turret front (up to ~220 mm, curved; modelled 200 mm at 30 deg) - 200 mm at 30 deg to a frontal shot (230 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  196,
+  219
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast dome turret front (up to ~220 mm, curved; modelled 200 mm at 30 deg)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      86.6,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      144.34,
+      -150.0
+     ],
+     [
+      317.54,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

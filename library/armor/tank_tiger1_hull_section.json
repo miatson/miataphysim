@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: Tiger I hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Driver's front plate - 100 mm at 10 deg (101 mm along the shot). LOWER: Nose plate - 100 mm at 25 deg (110 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  96,
+  116
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Driver's front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      44.08,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      101.54,
+      0.0
+     ],
+     [
+      145.62,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      116.58,
+      -250.0
+     ],
+     [
+      226.91,
+      -250.0
+     ],
+     [
+      110.34,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Driver's front plate",
+   "point_mm": [
+    22.04,
+    125.0
+   ],
+   "estimate_range_mm": [
+    96,
+    107
+   ]
+  },
+  {
+   "name": "Nose plate",
+   "point_mm": [
+    58.29,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    105,
+    116
+   ]
+  }
+ ]
+}

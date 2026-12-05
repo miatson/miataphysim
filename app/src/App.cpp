@@ -73,6 +73,12 @@ App::App(const StartOptions& options) : materials_(armor::defaultMaterials()) {
         resetBuilderLayer(0, findItem(lib.armor, "rha_10mm.json"));
     }
     placements_.assign(layers_.size() + 1, {});
+    // Tank vs tank: Tiger I under fire from an IS-2, if both are in the catalogue.
+    for (std::size_t k = 0; k < lib.tanks.tanks.size(); ++k) {
+        if (lib.tanks.tanks[k].name == "Tiger I") duelTarget_ = static_cast<int>(k);
+        if (lib.tanks.tanks[k].name == "IS-2 (1944)") duelShooter_ = static_cast<int>(k);
+    }
+    if (sourceMode_ == 2) applyDuel();
 }
 
 // -----------------------------------------------------------------------------
@@ -90,13 +96,25 @@ void App::resetBuilderLayer(std::size_t k, int item) {
     // Tank fronts and cross-sections are pieces of a vehicle: held by default.
     const armor::LibraryItem& it = lib.armor[static_cast<std::size_t>(item)];
     layers_[k].held = it.isTankEstimate() || it.shape == armor::ItemShape::Assembly;
+    // A hull front (upper + lower plate): fire at the upper plate to start with.
+    layers_[k].aim = (k == 0 && !it.aims.empty()) ? 0 : -1;
+    applyAim(k);
+}
+
+void App::applyAim(std::size_t k) {
+    const armor::Library& lib = appLibrary();
+    if (k != 0 || k >= layers_.size() || placements_.size() < 2) return; // aims only place the front layer
+    const armor::LibraryItem& it = lib.armor[static_cast<std::size_t>(layers_[k].item)];
+    const int a = layers_[k].aim;
+    if (a < 0 || a >= static_cast<int>(it.aims.size())) return;
+    placements_[1] = {-it.aims[static_cast<std::size_t>(a)].point.x, -it.aims[static_cast<std::size_t>(a)].point.y, 0.0};
 }
 
 namespace {
 // Detail level -> particle spacing factor (High = the automatic spacing).
 double detailFactor(int d) { return d <= 0 ? 2.0 : d == 1 ? 1.4 : d == 2 ? 1.0 : 0.7; }
 // Run length -> computer-time cap, s.
-double runLimitSeconds(int r) { return r <= 0 ? 60.0 : r == 1 ? 170.0 : r == 2 ? 315.0 : 615.0; }
+double runLimitSeconds(int r) { return r <= 0 ? 60.0 : r == 1 ? 170.0 : r == 2 ? 315.0 : r == 3 ? 615.0 : 1e30; }
 } // namespace
 
 armor::BuildSpec App::builderSpec() const {
@@ -114,13 +132,26 @@ armor::BuildSpec App::builderSpec() const {
         layer.gapBefore = l.gapMm * 1e-3;
         layer.bondedToNext = l.glued;
         layer.held = l.held;
+        if (l.aim >= 0 && l.aim < static_cast<int>(layer.item.aims.size())) {
+            const armor::LibraryItem::Aim& a = layer.item.aims[static_cast<std::size_t>(l.aim)];
+            if (a.estimateHigh > 0.0) {
+                layer.item.estimateLow = a.estimateLow; // the plate being fired at
+                layer.item.estimateHigh = a.estimateHigh;
+            }
+        }
         spec.layers.push_back(layer);
     }
     spec.obliquity = obliquityDeg_ * 3.14159265358979323846 / 180.0;
     spec.placements = placements_;
     {
         bool section = false;
-        for (const armor::ArmorLayer& l : spec.layers) section = section || l.item.shape == armor::ItemShape::Assembly;
+        // Only sections with NERA, ERA, ceramics... (anything but steel): the 2D-slab error is in how those
+        // disrupt a rod. Plain steel plates (WW2 / early Cold War tanks) stay at 100%.
+        for (const armor::ArmorLayer& l : spec.layers)
+            for (const armor::AssemblyPart& ap : l.item.parts) {
+                const std::string& key = materials_[static_cast<std::size_t>(ap.material)].key;
+                section = section || (key != "steel_rha" && key != "tool_steel_hrc53" && key != "weldox_460e");
+            }
         // (KE rods only: a HEAT jet's speed does not come from the flight speed.)
         const bool heat = spec.projectile.shape == armor::ItemShape::Assembly;
         spec.roundEffectiveness = heat ? 1.0 : roundEffAuto_ ? (section ? 0.65 : 1.0) : roundEffPct_ / 100.0;
@@ -185,17 +216,19 @@ std::string App::builderSummary() const {
     std::snprintf(buf, sizeof buf, "Armour: %zu layer(s), %.1f mm of material, %.0f kg per square metre.\n",
                   spec.layers.size(), total * 1e3, areal);
     t += buf;
-    if (rod && pm.key == "tungsten_wha" && materials_[static_cast<std::size_t>(spec.layers[0].material)].key == "steel_rha") {
-        // Measured: Lanz-Odermatt fit to 148 tungsten-into-RHA tests (see Validation.h).
+    if (rod && (pm.key == "tungsten_wha" || pm.key == "uranium_du") &&
+        materials_[static_cast<std::size_t>(spec.layers[0].material)].key == "steel_rha") {
         const double lw = armor::rodWorkingLength(spec.projectile);
-        const double pl = armor::lanzOdermattTungstenRHA(lw / spec.projectile.diameter, pm.density0,
-                                                         materials_[static_cast<std::size_t>(spec.layers[0].material)].density0,
-                                                         armor::kSteelRHABrinell, spec.speed);
-        std::snprintf(buf, sizeof buf,
-                      "Experiments (Lanz-Odermatt fit, 148 tests, +-4%%): this rod should get about %.0f mm deep (P/L = %.2f) "
-                      "into thick steel armour. Compare with the rod's furthest point in Results.\n",
-                      pl * lw * 1e3, pl);
-        t += buf;
+        if (pm.key == "tungsten_wha") { // Measured: Lanz-Odermatt fit to 148 tungsten-into-RHA tests (see Validation.h).
+            const double pl = armor::lanzOdermattTungstenRHA(lw / spec.projectile.diameter, pm.density0,
+                                                             materials_[static_cast<std::size_t>(spec.layers[0].material)].density0,
+                                                             armor::kSteelRHABrinell, spec.speed);
+            std::snprintf(buf, sizeof buf,
+                          "Experiments (Lanz-Odermatt fit, 148 tests, +-4%%): this rod should get about %.0f mm deep (P/L = %.2f) "
+                          "into thick steel armour. Compare with the rod's furthest point in Results.\n",
+                          pl * lw * 1e3, pl);
+            t += buf;
+        }
         // Target width: a block narrower than ~10 rod diameters (radius) is not
         // the 'thick armour' of the experiments - its free outer surface lets
         // the crater widen and rods go too deep (radius 4.3 D: +13% / +32%;
@@ -220,7 +253,7 @@ std::string App::builderSummary() const {
         }
         const armor::LibraryItem& target = spec.layers[0].item;
         if (target.isTankEstimate()) {
-            const bool du = spec.projectile.depletedUranium;
+            const bool du = spec.projectile.depletedUranium || pm.key == "uranium_du";
             const double depth = armor::odermattPerforation(lw / spec.projectile.diameter,
                                                             du ? armor::kDepletedUraniumDensity : pm.density0,
                                                             materials_[armor::kSteelRHA].density0, armor::kThickRHABrinell,
@@ -281,7 +314,7 @@ void App::startSimulation() {
     armor::Scenario scenario;
     std::vector<armor::ProbeSpec> probes;
     double probeInterval = 0.0;
-    if (sourceMode_ == 1) {
+    if (sourceMode_ != 0) {
         try {
             const armor::ScenarioFile f = armor::buildScenario(builderSpec(), materials_);
             scenario = f.scenario;
@@ -895,8 +928,13 @@ void App::drawSimulateTab() {
     ImGui::SameLine();
     ImGui::RadioButton("Build your own", &sourceMode_, 1);
     helpMarker("Pick a projectile and armour from the library, choose their materials, stack layers, set the speed.");
+    if (ImGui::RadioButton("Tank vs tank", &sourceMode_, 2)) applyDuel(); // own line: three don't fit the panel
+    helpMarker("Pick a tank to shoot at - its hull front or turret front - and the tank and round that fire. "
+               "Tanks from the Second World War to today.");
     ImGui::Spacing();
-    if (sourceMode_ == 0) {
+    if (sourceMode_ == 2) {
+        drawTankDuel();
+    } else if (sourceMode_ == 0) {
         const auto& list = presets();
         const Preset& current = list[static_cast<std::size_t>(presetIndex_)];
         ImGui::SetNextItemWidth(-1.0f);
@@ -926,16 +964,16 @@ void App::drawSimulateTab() {
     if (!running) {
         if (run_ && run_->done && run_->costPerStep.load() > 0.0) costPerParticleStep_ = run_->costPerStep.load();
         const char* details[] = {"Low", "Medium", "High", "Max"};
-        const char* lengths[] = {"Short (~60 s)", "Medium (~170 s)", "Long (~5 min)", "Very long (~10 min)"};
+        const char* lengths[] = {"Short (~60 s)", "Medium (~170 s)", "Long (~5 min)", "Very long (~10 min)", "Until finished"};
         ImGui::SetNextItemWidth(140.0f);
         ImGui::Combo("Detail", &detail_, details, 4);
         helpMarker("Particle size. Low: big particles, fast and rough. Max: small particles, slow and detailed. "
                    "High is the automatic spacing; each step down roughly halves the computer time.");
         ImGui::SameLine();
         ImGui::SetNextItemWidth(150.0f);
-        ImGui::Combo("Run length", &runLength_, lengths, 4);
+        ImGui::Combo("Run length", &runLength_, lengths, 5);
         helpMarker("How long your PC may work on the run. If it is not finished by then it stops there and you watch "
-                   "what was computed. The estimate below says whether it will finish.");
+                   "what was computed. The estimate below says whether it will finish. Until finished: no limit, Cancel stops it.");
         updateEstimate();
         if (estimateSeconds_ > 0.0) {
             const double limit = runLimitSeconds(runLength_);
@@ -973,7 +1011,7 @@ void App::drawSimulateTab() {
     } else if (run_ && editSetup_) {
         if (ImGui::Button("Show last result", {-1.0f, 0.0f})) editSetup_ = false;
     }
-    if (!builderStatus_.empty() && sourceMode_ == 1) ImGui::TextColored({1, 0.75f, 0.4f, 1}, "%s", builderStatus_.c_str());
+    if (!builderStatus_.empty() && sourceMode_ != 0) ImGui::TextColored({1, 0.75f, 0.4f, 1}, "%s", builderStatus_.c_str());
 
     // ---------------- 3. Watch ----------------
     const armor::Recording* rec = recording();
@@ -1027,6 +1065,29 @@ void App::drawSimulateTab() {
     ImGui::TextDisabled("Hover a particle to read its values.");
     ImGui::TextDisabled("Wheel: zoom   Right-drag: pan   F: fit   Space: play");
 }
+
+namespace {
+// Instant estimate (formulas, no simulation; see QuickVerdict.h) for a builder spec.
+void drawVerdict(const armor::BuildSpec& spec, const std::vector<armor::Material>& materials) {
+    const armor::QuickVerdict q = armor::quickVerdict(spec, materials);
+    if (q.ok) {
+        static constexpr const char* kWords[] = {"GETS THROUGH", "TOO CLOSE TO CALL", "STOPPED"};
+        static constexpr ImVec4 kColors[] = {{1.0f, 0.45f, 0.4f, 1.0f}, {1.0f, 0.8f, 0.35f, 1.0f}, {0.45f, 0.9f, 0.5f, 1.0f}};
+        const int v = static_cast<int>(q.verdict);
+        ImGui::TextColored(kColors[v], "%s", kWords[v]);
+        helpMarker((q.method + ". Armour counted as mm of armour steel along the shot line, using each "
+                    "material's efficiency range from public figures. A rough guide: press Simulate to see it.")
+                       .c_str());
+        ImGui::TextWrapped("Round defeats %.0f-%.0f mm, armour is worth %.0f-%.0f mm (of armour steel).",
+                           q.capabilityLow * 1e3, q.capabilityHigh * 1e3, q.armourLow * 1e3, q.armourHigh * 1e3);
+    }
+    if (!q.note.empty()) {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+        ImGui::TextWrapped("%s", q.note.c_str());
+        ImGui::PopStyleColor();
+    }
+}
+} // namespace
 
 void App::drawBuilder() {
     const armor::Library& lib = appLibrary();
@@ -1091,6 +1152,13 @@ void App::drawBuilder() {
             ImGui::EndCombo();
         }
         const armor::LibraryItem& li = lib.armor[static_cast<std::size_t>(l.item)];
+        if (k == 0 && !li.aims.empty()) {
+            ImGui::TextUnformatted("Fire at:");
+            for (int a = 0; a < static_cast<int>(li.aims.size()); ++a) {
+                ImGui::SameLine();
+                if (ImGui::RadioButton(li.aims[static_cast<std::size_t>(a)].name.c_str(), &l.aim, a)) applyAim(k);
+            }
+        }
         if (li.shape == armor::ItemShape::Assembly) {
             ImGui::TextDisabled("Shape and materials from the file: %zu pieces, %.0f mm deep.", li.parts.size(),
                                 li.thickness * 1e3);
@@ -1144,25 +1212,7 @@ void App::drawBuilder() {
 
     // Instant estimate: formulas, no simulation (see QuickVerdict.h).
     ImGui::SeparatorText("Instant estimate");
-    {
-        const armor::QuickVerdict q = armor::quickVerdict(builderSpec(), materials_);
-        if (q.ok) {
-            static constexpr const char* kWords[] = {"GETS THROUGH", "TOO CLOSE TO CALL", "STOPPED"};
-            static constexpr ImVec4 kColors[] = {{1.0f, 0.45f, 0.4f, 1.0f}, {1.0f, 0.8f, 0.35f, 1.0f}, {0.45f, 0.9f, 0.5f, 1.0f}};
-            const int v = static_cast<int>(q.verdict);
-            ImGui::TextColored(kColors[v], "%s", kWords[v]);
-            helpMarker((q.method + ". Armour counted as mm of armour steel along the shot line, using each "
-                        "material's efficiency range from public figures. A rough guide: press Simulate to see it.")
-                           .c_str());
-            ImGui::TextWrapped("Round defeats %.0f-%.0f mm, armour is worth %.0f-%.0f mm (of armour steel).",
-                               q.capabilityLow * 1e3, q.capabilityHigh * 1e3, q.armourLow * 1e3, q.armourHigh * 1e3);
-        }
-        if (!q.note.empty()) {
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-            ImGui::TextWrapped("%s", q.note.c_str());
-            ImGui::PopStyleColor();
-        }
-    }
+    drawVerdict(builderSpec(), materials_);
 
     if (ImGui::Button("Save as scenario file")) {
         try {
@@ -1183,6 +1233,246 @@ void App::drawBuilder() {
         }
     }
     helpMarker("Writes this setup to the scenarios folder as a JSON file you can edit, share or run headless.");
+}
+
+// -----------------------------------------------------------------------------
+// Tank vs tank (Simulate > Tank vs tank): pick from library/tanks.json, then the
+// builder state (one armour layer, one round) is filled in and runs as usual.
+// -----------------------------------------------------------------------------
+namespace {
+int findFile(const std::vector<armor::LibraryItem>& items, const std::string& file) {
+    for (std::size_t k = 0; k < items.size(); ++k)
+        if (items[k].file == file) return static_cast<int>(k);
+    return -1;
+}
+constexpr ImVec4 kAccent{0.55f, 0.75f, 1.0f, 1.0f};
+
+void grayWrapped(const std::string& text) {
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    ImGui::TextWrapped("%s", text.c_str());
+    ImGui::PopStyleColor();
+}
+
+// A tank list grouped by era (headers inside the combo). Returns true when the choice changed.
+bool tankCombo(const char* id, int& index, const armor::TankCatalog& cat) {
+    const armor::Tank& cur = cat.tanks[static_cast<std::size_t>(index)];
+    const std::string preview = cur.name + "   (" + cur.nation + ")";
+    bool changed = false;
+    ImGui::SetNextItemWidth(-1.0f);
+    if (ImGui::BeginCombo(id, preview.c_str(), ImGuiComboFlags_HeightLarge)) {
+        for (std::size_t e = 0; e < cat.eras.size(); ++e) {
+            ImGui::SeparatorText(cat.eras[e].c_str());
+            for (std::size_t k = 0; k < cat.tanks.size(); ++k) {
+                const armor::Tank& t = cat.tanks[k];
+                if (t.era != static_cast<int>(e)) continue;
+                const std::string label = "  " + t.name + "##" + std::to_string(k);
+                if (ImGui::Selectable(label.c_str(), static_cast<int>(k) == index)) {
+                    changed = static_cast<int>(k) != index;
+                    index = static_cast<int>(k);
+                }
+                ImGui::SameLine(220.0f);
+                ImGui::TextDisabled("%s, %s", t.nation.c_str(), t.years.c_str());
+            }
+        }
+        ImGui::EndCombo();
+    }
+    return changed;
+}
+
+void tankCard(const armor::Tank& t, const armor::TankCatalog& cat) {
+    ImGui::TextColored(kAccent, "%s", t.name.c_str());
+    ImGui::SameLine();
+    ImGui::TextDisabled("%s  |  %s  |  %s", t.nation.c_str(), t.years.c_str(), cat.eras[static_cast<std::size_t>(t.era)].c_str());
+    grayWrapped(t.about);
+}
+} // namespace
+
+void App::applyDuel() {
+    const armor::Library& lib = appLibrary();
+    const armor::TankCatalog& cat = lib.tanks;
+    if (cat.tanks.empty()) return;
+    duelTarget_ = std::clamp(duelTarget_, 0, static_cast<int>(cat.tanks.size()) - 1);
+    duelShooter_ = std::clamp(duelShooter_, 0, static_cast<int>(cat.tanks.size()) - 1);
+    const armor::Tank& target = cat.tanks[static_cast<std::size_t>(duelTarget_)];
+    const armor::Tank& shooter = cat.tanks[static_cast<std::size_t>(duelShooter_)];
+    // Armour: hull front (fired at one of its aims) or turret front.
+    int armorIdx = findFile(lib.armor, duelPart_ == 99 ? target.turretFile : target.hullFile);
+    if (armorIdx < 0) { // that part is missing: take the other one
+        duelPart_ = duelPart_ == 99 ? 0 : 99;
+        armorIdx = findFile(lib.armor, duelPart_ == 99 ? target.turretFile : target.hullFile);
+    }
+    if (armorIdx >= 0) {
+        layers_.assign(1, {});
+        placements_.assign(2, {});
+        resetBuilderLayer(0, armorIdx);
+        const armor::LibraryItem& it = lib.armor[static_cast<std::size_t>(armorIdx)];
+        if (duelPart_ != 99 && !it.aims.empty()) {
+            duelPart_ = std::clamp(duelPart_, 0, static_cast<int>(it.aims.size()) - 1);
+            layers_[0].aim = duelPart_;
+            applyAim(0);
+        }
+    }
+    // Round
+    if (!shooter.rounds.empty()) {
+        duelRound_ = std::clamp(duelRound_, 0, static_cast<int>(shooter.rounds.size()) - 1);
+        const int p = findFile(lib.projectiles, shooter.rounds[static_cast<std::size_t>(duelRound_)].file);
+        if (p >= 0) {
+            projItem_ = p;
+            projMaterial_ = lib.projectiles[static_cast<std::size_t>(p)].material;
+            projSpeed_ = static_cast<float>(lib.projectiles[static_cast<std::size_t>(p)].speed);
+        }
+    }
+    obliquityDeg_ = 0.0f; // the slope is in the cross-section itself
+    selectedItem_ = 0;
+    editSetup_ = true;
+}
+
+void App::drawTankDuel() {
+    const armor::Library& lib = appLibrary();
+    const armor::TankCatalog& cat = lib.tanks;
+    if (cat.tanks.empty()) {
+        ImGui::TextWrapped("No tank catalogue found (library/tanks.json).");
+        return;
+    }
+    bool changed = false;
+
+    // ---- Target ----
+    ImGui::TextColored(kAccent, "TARGET");
+    ImGui::SameLine();
+    ImGui::TextDisabled("- the tank being shot at");
+    if (tankCombo("##target", duelTarget_, cat)) {
+        changed = true;
+        if (duelPart_ != 99) duelPart_ = 0;
+    }
+    const armor::Tank& target = cat.tanks[static_cast<std::size_t>(duelTarget_)];
+    ImGui::BeginChild("targetcard", {0.0f, 0.0f}, ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
+    tankCard(target, cat);
+    ImGui::EndChild();
+
+    // Which part: the hull front's aims (upper / lower plate) and the turret front.
+    ImGui::TextUnformatted("Shoot at:");
+    const int hullIdx = findFile(lib.armor, target.hullFile), turretIdx = findFile(lib.armor, target.turretFile);
+    if (hullIdx >= 0) {
+        const armor::LibraryItem& hull = lib.armor[static_cast<std::size_t>(hullIdx)];
+        for (int a = 0; a < static_cast<int>(hull.aims.size()); ++a) {
+            const std::string label = std::string(a == 0 ? "Hull front: upper plate" : "Hull front: lower plate") + "##aim" + std::to_string(a);
+            if (ImGui::RadioButton(label.c_str(), &duelPart_, a)) changed = true;
+            if (ImGui::IsItemHovered()) ImGui::SetItemTooltip("%s", hull.aims[static_cast<std::size_t>(a)].name.c_str());
+            ImGui::SameLine();
+        }
+        if (hull.aims.empty() && ImGui::RadioButton("Hull front", &duelPart_, 0)) changed = true;
+    }
+    if (turretIdx >= 0) {
+        const bool modern = lib.armor[static_cast<std::size_t>(turretIdx)].name.find("cheek") != std::string::npos;
+        if (ImGui::RadioButton(modern ? "Turret cheek" : "Turret front", &duelPart_, 99)) changed = true;
+    } else {
+        ImGui::NewLine();
+    }
+    helpMarker("The hull front is one model with both plates meeting at the nose (side view): choose which plate the "
+               "round hits - you can also drag the round in the view to hit anywhere, even the joint. The turret is "
+               "seen from above, the shot going in beside the gun.");
+    if (changed) applyDuel();
+
+    // Armour card: the part, what it is worth, and the long description on demand.
+    if (!layers_.empty()) {
+        const armor::LibraryItem& it = lib.armor[static_cast<std::size_t>(layers_[0].item)];
+        double lo = it.estimateLow, hi = it.estimateHigh;
+        std::string part = duelPart_ == 99 ? std::string(it.name.find("cheek") != std::string::npos ? "Turret cheek" : "Turret front") : "Hull front";
+        if (layers_[0].aim >= 0 && layers_[0].aim < static_cast<int>(it.aims.size())) {
+            const armor::LibraryItem::Aim& a = it.aims[static_cast<std::size_t>(layers_[0].aim)];
+            part = a.name;
+            if (a.estimateHigh > 0.0) { lo = a.estimateLow; hi = a.estimateHigh; }
+        }
+        ImGui::BeginChild("armorcard", {0.0f, 0.0f}, ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
+        ImGui::TextColored(kAccent, "%s", part.c_str());
+        if (hi > 0.0) {
+            ImGui::Text("Worth about %.0f-%.0f mm of armour steel", lo * 1e3, hi * 1e3);
+            helpMarker("RHA equivalent: how thick a block of plain rolled armour steel would have to be to stop the same "
+                       "round, measured along the shot. For plain steel plates it is the thickness along the shot "
+                       "(sloped plates are thicker that way); for composite armour, published estimates vs long rods.");
+        }
+        if (ImGui::TreeNode("More about this armour")) {
+            ImGui::TextWrapped("%s", it.description.c_str());
+            std::string list;
+            for (const armor::AssemblyPart& ap : it.parts) list += "  " + ap.name + "  -  " + materials_[static_cast<std::size_t>(ap.material)].name + "\n";
+            ImGui::TextDisabled("Pieces:");
+            ImGui::TextUnformatted(list.c_str());
+            ImGui::TreePop();
+        }
+        ImGui::EndChild();
+    }
+
+    // ---- Shooter and round ----
+    ImGui::Spacing();
+    ImGui::TextColored(kAccent, "FIRING");
+    ImGui::SameLine();
+    ImGui::TextDisabled("- the tank and round that shoot");
+    if (tankCombo("##shooter", duelShooter_, cat)) {
+        duelRound_ = 0;
+        applyDuel();
+    }
+    const armor::Tank& shooter = cat.tanks[static_cast<std::size_t>(duelShooter_)];
+    if (shooter.rounds.empty()) {
+        ImGui::TextDisabled("No rounds listed for this tank.");
+    } else {
+        duelRound_ = std::clamp(duelRound_, 0, static_cast<int>(shooter.rounds.size()) - 1);
+        auto roundName = [&](const armor::TankRound& r) {
+            const int p = findFile(lib.projectiles, r.file);
+            return p >= 0 ? lib.projectiles[static_cast<std::size_t>(p)].name : r.file + " (missing)";
+        };
+        ImGui::SetNextItemWidth(-1.0f);
+        if (ImGui::BeginCombo("##round", roundName(shooter.rounds[static_cast<std::size_t>(duelRound_)]).c_str())) {
+            for (int r = 0; r < static_cast<int>(shooter.rounds.size()); ++r) {
+                const armor::TankRound& tr = shooter.rounds[static_cast<std::size_t>(r)];
+                if (ImGui::Selectable((roundName(tr) + "##r" + std::to_string(r)).c_str(), r == duelRound_)) {
+                    duelRound_ = r;
+                    applyDuel();
+                }
+                if (ImGui::IsItemHovered()) ImGui::SetItemTooltip("%s", tr.type.c_str());
+            }
+            ImGui::EndCombo();
+        }
+        const armor::TankRound& tr = shooter.rounds[static_cast<std::size_t>(duelRound_)];
+        const int p = findFile(lib.projectiles, tr.file);
+        ImGui::BeginChild("roundcard", {0.0f, 0.0f}, ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
+        if (p >= 0) {
+            const armor::LibraryItem& pi = lib.projectiles[static_cast<std::size_t>(p)];
+            ImGui::TextColored(kAccent, "%s", pi.name.c_str());
+            if (ImGui::BeginTable("roundfacts", 2, ImGuiTableFlags_SizingStretchProp)) {
+                auto row = [](const char* k, const std::string& v) {
+                    ImGui::TableNextRow();
+                    ImGui::TableNextColumn();
+                    ImGui::TextDisabled("%s", k);
+                    ImGui::TableNextColumn();
+                    ImGui::TextWrapped("%s", v.c_str());
+                };
+                char buf[96];
+                row("Type", tr.type);
+                row("Core", tr.core);
+                row("Penetration", tr.penetration);
+                const bool heat = pi.shape == armor::ItemShape::Assembly;
+                if (heat) std::snprintf(buf, sizeof buf, "%.0f m/s flight (the jet does the work)", pi.speed);
+                else std::snprintf(buf, sizeof buf, "%.0f m/s, %.1f kg simulated, %.0f x %.0f mm", pi.speed,
+                                   armor::projectileMass(pi, pi.material, materials_), pi.length * 1e3, pi.diameter * 1e3);
+                row("Fired at", buf);
+                ImGui::EndTable();
+            }
+            grayWrapped(tr.about);
+            if (ImGui::TreeNode("How it is simulated")) {
+                ImGui::TextWrapped("%s", pi.description.c_str());
+                ImGui::TreePop();
+            }
+        } else {
+            ImGui::TextColored({1, 0.45f, 0.45f, 1}, "Round file %s not found in library/projectiles.", tr.file.c_str());
+        }
+        ImGui::EndChild();
+    }
+    ImGui::SliderFloat("Speed (m/s)##duel", &projSpeed_, 100.0f, 2500.0f, "%.0f");
+    helpMarker("Starts at the muzzle speed (point-blank). Lower it to imitate a longer range: shells lose roughly "
+               "40-80 m/s per 1000 m, long darts 50-70 m/s.");
+
+    ImGui::SeparatorText("Instant estimate");
+    drawVerdict(builderSpec(), materials_);
 }
 
 void App::drawDetailsTab() {
@@ -1238,7 +1528,7 @@ void App::drawDetailsTab() {
     if (ImGui::CollapsingHeader("Tank check (instant, no simulation)")) drawTankCheck();
     if (ImGui::CollapsingHeader("Theory & checks")) {
         const std::string text = run_ ? runTheory_
-                                      : (sourceMode_ == 1 ? builderSummary()
+                                      : (sourceMode_ != 0 ? builderSummary()
                                                           : presets()[static_cast<std::size_t>(presetIndex_)].theory(params_, materials_));
         ImGui::TextWrapped("%s", text.c_str());
     }
@@ -1379,8 +1669,8 @@ void App::drawTankCheck() {
                            p.name.c_str(), pen);
         return;
     }
-    if (p.shape != armor::ItemShape::Rod || pm.key != "tungsten_wha") {
-        ImGui::TextWrapped("Pick a long rod in tungsten alloy as the projectile (Simulate > Build your own), e.g. one "
+    if (p.shape != armor::ItemShape::Rod || (pm.key != "tungsten_wha" && pm.key != "uranium_du")) {
+        ImGui::TextWrapped("Pick a long rod in tungsten alloy or DU as the projectile (Simulate > Build your own), e.g. one "
                            "of the APFSDS rounds, and this compares it with modern tank fronts.");
         return;
     }
@@ -1389,7 +1679,7 @@ void App::drawTankCheck() {
     helpMarker("Long rods lose roughly 50-70 m/s per km in flight; 60 m/s per km is assumed here.");
     const double v = std::max(projSpeed_ - armor::kRodSpeedLossPerKm * tankRangeKm_, 1.0);
     const double lw = armor::rodWorkingLength(p);
-    const bool du = p.depletedUranium;
+    const bool du = p.depletedUranium || pm.key == "uranium_du";
     const double depth = armor::odermattPerforation(lw / p.diameter, du ? armor::kDepletedUraniumDensity : pm.density0,
                                                     materials_[armor::kSteelRHA].density0, armor::kThickRHABrinell, v, 0.0,
                                                     du ? armor::PenetratorKind::DepletedUranium
@@ -1487,7 +1777,7 @@ std::vector<armor::Vec2> outlineOf(const armor::Shape& shape) {
 
 bool App::inSetup() const { return !run_ || editSetup_; }
 
-std::vector<armor::Placement>& App::activePlacements() { return sourceMode_ == 1 ? placements_ : presetPlacements_; }
+std::vector<armor::Placement>& App::activePlacements() { return sourceMode_ != 0 ? placements_ : presetPlacements_; }
 
 std::string App::itemName(int item) const {
     if (sourceMode_ == 0)
@@ -1597,7 +1887,7 @@ void App::rebuildPreview() {
     previewError_.clear();
     ghost_.clear();
     std::string sig;
-    if (sourceMode_ == 1) {
+    if (sourceMode_ != 0) {
         const armor::BuildSpec spec = builderSpec();
         try {
             preview_ = armor::buildScenario(spec, materials_);
@@ -1762,7 +2052,7 @@ void App::drawSetup() {
     }
     // Held bands (Build your own; same rule as the solver, from the outlines): hatched.
     mountWarning_.clear();
-    if (sourceMode_ == 1 && previewProj_ == 0 && !parts.empty()) {
+    if (sourceMode_ != 0 && previewProj_ == 0 && !parts.empty()) {
         const armor::BuildSpec spec = builderSpec();
         const armor::ShapeBox pb = armor::shapeBounds(parts[0].shape);
         const armor::Vec2 origin = (pb.min + pb.max) * 0.5;
@@ -1841,7 +2131,7 @@ void App::drawSetup() {
     if (previewOverlap_) DrawText("The projectile overlaps something - drag it clear before simulating.", x0, y, 18,
                                   Color{255, 120, 120, 255});
     else if (!mountWarning_.empty()) DrawText(mountWarning_.c_str(), x0, y, 16, Color{255, 190, 90, 255});
-    if (sourceMode_ == 1)
+    if (sourceMode_ != 0)
         DrawText("Hatched: held by the tank (the rest of the vehicle continues there).", x0, y - 24, 16,
                  Color{255, 200, 80, 220});
     y += 26;

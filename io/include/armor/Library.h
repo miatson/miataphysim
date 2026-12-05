@@ -83,6 +83,15 @@ struct LibraryItem {
     // Assembly: a cross-section made of several pieces (always simulated as a
     // 2D slice). thickness/width are its bounding box.
     std::vector<AssemblyPart> parts;
+    // Named spots to fire at (a hull front's upper and lower plate): where the
+    // first piece's front face is (same frame as parts, front at x = 0), and
+    // the protection estimate there (m, RHA; 0 = none).
+    struct Aim {
+        std::string name;
+        Vec2 point;
+        double estimateLow = 0.0, estimateHigh = 0.0;
+    };
+    std::vector<Aim> aims;
 };
 
 // Volume of a projectile item (m^3), counting a rod's conical nose (an
@@ -97,13 +106,37 @@ double rodWorkingLength(const LibraryItem& p);
 LibraryItem parseLibraryItem(const std::string& json, std::span<const Material> materials,
                              const std::string& sourceName = "item");
 
+// The tank catalogue (library/tanks.json) behind the app's "Tank vs tank"
+// picker: tanks by era, the armour sections and rounds they use (library file
+// names) and short texts about them for people.
+struct TankRound {
+    std::string file;        // library/projectiles file
+    std::string type;        // e.g. "APFSDS - fin-stabilised dart"
+    std::string core;        // what does the work, e.g. "Tungsten alloy rod"
+    std::string penetration; // published figure, as text
+    std::string about;
+};
+struct Tank {
+    std::string name, nation, years, about;
+    int era = 0;                      // index into TankCatalog::eras
+    std::string hullFile, turretFile; // library/armor files ("" = none)
+    std::vector<TankRound> rounds;
+};
+struct TankCatalog {
+    std::vector<std::string> eras;
+    std::vector<Tank> tanks;
+};
+// Throws ScenarioFileError on a malformed file.
+TankCatalog parseTankCatalog(const std::string& json, const std::string& sourceName = "tanks.json");
+
 struct Library {
     std::vector<LibraryItem> projectiles;
     std::vector<LibraryItem> armor;
+    TankCatalog tanks;               // <root>/tanks.json, if there
     std::vector<std::string> errors; // files that could not be read (skipped)
 };
 
-// Reads <root>/projectiles/*.json and <root>/armor/*.json (sorted by name).
+// Reads <root>/projectiles/*.json and <root>/armor/*.json (sorted by name), and <root>/tanks.json.
 Library loadLibrary(const std::filesystem::path& root, std::span<const Material> materials);
 
 struct ArmorLayer {

@@ -1,0 +1,17 @@
+{
+  "name": "8.8 cm Pzgr. 39 APCBC-HE (Germany, 88 mm KwK 36)",
+  "category": "projectile",
+  "description": "Tiger I's armour-piercing shell: 10.2 kg, 773 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 267.0,
+    "diameter_mm": 88,
+    "nose_length_mm": 80
+  },
+  "speed_mps": 773,
+  "estimate_range_mm": [
+    140,
+    165
+  ]
+}

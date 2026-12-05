@@ -420,6 +420,31 @@ std::vector<Material> defaultMaterials() {
               "JWL: Dobratz & Crawford 1985 via Kipp SAND2001-3846 Table A1 (rho 1601, D 8193 m/s, P_CJ 28 GPa, "
               "A 609.77 GPa, B 12.95 GPa, R1 4.5, R2 1.4, w 0.25); E0 9.0 GPa from CJ consistency. Unburnt c0 2.6 km/s, "
               "4 GPa threshold: approx. Also the stand-in for ERA explosive (Kontakt-5's 4S22 is not public).");
+    {
+        // Depleted uranium alloy of US long rods (M829 family) and Abrams HA armour.
+        // Kept last so the indices above stay put. DU's edge over tungsten is
+        // denser (18.6 vs 17.6) and much stronger heat softening (JC m 1.0, melt
+        // 1473 K): it "self-sharpens" by shear banding instead of mushrooming.
+        // shortcut: shear bands are thinner than a particle, so only the heat
+        // softening part shows; a real band-forming model would need finer spacing.
+        Material m;
+        m.name = "Depleted uranium (U-0.75Ti)";
+        m.key = "uranium_du";
+        m.source = "JC strength: Johnson & Cook 1983, DU-.75Ti (A 1079 MPa, B 1120 MPa, n 0.25, C 0.007, m 1.0, "
+                   "melt 1473 K, G 77.5 GPa, cp 117 J/kgK; as widely reproduced - not re-checked against the scan). "
+                   "EOS: Steinberg 1996 uranium (c0 2487 m/s, s 2.2, gamma 2.03) at the alloy's 18.6 g/cc. Fracture: "
+                   "tungsten-alloy form (no public JC fracture set for DU; similar ductility, ~20% elongation) - approx. "
+                   "Spall ~3.5 GPa (plate-impact range for U-0.75Ti, approx.).";
+        m.density0 = 18600.0;
+        m.eos = MieGruneisenEos{2487.0, 2.2, 2.03};
+        m.bulkModulus = m.density0 * 2487.0 * 2487.0;
+        m.shearModulus = 77.5e9;
+        m.specificHeat = 117.0;
+        m.strength = JohnsonCookStrength{1079e6, 1120e6, 0.25, 0.007, 1.0, 1473.0};
+        m.failure = JohnsonCookFailure{0.0, 0.33, -1.5, 0.0, 0.0};
+        m.spallStrength = 3.5e9;
+        list.push_back(m);
+    }
     return list;
 }
 

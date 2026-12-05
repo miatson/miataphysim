@@ -1,0 +1,17 @@
+{
+  "name": "3BM6 APFSDS (USSR, 115 mm U-5TS)",
+  "category": "projectile",
+  "description": "T-62's smoothbore gun - the first tank gun to fire fin-stabilised darts in service. All-steel dart, 1615 m/s; fins not modelled, dart size APPROXIMATE.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 420,
+    "diameter_mm": 40,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1615,
+  "estimate_range_mm": [
+    270,
+    310
+  ]
+}

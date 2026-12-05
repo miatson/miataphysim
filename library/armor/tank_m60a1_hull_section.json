@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: M60A1 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Cast upper hull front - 109 mm at 65 deg (257 mm along the shot). LOWER: Cast lower hull front - 102 mm at 53 deg (169 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  144,
+  245
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast upper hull front",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      536.13,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      257.92,
+      0.0
+     ],
+     [
+      794.04,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Cast lower hull front",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      331.76,
+      -250.0
+     ],
+     [
+      501.25,
+      -250.0
+     ],
+     [
+      169.49,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Cast upper hull front",
+   "point_mm": [
+    268.06,
+    125.0
+   ],
+   "estimate_range_mm": [
+    219,
+    245
+   ]
+  },
+  {
+   "name": "Cast lower hull front",
+   "point_mm": [
+    165.88,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    144,
+    161
+   ]
+  }
+ ]
+}

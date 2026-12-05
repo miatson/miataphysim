@@ -1,10 +1,10 @@
 {
  "name": "Tank cross-section: Challenger 2 hull front",
  "category": "armor",
- "description": "Glacis at ~60 deg (side view): 50 mm front plate, three steel / rubber / ceramic groups, 60 mm back plate. SPECULATIVE (Dorchester is classified). Estimates vs long rods vary widely (~400-660 mm). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "description": "Side view of the hull front. UPPER glacis at ~60 deg: 50 mm front plate, three steel / rubber / ceramic groups, 60 mm back plate (estimates vary widely, ~400-660 mm). LOWER plate: ~100 mm steel at ~50 deg (assumed) - the area an RPG-29 got through in Iraq in 2007, later covered with ERA (not modelled). SPECULATIVE: Dorchester's make-up is classified. Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
  "material": "steel_rha",
  "estimate_range_mm": [
-  400,
+  148,
   660
  ],
  "shape": {
@@ -15,20 +15,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      259.81,
-      150.0
+      433.01,
+      250.0
      ],
      [
       0.0,
       0.0
      ],
      [
-      -0.0,
-      -57.74
+      100.0,
+      -0.0
      ],
      [
-      359.81,
-      150.0
+      533.01,
+      250.0
      ]
     ]
    },
@@ -37,20 +37,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      359.81,
-      150.0
+      533.01,
+      250.0
      ],
      [
-      0.0,
-      -57.74
+      100.0,
+      0.0
      ],
      [
-      0.0,
-      -80.83
+      140.0,
+      -0.0
      ],
      [
-      399.81,
-      150.0
+      573.01,
+      250.0
      ]
     ],
     "group": 600
@@ -60,20 +60,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      399.81,
-      150.0
+      573.01,
+      250.0
      ],
      [
-      0.0,
-      -80.83
+      140.0,
+      0.0
      ],
      [
-      0.0,
-      -92.38
+      160.0,
+      0.0
      ],
      [
-      419.81,
-      150.0
+      593.01,
+      250.0
      ]
     ],
     "group": 600
@@ -83,20 +83,20 @@
     "material": "alumina_ad995",
     "points_mm": [
      [
-      419.81,
-      150.0
+      593.01,
+      250.0
      ],
      [
-      0.0,
-      -92.38
+      160.0,
+      0.0
      ],
      [
-      -0.0,
-      -121.24
+      210.0,
+      0.0
      ],
      [
-      469.81,
-      150.0
+      643.01,
+      250.0
      ]
     ],
     "group": 600
@@ -106,24 +106,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      499.81,
-      150.0
+      673.01,
+      250.0
      ],
      [
-      0.0,
-      -138.56
+      240.0,
+      0.0
      ],
      [
-      0.0,
-      -150.0
+      280.0,
+      0.0
      ],
      [
-      20.19,
-      -150.0
-     ],
-     [
-      539.81,
-      150.0
+      713.01,
+      250.0
      ]
     ],
     "group": 601
@@ -133,20 +129,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      539.81,
-      150.0
+      713.01,
+      250.0
      ],
      [
-      20.19,
-      -150.0
+      280.0,
+      -0.0
      ],
      [
-      40.19,
-      -150.0
+      300.0,
+      0.0
      ],
      [
-      559.81,
-      150.0
+      733.01,
+      250.0
      ]
     ],
     "group": 601
@@ -156,20 +152,20 @@
     "material": "alumina_ad995",
     "points_mm": [
      [
-      559.81,
-      150.0
+      733.01,
+      250.0
      ],
      [
-      40.19,
-      -150.0
+      300.0,
+      0.0
      ],
      [
-      90.19,
-      -150.0
+      350.0,
+      -0.0
      ],
      [
-      609.81,
-      150.0
+      783.01,
+      250.0
      ]
     ],
     "group": 601
@@ -179,20 +175,20 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      639.81,
-      150.0
+      813.01,
+      250.0
      ],
      [
-      120.19,
-      -150.0
+      380.0,
+      0.0
      ],
      [
-      160.19,
-      -150.0
+      420.0,
+      -0.0
      ],
      [
-      679.81,
-      150.0
+      853.01,
+      250.0
      ]
     ],
     "group": 602
@@ -202,20 +198,20 @@
     "material": "rubber_neoprene",
     "points_mm": [
      [
-      679.81,
-      150.0
+      853.01,
+      250.0
      ],
      [
-      160.19,
-      -150.0
+      420.0,
+      -0.0
      ],
      [
-      180.19,
-      -150.0
+      440.0,
+      0.0
      ],
      [
-      699.81,
-      150.0
+      873.01,
+      250.0
      ]
     ],
     "group": 602
@@ -225,20 +221,20 @@
     "material": "alumina_ad995",
     "points_mm": [
      [
-      699.81,
-      150.0
+      873.01,
+      250.0
      ],
      [
-      180.19,
-      -150.0
+      440.0,
+      0.0
      ],
      [
-      230.19,
-      -150.0
+      490.0,
+      0.0
      ],
      [
-      749.81,
-      150.0
+      923.01,
+      250.0
      ]
     ],
     "group": 602
@@ -248,23 +244,73 @@
     "material": "steel_rha",
     "points_mm": [
      [
-      779.81,
-      150.0
+      953.01,
+      250.0
      ],
      [
-      260.19,
-      -150.0
+      520.0,
+      0.0
      ],
      [
-      380.19,
-      -150.0
+      640.0,
+      -0.0
      ],
      [
-      899.81,
-      150.0
+      1073.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower plate 100 mm (assumed)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      453.51,
+      -250.0
+     ],
+     [
+      155.57,
+      0.0
      ]
     ]
    }
   ]
- }
+ },
+ "aims": [
+  {
+   "name": "Upper glacis (Dorchester array)",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    400,
+    660
+   ]
+  },
+  {
+   "name": "Lower front plate (steel)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    148,
+    163
+   ]
+  }
+ ]
 }

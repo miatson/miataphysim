@@ -1,0 +1,13 @@
+{
+  "name": "M833 APFSDS (USA, 105 mm M68)",
+  "category": "projectile",
+  "description": "Depleted-uranium dart for the M60 and early M1, ~1494 m/s. Rod size APPROXIMATE; fins and sabot not modelled.",
+  "material": "uranium_du",
+  "shape": {
+    "type": "rod",
+    "length_mm": 390,
+    "diameter_mm": 24,
+    "nose_length_mm": 30
+  },
+  "speed_mps": 1494
+}

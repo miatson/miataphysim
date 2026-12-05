@@ -1,0 +1,87 @@
+{
+ "name": "Tank cross-section: M4A3(76)W Sherman hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Upper glacis - 64 mm at 47 deg (93 mm along the shot). LOWER: Cast transmission cover (rounded, 51-108 mm; modelled 76 mm) - 76 mm at 30 deg (87 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  75,
+  99
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      268.09,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      93.84,
+      0.0
+     ],
+     [
+      361.93,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Cast transmission cover (rounded, 51-108 mm; modelled 76 mm)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -0.0
+     ],
+     [
+      144.34,
+      -250.0
+     ],
+     [
+      232.09,
+      -250.0
+     ],
+     [
+      87.76,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis",
+   "point_mm": [
+    134.05,
+    125.0
+   ],
+   "estimate_range_mm": [
+    89,
+    99
+   ]
+  },
+  {
+   "name": "Cast transmission cover (rounded, 51-108 mm; modelled 76 mm)",
+   "point_mm": [
+    72.17,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    75,
+    83
+   ]
+  }
+ ]
+}

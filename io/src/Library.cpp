@@ -128,8 +128,9 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
     } catch (const json::parse_error& e) {
         throw ScenarioFileError(sourceName + ": not valid JSON: " + e.what());
     }
-    rd.onlyKeys(root, "$", {"name", "category", "description", "material", "shape", "speed_mps", "estimate_range_mm", "depleted_uranium"});
+    rd.onlyKeys(root, "$", {"name", "category", "description", "material", "shape", "speed_mps", "estimate_range_mm", "depleted_uranium", "aims"});
     LibraryItem item;
+    double aimShift = 0.0; // how far an armour assembly was moved to put its front at x = 0
     item.file = sourceName;
     item.name = rd.text(rd.need(root, "$", "name"), "$.name");
     if (root.contains("description")) item.description = rd.text(root["description"], "$.description");
@@ -227,6 +228,7 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
         } else {
             for (AssemblyPart& part : item.parts)
                 for (Vec2& v : part.points) v.x -= x0; // front at x = 0
+            aimShift = x0;
             item.thickness = x1 - x0;
             item.width = y1 - y0;
         }
@@ -242,15 +244,79 @@ LibraryItem parseLibraryItem(const std::string& text, std::span<const Material> 
         if (!root["depleted_uranium"].is_boolean()) rd.fail("$.depleted_uranium", "expected true or false");
         item.depletedUranium = root["depleted_uranium"].get<bool>();
     }
-    if (root.contains("estimate_range_mm")) {
-        const json& e = root["estimate_range_mm"];
+    auto range = [&](const json& e, const std::string& path, double& lo, double& hi) {
         if (!e.is_array() || e.size() != 2 || !e[0].is_number() || !e[1].is_number() ||
             e[0].get<double>() <= 0 || e[1].get<double>() < e[0].get<double>())
-            rd.fail("$.estimate_range_mm", "expected [low, high] in mm with 0 < low <= high");
-        item.estimateLow = e[0].get<double>() * kMm;
-        item.estimateHigh = e[1].get<double>() * kMm;
+            rd.fail(path, "expected [low, high] in mm with 0 < low <= high");
+        lo = e[0].get<double>() * kMm;
+        hi = e[1].get<double>() * kMm;
+    };
+    if (root.contains("estimate_range_mm"))
+        range(root["estimate_range_mm"], "$.estimate_range_mm", item.estimateLow, item.estimateHigh);
+    if (root.contains("aims")) {
+        const json& aims = root["aims"];
+        if (item.shape != ItemShape::Assembly || item.category != ItemCategory::Armor || !aims.is_array())
+            rd.fail("$.aims", "only an armour assembly has aims (a list)");
+        for (std::size_t k = 0; k < aims.size(); ++k) {
+            const std::string path = "$.aims[" + std::to_string(k) + "]";
+            rd.onlyKeys(aims[k], path, {"name", "point_mm", "estimate_range_mm"});
+            LibraryItem::Aim a;
+            a.name = rd.text(rd.need(aims[k], path, "name"), path + ".name");
+            const json& pt = rd.need(aims[k], path, "point_mm");
+            if (!pt.is_array() || pt.size() != 2 || !pt[0].is_number() || !pt[1].is_number())
+                rd.fail(path + ".point_mm", "expected [x, y]");
+            a.point = {pt[0].get<double>() * kMm - aimShift, pt[1].get<double>() * kMm}; // same shift as the parts
+            if (aims[k].contains("estimate_range_mm"))
+                range(aims[k]["estimate_range_mm"], path + ".estimate_range_mm", a.estimateLow, a.estimateHigh);
+            item.aims.push_back(a);
+        }
     }
     return item;
+}
+
+TankCatalog parseTankCatalog(const std::string& text, const std::string& sourceName) {
+    const ItemReader rd{sourceName};
+    json root;
+    try {
+        root = json::parse(text, nullptr, true, /*ignore_comments=*/true);
+    } catch (const json::parse_error& e) {
+        throw ScenarioFileError(sourceName + ": not valid JSON: " + e.what());
+    }
+    rd.onlyKeys(root, "$", {"eras", "tanks"});
+    TankCatalog cat;
+    for (const json& e : rd.need(root, "$", "eras")) cat.eras.push_back(rd.text(e, "$.eras"));
+    const json& tanks = rd.need(root, "$", "tanks");
+    if (!tanks.is_array()) rd.fail("$.tanks", "expected a list");
+    auto opt = [&](const json& o, const char* key, const std::string& path) {
+        return o.contains(key) ? rd.text(o[key], path + "." + key) : std::string();
+    };
+    for (std::size_t k = 0; k < tanks.size(); ++k) {
+        const std::string path = "$.tanks[" + std::to_string(k) + "]";
+        const json& tj = tanks[k];
+        rd.onlyKeys(tj, path, {"name", "nation", "years", "era", "about", "hull", "turret", "rounds"});
+        Tank t;
+        t.name = rd.text(rd.need(tj, path, "name"), path + ".name");
+        t.nation = opt(tj, "nation", path);
+        t.years = opt(tj, "years", path);
+        t.about = opt(tj, "about", path);
+        t.hullFile = opt(tj, "hull", path);
+        t.turretFile = opt(tj, "turret", path);
+        const json& era = rd.need(tj, path, "era");
+        if (!era.is_number_integer() || era.get<int>() < 0 || era.get<std::size_t>() >= cat.eras.size())
+            rd.fail(path + ".era", "expected an index into eras");
+        t.era = era.get<int>();
+        if (tj.contains("rounds")) {
+            for (std::size_t r = 0; r < tj["rounds"].size(); ++r) {
+                const std::string rp = path + ".rounds[" + std::to_string(r) + "]";
+                const json& rj = tj["rounds"][r];
+                rd.onlyKeys(rj, rp, {"file", "type", "core", "penetration", "about"});
+                t.rounds.push_back({rd.text(rd.need(rj, rp, "file"), rp + ".file"), opt(rj, "type", rp), opt(rj, "core", rp),
+                                    opt(rj, "penetration", rp), opt(rj, "about", rp)});
+            }
+        }
+        cat.tanks.push_back(std::move(t));
+    }
+    return cat;
 }
 
 Library loadLibrary(const std::filesystem::path& root, std::span<const Material> materials) {
@@ -269,6 +335,13 @@ Library loadLibrary(const std::filesystem::path& root, std::span<const Material>
     };
     load(root / "projectiles", lib.projectiles, ItemCategory::Projectile);
     load(root / "armor", lib.armor, ItemCategory::Armor);
+    if (std::filesystem::exists(root / "tanks.json")) {
+        try {
+            lib.tanks = parseTankCatalog(readFile(root / "tanks.json"));
+        } catch (const ScenarioFileError& e) {
+            lib.errors.push_back(e.what());
+        }
+    }
     return lib;
 }
 

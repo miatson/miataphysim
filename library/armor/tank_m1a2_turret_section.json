@@ -1,7 +1,7 @@
 {
  "name": "Tank cross-section: M1A2 SEP Abrams turret cheek",
  "category": "armor",
- "description": "Slanted cheek (~30 deg) seen from above: 50 mm front plate, ~500 mm cavity of Burlington-type NERA packets (25 mm steel + 10 mm rubber + 6 mm steel, tilted a further 30 deg), two depleted-uranium layers on the array's backing (3rd-generation, graphite-coated DU on the SEP; tungsten stand-in, no sourced DU data) and a 120 mm back plate (DU 2 x 40 mm, sized from the M1A1 -> M1A1HA gain of ~200 mm). Estimates vs long rods: M1A2 SEP 940-960 mm (Zaloga 2009; M1A1HA ~800). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
+ "description": "Slanted cheek (~30 deg) seen from above: 50 mm front plate, ~500 mm cavity of Burlington-type NERA packets (25 mm steel + 10 mm rubber + 6 mm steel, tilted a further 30 deg), two depleted-uranium layers on the array's backing (3rd-generation, graphite-coated DU on the SEP; simulated as U-0.75Ti, steel-encasing not modelled) and a 120 mm back plate (DU 2 x 40 mm, sized from the M1A1 -> M1A1HA gain of ~200 mm). Estimates vs long rods: M1A2 SEP 940-960 mm (Zaloga 2009; M1A1HA ~800). Reconstruction from public sources (Tankograd, Below The Turret Ring, Zaloga/Wikipedia, forum analyses); real tank armour is secret. Armour amount = public protection estimate / mass efficiency (NERA ~1.3-1.5, Soviet arrays ~1.17). Kontakt-5 explosive: C-4 stand-in, set off by the impact. In a 2D slice the rod is a slab, so NERA and ERA disrupt it less than a real round rod - a full simulation is penetrated more easily than the real armour; the Tank check uses the estimates.",
  "material": "steel_rha",
  "estimate_range_mm": [
   880,
@@ -585,8 +585,8 @@
     ]
    },
    {
-    "name": "DU armour layer 1 (tungsten stand-in)",
-    "material": "tungsten_wha",
+    "name": "DU armour layer 1",
+    "material": "uranium_du",
     "points_mm": [
      [
       733.23,
@@ -607,8 +607,8 @@
     ]
    },
    {
-    "name": "DU armour layer 2 (tungsten stand-in)",
-    "material": "tungsten_wha",
+    "name": "DU armour layer 2",
+    "material": "uranium_du",
     "points_mm": [
      [
       790.97,

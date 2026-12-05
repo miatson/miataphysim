@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: T-34-85 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Upper glacis - 45 mm at 60 deg (89 mm along the shot). LOWER: Lower glacis - 45 mm at 53 deg (74 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  71,
+  94
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      433.01,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      90.0,
+      0.0
+     ],
+     [
+      523.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      331.76,
+      -250.0
+     ],
+     [
+      406.54,
+      -250.0
+     ],
+     [
+      74.77,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    85,
+    94
+   ]
+  },
+  {
+   "name": "Lower glacis",
+   "point_mm": [
+    165.88,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    71,
+    79
+   ]
+  }
+ ]
+}

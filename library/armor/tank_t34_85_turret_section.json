@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: T-34-85 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front (rounded; modelled 90 mm at 20 deg) - 90 mm at 20 deg to a frontal shot (95 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  81,
+  91
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front (rounded; modelled 90 mm at 20 deg)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      54.6,
+      150.0
+     ],
+     [
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      41.18,
+      -150.0
+     ],
+     [
+      150.37,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

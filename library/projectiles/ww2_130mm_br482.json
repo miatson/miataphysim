@@ -1,0 +1,17 @@
+{
+  "name": "130 mm BR-482B APCBC (USSR, S-70)",
+  "category": "projectile",
+  "description": "IS-7 prototype's naval-derived gun: 33.4 kg at 900 m/s (prototype data, figures uncertain). Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 393.9,
+    "diameter_mm": 130,
+    "nose_length_mm": 110
+  },
+  "speed_mps": 900,
+  "estimate_range_mm": [
+    200,
+    250
+  ]
+}

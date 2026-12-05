@@ -1,0 +1,17 @@
+{
+  "name": "7.5 cm Pzgr. 39/42 APCBC-HE (Germany, 75 mm KwK 42)",
+  "category": "projectile",
+  "description": "Panther's long 75 mm L/70: 6.8 kg at 935 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 241.4,
+    "diameter_mm": 75,
+    "nose_length_mm": 68
+  },
+  "speed_mps": 935,
+  "estimate_range_mm": [
+    160,
+    190
+  ]
+}

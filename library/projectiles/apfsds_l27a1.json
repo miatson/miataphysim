@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS L27A1 CHARM 3 (UK, 120 mm rifled)",
+  "category": "projectile",
+  "description": "Challenger 2's depleted-uranium dart for its rifled gun, ~1650 m/s. Rod size APPROXIMATE (not public); fins and sabot not modelled.",
+  "material": "uranium_du",
+  "shape": {
+    "type": "rod",
+    "length_mm": 600,
+    "diameter_mm": 26,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1650
+}

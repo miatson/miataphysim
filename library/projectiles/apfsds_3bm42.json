@@ -1,0 +1,13 @@
+{
+  "name": "APFSDS 3BM42 Mango (USSR, 125 mm)",
+  "category": "projectile",
+  "description": "T-80U-era round (1986): two tungsten slugs in a steel jacket, ~1700 m/s. Modelled as one tungsten rod; size APPROXIMATE; fins and sabot not modelled.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 450,
+    "diameter_mm": 28,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1700
+}

@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: Panther Ausf. A hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Upper glacis - 80 mm at 55 deg (139 mm along the shot). LOWER: Lower glacis - 60 mm at 55 deg (104 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  99,
+  146
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      357.04,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      139.48,
+      0.0
+     ],
+     [
+      496.51,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      357.04,
+      -250.0
+     ],
+     [
+      461.64,
+      -250.0
+     ],
+     [
+      104.61,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis",
+   "point_mm": [
+    178.52,
+    125.0
+   ],
+   "estimate_range_mm": [
+    133,
+    146
+   ]
+  },
+  {
+   "name": "Lower glacis",
+   "point_mm": [
+    178.52,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    99,
+    110
+   ]
+  }
+ ]
+}

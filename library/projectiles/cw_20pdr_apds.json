@@ -1,0 +1,17 @@
+{
+  "name": "20-pdr APDS (UK, 84 mm)",
+  "category": "projectile",
+  "description": "Centurion Mk 3's discarding-sabot round: a tungsten-carbide core (tungsten alloy stands in) at 1465 m/s. Only the core is fired (the light sabot / carrier falls away or strips off on impact); core size APPROXIMATE.",
+  "material": "tungsten_wha",
+  "shape": {
+    "type": "rod",
+    "length_mm": 121.8,
+    "diameter_mm": 40,
+    "nose_length_mm": 20
+  },
+  "speed_mps": 1465,
+  "estimate_range_mm": [
+    260,
+    330
+  ]
+}

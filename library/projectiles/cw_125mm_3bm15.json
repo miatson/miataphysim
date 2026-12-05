@@ -1,0 +1,17 @@
+{
+  "name": "3BM15 APFSDS (USSR, 125 mm 2A46)",
+  "category": "projectile",
+  "description": "T-72A's dart: a steel body carrying a short tungsten-carbide slug, 1785 m/s. Modelled as all steel of the same mass (3.9 kg); fins not modelled, size APPROXIMATE.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 353.4,
+    "diameter_mm": 44,
+    "nose_length_mm": 40
+  },
+  "speed_mps": 1785,
+  "estimate_range_mm": [
+    400,
+    460
+  ]
+}

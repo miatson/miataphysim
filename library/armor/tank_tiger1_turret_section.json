@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Tiger I turret front",
+ "category": "armor",
+ "description": "Seen from above: Turret front plate (the 100-120 mm gun mantlet in front of it is not modelled) - 100 mm at 8 deg to a frontal shot (100 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  96,
+  106
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Turret front plate (the 100-120 mm gun mantlet in front of it is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      21.08,
+      150.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      79.9,
+      -150.0
+     ],
+     [
+      122.06,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

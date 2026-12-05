@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: T-62 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast dome turret front (rounded, up to ~240 mm; modelled 220 mm at 30 deg) - 220 mm at 30 deg to a frontal shot (254 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  216,
+  241
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast dome turret front (rounded, up to ~240 mm; modelled 220 mm at 30 deg)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      86.6,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      167.43,
+      -150.0
+     ],
+     [
+      340.64,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

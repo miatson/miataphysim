@@ -1,8 +1,8 @@
 {
   "name": "APFSDS 3BM59 Svinets-1 (Russia, 125 mm)",
   "category": "projectile",
-  "description": "Depleted-uranium twin of Svinets-2: about 735 x 21 mm, ~1650 m/s (dimensions assumed equal to 3BM60; public estimates). The Tank check uses depleted-uranium density and constants; a simulation runs it as tungsten alloy (DU strength data not in the simulator yet).",
-  "material": "tungsten_wha",
+  "description": "Depleted-uranium twin of Svinets-2: about 735 x 21 mm, ~1650 m/s (dimensions assumed equal to 3BM60; public estimates). Simulated as depleted uranium (U-0.75Ti); the Tank check uses DU density and constants.",
+  "material": "uranium_du",
   "shape": {
     "type": "rod",
     "length_mm": 735,

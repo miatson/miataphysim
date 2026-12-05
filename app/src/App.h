@@ -108,6 +108,11 @@ private:
     void drawBuilder();
     armor::BuildSpec builderSpec() const;
     void resetBuilderLayer(std::size_t k, int item);
+    void applyAim(std::size_t k); // move layer k so its chosen aim point sits on the shot line
+    // Tank vs tank (sourceMode_ 2): picks from the tank catalogue, then fills the builder state.
+    void drawTankDuel();
+    void applyDuel();
+    int duelTarget_ = 0, duelPart_ = 0, duelShooter_ = 0, duelRound_ = 0; // duelPart_: aim index, or 99 = turret
     std::string builderSummary() const;
 
     Rectangle viewArea() const;
@@ -126,7 +131,8 @@ private:
     std::vector<int> clickGauges_;
     bool placingGauge_ = false;
 
-    // What to simulate: 0 = ready-made (presets + scenario files), 1 = build your own.
+    // What to simulate: 0 = ready-made (presets + scenario files), 1 = build your own, 2 = tank vs tank
+    // (2 uses the builder's state below; the picker fills it in).
     int sourceMode_ = 0;
     bool selectDetails_ = false; // switch to the Details tab on the first frame
     struct BuilderLayer {
@@ -136,6 +142,7 @@ private:
         float gapMm = 0.0f; // in front of this layer (not used for the first)
         bool glued = false; // glued to the next layer (ceramics: on by default)
         bool held = false;  // held by the tank at the edges far from the shot (tank items: on)
+        int aim = -1;       // which of the item's aims to fire at (hull front: upper / lower plate), -1 = none
     };
     int projItem_ = 0;
     int projMaterial_ = 0;

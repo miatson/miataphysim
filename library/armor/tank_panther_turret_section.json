@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Panther Ausf. A turret front",
+ "category": "armor",
+ "description": "Seen from above: Turret front plate (the curved 100 mm mantlet is not modelled) - 110 mm at 11 deg to a frontal shot (112 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  106,
+  118
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Turret front plate (the curved 100 mm mantlet is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      29.16,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      82.9,
+      -150.0
+     ],
+     [
+      141.22,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}
