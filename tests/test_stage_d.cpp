@@ -158,7 +158,8 @@ TEST_CASE("library: every item loads, and every projectile/armour pair builds a 
             const ScenarioFile f = buildScenario(spec, mats);
             const Particles P = buildParticles(f.scenario, mats);
             CHECK(P.size() > 50);
-            CHECK(P.size() < 80000); // suggested spacing keeps runs reasonable (dense tank sections ~65k)
+            CHECK(P.size() < 90000); // suggested spacing keeps runs reasonable (dense tank sections ~65k; an upright
+                                     // plate like the KV-2 turret vs a 5 mm ball ~81k)
         }
     }
 }

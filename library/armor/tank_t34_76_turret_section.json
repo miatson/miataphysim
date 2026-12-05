@@ -1,0 +1,37 @@
+{
+ "name": "Tank cross-section: T-34/76 (1941) turret front",
+ "category": "armor",
+ "description": "Seen from above: Welded turret front (the gun mantlet is not modelled) - 45 mm at 30 deg to a frontal shot (51 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  49,
+  55
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Welded turret front (the gun mantlet is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      86.6,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -90.0
+     ],
+     [
+      138.56,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

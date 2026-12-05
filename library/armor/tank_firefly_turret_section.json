@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Sherman Firefly turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front (the gun mantlet is not modelled) - 76 mm at 30 deg to a frontal shot (87 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  75,
+  83
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front (the gun mantlet is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      86.6,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      1.15,
+      -150.0
+     ],
+     [
+      174.36,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

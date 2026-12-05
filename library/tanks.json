@@ -105,6 +105,66 @@
       ]
     },
     {
+      "name": "Panzer IV Ausf. H", "nation": "Germany", "years": "1943-1945", "era": 0,
+      "about": "The workhorse German medium tank, upgunned with the long 75 mm L/48 and an 80 mm front. Built throughout the war (~8,500 of all versions); the H model often carried side skirts.",
+      "hull": "tank_pz4h_hull_section.json", "turret": "tank_pz4h_turret_section.json",
+      "rounds": [
+        {"file": "ww2_75mm_pzgr39_kwk40.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~125-145 mm at 100 m, ~105 mm at 1000 m (flat plate)",
+         "about": "Enough to beat a Sherman or T-34 from the front at normal combat ranges."}
+      ]
+    },
+    {
+      "name": "T-34/76 (1941)", "nation": "USSR", "years": "1940-1944", "era": 0,
+      "about": "The tank that shocked the Germans in 1941: sloped 45 mm armour, wide tracks and a 76 mm gun. Cramped two-man turret; built in enormous numbers.",
+      "hull": "tank_t34_76_hull_section.json", "turret": "tank_t34_76_turret_section.json",
+      "rounds": [
+        {"file": "ww2_76mm_br350a.json", "type": "APHE - armour-piercing shell with an explosive charge",
+         "core": "Steel shell", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
+         "about": "Same 76 mm shell family as the KV-1's."}
+      ]
+    },
+    {
+      "name": "KV-2", "nation": "USSR", "years": "1940-1941", "era": 0,
+      "about": "KV-1 hull with a huge box turret holding a 152 mm howitzer, built to smash bunkers. Almost immune to German guns in 1941 but slow, top-heavy and few in number (~330).",
+      "hull": "tank_kv2_hull_section.json", "turret": "tank_kv2_turret_section.json",
+      "rounds": [
+        {"file": "ww2_152mm_br540.json", "type": "AP - armour-piercing howitzer shell",
+         "core": "Steel shell, 51 kg", "penetration": "~80-100 mm at 100 m (flat plate)",
+         "about": "Slow but enormous: what it lacked in speed it made up for in weight."}
+      ]
+    },
+    {
+      "name": "M4A1 Sherman (75 mm)", "nation": "USA", "years": "1942-1945", "era": 0,
+      "about": "The cast-hull Sherman with the original 75 mm gun: reliable, easy to repair and built in huge numbers. Fine against early German tanks, outgunned by Panthers and Tigers.",
+      "hull": "tank_sherman75_hull_section.json", "turret": "tank_sherman75_turret_section.json",
+      "rounds": [
+        {"file": "ww2_75mm_m61.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~85-100 mm at 100 m, ~75 mm at 1000 m (flat plate)",
+         "about": "A low-velocity gun that was better at firing high explosive than piercing armour."}
+      ]
+    },
+    {
+      "name": "Sherman Firefly", "nation": "United Kingdom", "years": "1944-1945", "era": 0,
+      "about": "British Sherman refitted with the 17-pounder - the only Allied tank in Normandy that could reliably defeat a Panther or Tiger from the front at normal ranges. Gunners were often targeted first.",
+      "hull": "tank_firefly_hull_section.json", "turret": "tank_firefly_turret_section.json",
+      "rounds": [
+        {"file": "ww2_17pdr_apcbc.json", "type": "APCBC - capped armour-piercing shell",
+         "core": "Hardened steel shell, ballistic cap", "penetration": "~160-185 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "about": "The 17-pounder's standard shell; APDS (faster, less accurate) is not included."}
+      ]
+    },
+    {
+      "name": "IS-4", "nation": "USSR", "years": "1947-1950s", "era": 0,
+      "about": "Post-war heavy tank with the thickest armour of the IS line (140 mm hull, 250 mm turret front) and the IS-2's 122 mm gun. Heavy (~60 t) and slow; few built (~250).",
+      "hull": "tank_is4_hull_section.json", "turret": "tank_is4_turret_section.json",
+      "rounds": [
+        {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
+         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "about": "Same 122 mm gun as the IS-2."}
+      ]
+    },
+    {
       "name": "Centurion Mk 3", "nation": "United Kingdom", "years": "1948-1960s", "era": 1,
       "about": "Britain's first post-war main tank, with the 20-pounder gun and gun stabilisation. Fought in Korea; later marks with the 105 mm L7 served into the 1990s in many armies.",
       "hull": "tank_centurion3_hull_section.json", "turret": "tank_centurion3_turret_section.json",
@@ -112,6 +172,26 @@
         {"file": "cw_20pdr_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
          "core": "Tungsten carbide", "penetration": "~260-330 mm at close range (flat plate)",
          "about": "A light sabot lets the gun throw a small, dense core very fast - roughly double the full-calibre shell's penetration."}
+      ]
+    },
+    {
+      "name": "Centurion Mk 5/2", "nation": "United Kingdom", "years": "1959-1990s", "era": 1,
+      "about": "Centurion rearmed with the 105 mm L7, the gun that became the NATO standard. Fought in the Middle East wars, Vietnam and India-Pakistan; famous for its toughness.",
+      "hull": "tank_centurion5_hull_section.json", "turret": "tank_centurion5_turret_section.json",
+      "rounds": [
+        {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "about": "Standard 1960s round for every L7-armed tank."}
+      ]
+    },
+    {
+      "name": "M48A3 Patton", "nation": "USA", "years": "1953-1970s", "era": 1,
+      "about": "American cast-steel tank of the 1950s with a 90 mm gun; fought in Vietnam and the Middle East. Its design led directly to the M60.",
+      "hull": "tank_m48a3_hull_section.json", "turret": "tank_m48a3_turret_section.json",
+      "rounds": [
+        {"file": "cw_90mm_m318.json", "type": "APC - armour-piercing shell with a piercing cap",
+         "core": "Hardened steel shell", "penetration": "~170-200 mm at close range (flat plate)",
+         "about": "Full-calibre shot - by the 1960s replaced by HEAT and HVAP for tank fighting."}
       ]
     },
     {
@@ -139,6 +219,9 @@
       "about": "America's Cold War main tank: 105 mm M68 gun (the British L7), cast hull and a long-nosed cast turret. Upgraded through the M60A3; widely exported.",
       "hull": "tank_m60a1_hull_section.json", "turret": "tank_m60a1_turret_section.json",
       "rounds": [
+        {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "about": "The 1960s round of the 105 mm gun, before the darts arrived."},
         {"file": "cw_105mm_m833.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
          "core": "Depleted uranium", "penetration": "~420 mm at 2000 m (public estimate)",
          "about": "1980s depleted-uranium dart that kept the 105 mm guns of the M60 and early M1 relevant."}
@@ -149,6 +232,9 @@
       "about": "Built on the idea that no armour of the day stopped shaped charges, so speed and firepower came first: light armour, fast, accurate 105 mm L7. A big export success.",
       "hull": "tank_leopard1_hull_section.json", "turret": "tank_leopard1_turret_section.json",
       "rounds": [
+        {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
+         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "about": "The 1960s round of the 105 mm gun, before the darts arrived."},
         {"file": "cw_105mm_dm23.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
          "core": "Tungsten alloy", "penetration": "~350-400 mm at 2000 m (public estimate)",
          "about": "West German tungsten dart for the L7, late 1970s."}

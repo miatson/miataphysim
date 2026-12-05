@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: M48A3 Patton hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Cast upper hull front - 110 mm at 60 deg (219 mm along the shot). LOWER: Cast lower hull front - 102 mm at 53 deg (169 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  144,
+  209
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast upper hull front",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      433.01,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      220.0,
+      0.0
+     ],
+     [
+      653.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Cast lower hull front",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      331.76,
+      -250.0
+     ],
+     [
+      501.25,
+      -250.0
+     ],
+     [
+      169.49,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Cast upper hull front",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    187,
+    209
+   ]
+  },
+  {
+   "name": "Cast lower hull front",
+   "point_mm": [
+    165.88,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    144,
+    161
+   ]
+  }
+ ]
+}

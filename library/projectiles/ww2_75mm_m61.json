@@ -1,0 +1,17 @@
+{
+  "name": "75 mm M61 APCBC-HE (USA, 75 mm M3)",
+  "category": "projectile",
+  "description": "The 75 mm Sherman's armour-piercing shell: 6.8 kg at 619 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 241.4,
+    "diameter_mm": 75,
+    "nose_length_mm": 68
+  },
+  "speed_mps": 619,
+  "estimate_range_mm": [
+    85,
+    100
+  ]
+}

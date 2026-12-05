@@ -1,0 +1,17 @@
+{
+  "name": "90 mm M318 APC (USA, 90 mm M41)",
+  "category": "projectile",
+  "description": "M48 Patton's full-calibre armour-piercing shell: 10.9 kg at 853 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 271.6,
+    "diameter_mm": 90,
+    "nose_length_mm": 80
+  },
+  "speed_mps": 853,
+  "estimate_range_mm": [
+    170,
+    200
+  ]
+}

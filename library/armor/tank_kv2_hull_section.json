@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: KV-2 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Driver's front plate - 75 mm at 30 deg (86 mm along the shot). LOWER: Lower front plate - 75 mm at 25 deg (82 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  79,
+  91
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Driver's front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      144.34,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      86.6,
+      0.0
+     ],
+     [
+      230.94,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      116.58,
+      -250.0
+     ],
+     [
+      199.33,
+      -250.0
+     ],
+     [
+      82.75,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Driver's front plate",
+   "point_mm": [
+    72.17,
+    125.0
+   ],
+   "estimate_range_mm": [
+    82,
+    91
+   ]
+  },
+  {
+   "name": "Lower front plate",
+   "point_mm": [
+    58.29,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    79,
+    87
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "name": "Tank cross-section: Panzer IV Ausf. H hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Driver's front plate - 80 mm at 10 deg (81 mm along the shot). LOWER: Nose plate - 80 mm at 12 deg (81 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  77,
+  86
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Driver's front plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      44.08,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      81.23,
+      0.0
+     ],
+     [
+      125.32,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Nose plate",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      53.14,
+      -250.0
+     ],
+     [
+      134.93,
+      -250.0
+     ],
+     [
+      81.79,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Driver's front plate",
+   "point_mm": [
+    22.04,
+    125.0
+   ],
+   "estimate_range_mm": [
+    77,
+    85
+   ]
+  },
+  {
+   "name": "Nose plate",
+   "point_mm": [
+    26.57,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    78,
+    86
+   ]
+  }
+ ]
+}

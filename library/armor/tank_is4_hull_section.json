@@ -1,0 +1,87 @@
+{
+ "name": "Tank cross-section: IS-4 hull front",
+ "category": "armor",
+ "description": "Side view of the hull front. UPPER: Upper glacis - 140 mm at 60 deg (279 mm along the shot). LOWER: Lower front plate (assumed thickness) - 100 mm at 50 deg (155 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  148,
+  294
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Upper glacis",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      433.01,
+      250.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      280.0,
+      0.0
+     ],
+     [
+      713.01,
+      250.0
+     ]
+    ]
+   },
+   {
+    "name": "Lower front plate (assumed thickness)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      297.94,
+      -250.0
+     ],
+     [
+      453.51,
+      -250.0
+     ],
+     [
+      155.57,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "aims": [
+  {
+   "name": "Upper glacis",
+   "point_mm": [
+    216.51,
+    125.0
+   ],
+   "estimate_range_mm": [
+    266,
+    294
+   ]
+  },
+  {
+   "name": "Lower front plate (assumed thickness)",
+   "point_mm": [
+    148.97,
+    -125.0
+   ],
+   "estimate_range_mm": [
+    148,
+    163
+   ]
+  }
+ ]
+}

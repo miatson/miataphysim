@@ -1,0 +1,17 @@
+{
+  "name": "152 mm BR-540 AP (USSR, M-10T howitzer)",
+  "category": "projectile",
+  "description": "KV-2's howitzer firing its 51 kg armour-piercing shell at only 432 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 444.7,
+    "diameter_mm": 152,
+    "nose_length_mm": 130
+  },
+  "speed_mps": 432,
+  "estimate_range_mm": [
+    80,
+    100
+  ]
+}

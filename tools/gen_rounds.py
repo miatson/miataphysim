@@ -52,6 +52,16 @@ rnd("ww2_130mm_br482.json", "130 mm BR-482B APCBC (USSR, S-70)", S, 130, 900,
     "IS-7 prototype's naval-derived gun: 33.4 kg at 900 m/s (prototype data, figures uncertain)." + SHOT,
     mass=33.4, nose=110, est=[200, 250])
 
+rnd("ww2_75mm_pzgr39_kwk40.json", "7.5 cm Pzgr. 39 APCBC-HE (Germany, 75 mm KwK 40)", S, 75, 790,
+    "Panzer IV's long 75 mm L/48: 6.8 kg at 790 m/s." + SHOT, mass=6.8, nose=68, est=[125, 145])
+rnd("ww2_75mm_m61.json", "75 mm M61 APCBC-HE (USA, 75 mm M3)", S, 75, 619,
+    "The 75 mm Sherman's armour-piercing shell: 6.8 kg at 619 m/s." + SHOT, mass=6.8, nose=68, est=[85, 100])
+rnd("ww2_17pdr_apcbc.json", "17-pdr APCBC (UK, 76.2 mm)", S, 76.2, 884,
+    "Sherman Firefly's 17-pounder: 7.7 kg at 884 m/s - the best Allied tank gun of 1944 against armour." + SHOT,
+    mass=7.7, nose=70, est=[160, 185])
+rnd("ww2_152mm_br540.json", "152 mm BR-540 AP (USSR, M-10T howitzer)", S, 152, 432,
+    "KV-2's howitzer firing its 51 kg armour-piercing shell at only 432 m/s." + SHOT, mass=51.0, nose=130, est=[80, 100])
+
 # ---- Cold War ---------------------------------------------------------------------------
 W = "tungsten_wha"
 rnd("cw_20pdr_apds.json", "20-pdr APDS (UK, 84 mm)", W, 40, 1465,
@@ -73,6 +83,12 @@ rnd("cw_120mm_l15a4.json", "L15A4 APDS (UK, 120 mm L11)", W, 48, 1370,
 rnd("cw_125mm_3bm15.json", "3BM15 APFSDS (USSR, 125 mm 2A46)", S, 44, 1785,
     "T-72A's dart: a steel body carrying a short tungsten-carbide slug, 1785 m/s. Modelled as all steel of the same "
     "mass (3.9 kg); fins not modelled, size APPROXIMATE.", mass=3.9, nose=40, est=[400, 460])
+
+rnd("cw_105mm_l52_apds.json", "L52 APDS (UK, 105 mm L7; US M392, German DM13 similar)", W, 40, 1478,
+    "The 105 mm L7's discarding-sabot round of the 1960s: tungsten core at ~1478 m/s." + CORE, mass=3.2, nose=20,
+    est=[300, 350])
+rnd("cw_90mm_m318.json", "90 mm M318 APC (USA, 90 mm M41)", S, 90, 853,
+    "M48 Patton's full-calibre armour-piercing shell: 10.9 kg at 853 m/s." + SHOT, mass=10.9, nose=80, est=[170, 200])
 
 # ---- Extra modern rounds ----------------------------------------------------------------
 rnd("apfsds_3bm42.json", "APFSDS 3BM42 Mango (USSR, 125 mm)", W, 28, 1700,

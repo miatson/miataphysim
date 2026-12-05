@@ -1,0 +1,17 @@
+{
+  "name": "17-pdr APCBC (UK, 76.2 mm)",
+  "category": "projectile",
+  "description": "Sherman Firefly's 17-pounder: 7.7 kg at 884 m/s - the best Allied tank gun of 1944 against armour. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "material": "tool_steel_hrc53",
+  "shape": {
+    "type": "rod",
+    "length_mm": 261.8,
+    "diameter_mm": 76.2,
+    "nose_length_mm": 70
+  },
+  "speed_mps": 884,
+  "estimate_range_mm": [
+    160,
+    185
+  ]
+}

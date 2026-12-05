@@ -838,3 +838,7 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   the 0.65 calibration was not re-checked on hull fronts. UI not checked by eye (user to look).
 - Build note: MSVC LTCG crashed (C1001 in BallisticLimit.cpp) on the test link; deleting
   build/msvc/tests/armor_tests.dir/Release/armor_tests.iobj/.ipdb fixed it.
+- Session 34b: +8 tanks (Panzer IV H, T-34/76, KV-2, M4A1 Sherman 75, Sherman Firefly, IS-4,
+  Centurion Mk 5/2, M48A3) and 6 rounds (Pzgr 39 KwK 40, M61, 17-pdr APCBC, BR-540, L52 APDS also on
+  M60A1 / Leopard 1, M318) -> 30 tanks. Library pair test particle cap 80k -> 90k (KV-2's upright
+  turret plate vs 5 mm lab projectiles ~81k; its own shell runs coarse).

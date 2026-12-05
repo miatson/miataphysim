@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Panzer IV Ausf. H turret front",
+ "category": "armor",
+ "description": "Seen from above: Turret front plate (the 50 mm mantlet is not modelled) - 50 mm at 10 deg to a frontal shot (50 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  48,
+  53
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Turret front plate (the 50 mm mantlet is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      26.45,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -150.0
+     ],
+     [
+      24.32,
+      -150.0
+     ],
+     [
+      77.22,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

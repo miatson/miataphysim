@@ -484,6 +484,31 @@ steel_tank("chieftain5", "Chieftain Mk 5",
            (120, 72, True, "Cast upper glacis"), (80, 55, False, "Lower glacis (assumed)"),
            (195, 60, True, "Cast turret front, steeply sloped"))
 
+steel_tank("pz4h", "Panzer IV Ausf. H",
+           (80, 10, False, "Driver's front plate"), (80, 12, False, "Nose plate"),
+           (50, 10, False, "Turret front plate (the 50 mm mantlet is not modelled)"))
+steel_tank("t34_76", "T-34/76 (1941)",
+           (45, 60, False, "Upper glacis"), (45, 53, False, "Lower glacis"),
+           (45, 30, False, "Welded turret front (the gun mantlet is not modelled)"))
+steel_tank("kv2", "KV-2",
+           (75, 30, False, "Driver's front plate"), (75, 25, False, "Lower front plate"),
+           (75, 0, False, "Box turret front, upright"))
+steel_tank("sherman75", "M4A1 Sherman (75 mm)",
+           (51, 56, False, "Upper glacis"), (64, 30, True, "Cast transmission cover (rounded, 51-108 mm; modelled 64 mm)"),
+           (76, 30, True, "Cast turret front (the gun mantlet is not modelled)"))
+steel_tank("firefly", "Sherman Firefly",
+           (51, 56, False, "Upper glacis"), (64, 30, True, "Cast transmission cover (rounded, 51-108 mm; modelled 64 mm)"),
+           (76, 30, True, "Cast turret front (the gun mantlet is not modelled)"))
+steel_tank("is4", "IS-4",
+           (140, 60, False, "Upper glacis"), (100, 50, False, "Lower front plate (assumed thickness)"),
+           (250, 20, True, "Cast turret front (modelled 250 mm at 20 deg)"))
+steel_tank("centurion5", "Centurion Mk 5/2",
+           (76, 57, False, "Upper glacis"), (76, 45, False, "Lower glacis"),
+           (152, 15, True, "Cast turret front (modelled 152 mm at 15 deg)"))
+steel_tank("m48a3", "M48A3 Patton",
+           (110, 60, True, "Cast upper hull front"), (102, 53, True, "Cast lower hull front"),
+           (110, 40, True, "Cast turret front (curved; the 178 mm mantlet is not modelled)"))
+
 # ---- T-72A: early Soviet composite ------------------------------------------------
 # Tankograd: T-72A upper plate 60 steel / 105 glass textolite / 50 steel at
 # 68 deg (~360 mm vs APFSDS); lower plate ~85 mm at ~60 deg. Turret: cast with

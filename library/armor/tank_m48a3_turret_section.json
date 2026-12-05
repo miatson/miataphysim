@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: M48A3 Patton turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front (curved; the 178 mm mantlet is not modelled) - 110 mm at 40 deg to a frontal shot (143 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  122,
+  136
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front (curved; the 178 mm mantlet is not modelled)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      125.86,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      17.73,
+      -150.0
+     ],
+     [
+      269.46,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

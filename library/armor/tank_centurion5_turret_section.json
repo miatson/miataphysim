@@ -1,0 +1,41 @@
+{
+ "name": "Tank cross-section: Centurion Mk 5/2 turret front",
+ "category": "armor",
+ "description": "Seen from above: Cast turret front (modelled 152 mm at 15 deg) - 152 mm at 15 deg to a frontal shot (157 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  134,
+  149
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Cast turret front (modelled 152 mm at 15 deg)",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      40.19,
+      150.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      117.17,
+      -150.0
+     ],
+     [
+      197.55,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}

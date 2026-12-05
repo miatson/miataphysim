@@ -1,0 +1,37 @@
+{
+ "name": "Tank cross-section: KV-2 turret front",
+ "category": "armor",
+ "description": "Seen from above: Box turret front, upright - 75 mm at 0 deg to a frontal shot (75 mm along the shot). Plain armour steel at the published thickness and slope (public figures, rounded). The estimate is the thickness along the shot (line of sight); cast steel is counted ~10% weaker than rolled but simulated as rolled armour steel.",
+ "material": "steel_rha",
+ "estimate_range_mm": [
+  71,
+  79
+ ],
+ "shape": {
+  "type": "assembly",
+  "parts": [
+   {
+    "name": "Box turret front, upright",
+    "material": "steel_rha",
+    "points_mm": [
+     [
+      0.0,
+      150.0
+     ],
+     [
+      0.0,
+      -150.0
+     ],
+     [
+      75.0,
+      -150.0
+     ],
+     [
+      75.0,
+      150.0
+     ]
+    ]
+   }
+  ]
+ }
+}
