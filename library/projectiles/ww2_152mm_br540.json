@@ -1,13 +1,193 @@
 {
-  "name": "152 mm BR-540 AP (USSR, M-10T howitzer)",
+  "name": "152 mm BR-540 APBC-HE (USSR, M-10T howitzer)",
   "category": "projectile",
-  "description": "KV-2's howitzer firing its 51 kg armour-piercing shell at only 432 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "KV-2's howitzer shell: 48.8 kg at only 432 m/s, blunt head under a ballistic cap, ~480 g TNT (approximate). Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 444.7,
-    "diameter_mm": 152,
-    "nose_length_mm": 130
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            20.0
+          ],
+          [
+            0.0,
+            76.0
+          ],
+          [
+            240.02,
+            76.0
+          ],
+          [
+            257.12,
+            75.54
+          ],
+          [
+            274.22,
+            74.14
+          ],
+          [
+            291.32,
+            71.79
+          ],
+          [
+            308.42,
+            68.48
+          ],
+          [
+            325.52,
+            64.18
+          ],
+          [
+            342.62,
+            58.82
+          ],
+          [
+            359.72,
+            52.37
+          ],
+          [
+            376.82,
+            44.75
+          ],
+          [
+            393.92,
+            35.85
+          ],
+          [
+            405.76,
+            28.88
+          ],
+          [
+            405.76,
+            0.0
+          ],
+          [
+            269.56,
+            0.0
+          ],
+          [
+            269.56,
+            23.68
+          ],
+          [
+            102.36,
+            23.68
+          ],
+          [
+            102.36,
+            0.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            75.0,
+            20.0
+          ]
+        ]
+      },
+      {
+        "name": "Explosive filler 480 g (TNT)",
+        "material": "explosive_tnt",
+        "points_mm": [
+          [
+            102.36,
+            0.0
+          ],
+          [
+            269.56,
+            0.0
+          ],
+          [
+            269.56,
+            23.68
+          ],
+          [
+            102.36,
+            23.68
+          ]
+        ],
+        "detonation": {
+          "delay_us": 1200,
+          "point_mm": [
+            102.36,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "Base fuze (MD-8; works not modelled)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            75.0,
+            0.0
+          ],
+          [
+            75.0,
+            20.0
+          ],
+          [
+            0.0,
+            20.0
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            18.24,
+            76.0
+          ],
+          [
+            51.68,
+            76.0
+          ],
+          [
+            51.68,
+            77.5
+          ],
+          [
+            18.24,
+            77.5
+          ]
+        ]
+      },
+      {
+        "name": "Ballistic cap (thin steel windshield)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            405.76,
+            28.88
+          ],
+          [
+            512.16,
+            0.0
+          ],
+          [
+            488.95,
+            0.0
+          ],
+          [
+            405.76,
+            22.8
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 432,
   "estimate_range_mm": [

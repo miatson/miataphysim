@@ -41,7 +41,7 @@ Efficiency thicknessEfficiency(const std::string& k, bool heat) {
 QuickVerdict quickVerdict(const BuildSpec& spec, std::span<const Material> materials) {
     QuickVerdict q;
     const LibraryItem& p = spec.projectile;
-    q.heat = p.shape == ItemShape::Assembly;
+    q.heat = p.isShapedCharge();
     if (spec.layers.empty()) {
         q.note = "Add an armour layer.";
         return q;

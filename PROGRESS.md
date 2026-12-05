@@ -847,3 +847,17 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   Challenger 1 / Leclerc / Merkava are SPECULATIVE (labelled). Mass check (los.py): implied ME 1.22-1.39
   West, ~1.0-1.1 Soviet; Leclerc turret and Merkava glacis were 1.8 / 1.6 -> armour added. New darts
   (sizes APPROXIMATE): 3BM32, DM33, M829A1, L26, OFL 120 F1, M338. Left out: T-14, K2 (too little public).
+
+## 2026-12-05 — session 35: shells built part by part
+- New `tools/gen_shells.py` builds the WW2 / Cold War full-calibre shells as assemblies, not solid rods:
+  hardened-steel body (tangent ogive; Soviet APBC blunt nose), explosive filler in a cavity with a contact-fuze
+  delay, steel base fuze, copper driving band, hard piercing cap and thin ballistic cap where the real shell had
+  them. Cylinder length is solved so the total mass matches the published weight (all within 0.1 kg).
+- APDS rounds and 3BM15 / 3BM42 are built as a tungsten core in a sheath/body with a windshield (sabot not modelled).
+- ASSUMED / approximate: the fuze delay (~1.2 ms for all), cavity and cap proportions (from typical drawings, not
+  per-shell drawings), fillers use stand-ins (TNT for Explosive D, Comp B for PETN / A-IX-2), fuze works not modelled.
+- Code: `LibraryItem::isShapedCharge()` (a liner present) now decides HEAT. Other assemblies are kinetic shells:
+  they keep the effective speed, get a fuze-delay-based end time, and the instant estimate uses the published figure.
+- `gen_rounds.py` now only makes the one-piece darts. Tank catalogue "core" texts list the modelled parts.
+- Tests: two older limits were updated for the steel WW2 sections (1–2 plates) and the 1980s darts (lower
+  penetration); the KV-2 turret particle cap is 90k in both tests. Fast tests pass. No full simulation of the new shells run yet.

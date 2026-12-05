@@ -1,13 +1,271 @@
 {
   "name": "8.8 cm Pzgr. 39/43 APCBC-HE (Germany, 88 mm KwK 43)",
   "category": "projectile",
-  "description": "Tiger II's long 88 mm L/71: the same 10.2 kg shell at 1000 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "Tiger II's 88 mm L/71: 10.2 kg at 1000 m/s, ~60 g filler. The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 267.0,
-    "diameter_mm": 88,
-    "nose_length_mm": 80
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            14.52
+          ],
+          [
+            0.0,
+            44.0
+          ],
+          [
+            149.2,
+            44.0
+          ],
+          [
+            156.54,
+            43.76
+          ],
+          [
+            163.87,
+            43.02
+          ],
+          [
+            171.2,
+            41.78
+          ],
+          [
+            178.54,
+            40.02
+          ],
+          [
+            185.87,
+            37.71
+          ],
+          [
+            193.2,
+            34.82
+          ],
+          [
+            200.54,
+            31.29
+          ],
+          [
+            207.87,
+            27.05
+          ],
+          [
+            215.2,
+            22.0
+          ],
+          [
+            222.54,
+            15.99
+          ],
+          [
+            229.87,
+            8.79
+          ],
+          [
+            237.2,
+            0.0
+          ],
+          [
+            161.04,
+            0.0
+          ],
+          [
+            161.04,
+            10.72
+          ],
+          [
+            64.24,
+            10.72
+          ],
+          [
+            64.24,
+            0.0
+          ],
+          [
+            48.4,
+            0.0
+          ],
+          [
+            48.4,
+            14.52
+          ]
+        ]
+      },
+      {
+        "name": "Explosive filler 60 g (phlegmatised PETN; Comp B stands in)",
+        "material": "explosive_comp_b",
+        "points_mm": [
+          [
+            64.24,
+            0.0
+          ],
+          [
+            161.04,
+            0.0
+          ],
+          [
+            161.04,
+            10.72
+          ],
+          [
+            64.24,
+            10.72
+          ]
+        ],
+        "detonation": {
+          "delay_us": 1200,
+          "point_mm": [
+            64.24,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "Base fuze (Bd.Z. 5127; works not modelled)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            48.4,
+            0.0
+          ],
+          [
+            48.4,
+            14.52
+          ],
+          [
+            0.0,
+            14.52
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            10.56,
+            44.0
+          ],
+          [
+            29.92,
+            44.0
+          ],
+          [
+            29.92,
+            45.5
+          ],
+          [
+            10.56,
+            45.5
+          ]
+        ]
+      },
+      {
+        "name": "Armour-piercing cap (hard steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            185.87,
+            37.71
+          ],
+          [
+            193.2,
+            34.82
+          ],
+          [
+            200.54,
+            31.29
+          ],
+          [
+            207.87,
+            27.05
+          ],
+          [
+            215.2,
+            22.0
+          ],
+          [
+            222.54,
+            15.99
+          ],
+          [
+            229.87,
+            8.79
+          ],
+          [
+            237.2,
+            0.0
+          ],
+          [
+            247.85,
+            0.0
+          ],
+          [
+            247.85,
+            9.68
+          ],
+          [
+            237.2,
+            19.36
+          ],
+          [
+            229.87,
+            25.38
+          ],
+          [
+            222.54,
+            29.82
+          ],
+          [
+            215.2,
+            33.06
+          ],
+          [
+            207.87,
+            35.35
+          ],
+          [
+            200.54,
+            36.82
+          ],
+          [
+            193.2,
+            37.58
+          ]
+        ]
+      },
+      {
+        "name": "Ballistic cap (thin steel windshield)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            215.2,
+            33.0
+          ],
+          [
+            294.4,
+            0.0
+          ],
+          [
+            285.25,
+            0.0
+          ],
+          [
+            215.2,
+            29.48
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 1000,
   "estimate_range_mm": [

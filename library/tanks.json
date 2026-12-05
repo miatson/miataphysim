@@ -10,7 +10,7 @@
       "hull": "tank_tiger1_hull_section.json", "turret": "tank_tiger1_turret_section.json",
       "rounds": [
         {"file": "ww2_88mm_pzgr39.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~140-165 mm at 100 m, ~120 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 60 g phlegmatised PETN filler, base fuze, copper driving band", "penetration": "~140-165 mm at 100 m, ~120 mm at 1000 m (flat plate)",
          "about": "The cap stops the hard nose from shattering on face-hardened armour; the small charge goes off after it gets through."}
       ]
     },
@@ -20,7 +20,7 @@
       "hull": "tank_tiger2_hull_section.json", "turret": "tank_tiger2_turret_section.json",
       "rounds": [
         {"file": "ww2_88mm_pzgr39_43.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~215-250 mm at 100 m, ~190 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 60 g phlegmatised PETN filler, base fuze, copper driving band", "penetration": "~215-250 mm at 100 m, ~190 mm at 1000 m (flat plate)",
          "about": "Same shell as the Tiger I's, fired 230 m/s faster from the longer barrel."}
       ]
     },
@@ -30,7 +30,7 @@
       "hull": "tank_panther_hull_section.json", "turret": "tank_panther_turret_section.json",
       "rounds": [
         {"file": "ww2_75mm_pzgr39_42.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~160-190 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 18 g phlegmatised PETN filler, base fuze, copper driving band", "penetration": "~160-190 mm at 100 m, ~140 mm at 1000 m (flat plate)",
          "about": "The L/70 gun outperformed the Tiger I's 88 mm against armour despite the smaller shell."}
       ]
     },
@@ -40,7 +40,7 @@
       "hull": "tank_sherman76_hull_section.json", "turret": "tank_sherman76_turret_section.json",
       "rounds": [
         {"file": "ww2_76mm_m62.json", "type": "APC - armour-piercing shell with a piercing cap",
-         "core": "Hardened steel shell", "penetration": "~105-125 mm at 100 m, ~95 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 64 g Explosive D filler, base fuze, copper driving band", "penetration": "~105-125 mm at 100 m, ~95 mm at 1000 m (flat plate)",
          "about": "Standard 76 mm armour-piercing shell; enough for a Panzer IV, struggled with a Panther's glacis."}
       ]
     },
@@ -50,7 +50,7 @@
       "hull": "tank_t34_85_hull_section.json", "turret": "tank_t34_85_turret_section.json",
       "rounds": [
         {"file": "ww2_85mm_br365.json", "type": "APBC-HE - blunt-nosed armour-piercing shell with a ballistic cap",
-         "core": "Hardened steel shell", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, ballistic cap, 48 g A-IX-2 filler, base fuze, copper driving band", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
          "about": "The blunt nose bites better on sloped plates and resists shattering."}
       ]
     },
@@ -60,7 +60,7 @@
       "hull": "tank_kv1_hull_section.json", "turret": "tank_kv1_turret_section.json",
       "rounds": [
         {"file": "ww2_76mm_br350a.json", "type": "APHE - armour-piercing shell with an explosive charge",
-         "core": "Steel shell", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, 155 g TNT filler, base fuze, copper driving band", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
          "about": "Standard Soviet 76 mm armour-piercing shell of 1941-42."}
       ]
     },
@@ -70,7 +70,7 @@
       "hull": "tank_is1_hull_section.json", "turret": "tank_is1_turret_section.json",
       "rounds": [
         {"file": "ww2_85mm_br365.json", "type": "APBC-HE - blunt-nosed armour-piercing shell with a ballistic cap",
-         "core": "Hardened steel shell", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, ballistic cap, 48 g A-IX-2 filler, base fuze, copper driving band", "penetration": "~115-140 mm at 100 m, ~100 mm at 1000 m (flat plate)",
          "about": "Same 85 mm shell as the T-34-85's."}
       ]
     },
@@ -80,7 +80,7 @@
       "hull": "tank_is2_hull_section.json", "turret": "tank_is2_turret_section.json",
       "rounds": [
         {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
-         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, 156 g TNT filler, base fuze, copper driving band", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
          "about": "Its sheer weight cracked plates and knocked turrets off their rings even without a clean hole."}
       ]
     },
@@ -90,7 +90,7 @@
       "hull": "tank_is3_hull_section.json", "turret": "tank_is3_turret_section.json",
       "rounds": [
         {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
-         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, 156 g TNT filler, base fuze, copper driving band", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
          "about": "Same 122 mm gun and shells as the IS-2."}
       ]
     },
@@ -100,7 +100,7 @@
       "hull": "tank_is7_hull_section.json", "turret": "tank_is7_turret_section.json",
       "rounds": [
         {"file": "ww2_130mm_br482.json", "type": "APCBC - capped armour-piercing shell",
-         "core": "Steel shell, 33 kg", "penetration": "~200-250 mm at 100 m (prototype data, uncertain)",
+         "core": "Hardened steel body, ballistic cap, 250 g A-IX-2 filler, base fuze, copper driving band", "penetration": "~200-250 mm at 100 m (prototype data, uncertain)",
          "about": "Fired from the S-70 gun with a loading assist for the 33 kg shell."}
       ]
     },
@@ -110,7 +110,7 @@
       "hull": "tank_pz4h_hull_section.json", "turret": "tank_pz4h_turret_section.json",
       "rounds": [
         {"file": "ww2_75mm_pzgr39_kwk40.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~125-145 mm at 100 m, ~105 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 18 g phlegmatised PETN filler, base fuze, copper driving band", "penetration": "~125-145 mm at 100 m, ~105 mm at 1000 m (flat plate)",
          "about": "Enough to beat a Sherman or T-34 from the front at normal combat ranges."}
       ]
     },
@@ -120,7 +120,7 @@
       "hull": "tank_t34_76_hull_section.json", "turret": "tank_t34_76_turret_section.json",
       "rounds": [
         {"file": "ww2_76mm_br350a.json", "type": "APHE - armour-piercing shell with an explosive charge",
-         "core": "Steel shell", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, 155 g TNT filler, base fuze, copper driving band", "penetration": "~75-95 mm at 100 m, ~65 mm at 1000 m (flat plate)",
          "about": "Same 76 mm shell family as the KV-1's."}
       ]
     },
@@ -130,7 +130,7 @@
       "hull": "tank_kv2_hull_section.json", "turret": "tank_kv2_turret_section.json",
       "rounds": [
         {"file": "ww2_152mm_br540.json", "type": "AP - armour-piercing howitzer shell",
-         "core": "Steel shell, 51 kg", "penetration": "~80-100 mm at 100 m (flat plate)",
+         "core": "Hardened steel body, ballistic cap, 480 g TNT filler, base fuze, copper driving band", "penetration": "~80-100 mm at 100 m (flat plate)",
          "about": "Slow but enormous: what it lacked in speed it made up for in weight."}
       ]
     },
@@ -140,7 +140,7 @@
       "hull": "tank_sherman75_hull_section.json", "turret": "tank_sherman75_turret_section.json",
       "rounds": [
         {"file": "ww2_75mm_m61.json", "type": "APCBC-HE - armour-piercing shell with a cap and a small explosive charge",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~85-100 mm at 100 m, ~75 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, 66 g Explosive D filler, base fuze, copper driving band", "penetration": "~85-100 mm at 100 m, ~75 mm at 1000 m (flat plate)",
          "about": "A low-velocity gun that was better at firing high explosive than piercing armour."}
       ]
     },
@@ -150,7 +150,7 @@
       "hull": "tank_firefly_hull_section.json", "turret": "tank_firefly_turret_section.json",
       "rounds": [
         {"file": "ww2_17pdr_apcbc.json", "type": "APCBC - capped armour-piercing shell",
-         "core": "Hardened steel shell, ballistic cap", "penetration": "~160-185 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, solid (no filler), copper driving band", "penetration": "~160-185 mm at 100 m, ~140 mm at 1000 m (flat plate)",
          "about": "The 17-pounder's standard shell; APDS (faster, less accurate) is not included."}
       ]
     },
@@ -160,7 +160,7 @@
       "hull": "tank_is4_hull_section.json", "turret": "tank_is4_turret_section.json",
       "rounds": [
         {"file": "ww2_122mm_br471.json", "type": "APHE - armour-piercing shell with an explosive charge",
-         "core": "Steel shell, 25 kg", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
+         "core": "Hardened steel body, 156 g TNT filler, base fuze, copper driving band", "penetration": "~145-175 mm at 100 m, ~140 mm at 1000 m (flat plate)",
          "about": "Same 122 mm gun as the IS-2."}
       ]
     },
@@ -170,7 +170,7 @@
       "hull": "tank_centurion3_hull_section.json", "turret": "tank_centurion3_turret_section.json",
       "rounds": [
         {"file": "cw_20pdr_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten carbide", "penetration": "~260-330 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~260-330 mm at close range (flat plate)",
          "about": "A light sabot lets the gun throw a small, dense core very fast - roughly double the full-calibre shell's penetration."}
       ]
     },
@@ -180,7 +180,7 @@
       "hull": "tank_centurion5_hull_section.json", "turret": "tank_centurion5_turret_section.json",
       "rounds": [
         {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~300-350 mm at close range (flat plate)",
          "about": "Standard 1960s round for every L7-armed tank."}
       ]
     },
@@ -190,7 +190,7 @@
       "hull": "tank_m48a3_hull_section.json", "turret": "tank_m48a3_turret_section.json",
       "rounds": [
         {"file": "cw_90mm_m318.json", "type": "APC - armour-piercing shell with a piercing cap",
-         "core": "Hardened steel shell", "penetration": "~170-200 mm at close range (flat plate)",
+         "core": "Hardened steel body, piercing cap, ballistic cap, solid (no filler), copper driving band", "penetration": "~170-200 mm at close range (flat plate)",
          "about": "Full-calibre shot - by the 1960s replaced by HEAT and HVAP for tank fighting."}
       ]
     },
@@ -200,7 +200,7 @@
       "hull": "tank_t55_hull_section.json", "turret": "tank_t55_turret_section.json",
       "rounds": [
         {"file": "cw_100mm_3bm8.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten carbide", "penetration": "~280-320 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~280-320 mm at close range (flat plate)",
          "about": "The T-55's 1960s answer to Western tanks with thicker armour."}
       ]
     },
@@ -220,7 +220,7 @@
       "hull": "tank_m60a1_hull_section.json", "turret": "tank_m60a1_turret_section.json",
       "rounds": [
         {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~300-350 mm at close range (flat plate)",
          "about": "The 1960s round of the 105 mm gun, before the darts arrived."},
         {"file": "cw_105mm_m833.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
          "core": "Depleted uranium", "penetration": "~420 mm at 2000 m (public estimate)",
@@ -233,7 +233,7 @@
       "hull": "tank_leopard1_hull_section.json", "turret": "tank_leopard1_turret_section.json",
       "rounds": [
         {"file": "cw_105mm_l52_apds.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten alloy", "penetration": "~300-350 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~300-350 mm at close range (flat plate)",
          "about": "The 1960s round of the 105 mm gun, before the darts arrived."},
         {"file": "cw_105mm_dm23.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
          "core": "Tungsten alloy", "penetration": "~350-400 mm at 2000 m (public estimate)",
@@ -246,7 +246,7 @@
       "hull": "tank_chieftain5_hull_section.json", "turret": "tank_chieftain5_turret_section.json",
       "rounds": [
         {"file": "cw_120mm_l15a4.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten alloy", "penetration": "~330-380 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~330-380 mm at close range (flat plate)",
          "about": "Big-calibre APDS, among the most powerful of its type."}
       ]
     },
@@ -256,7 +256,7 @@
       "hull": "tank_t72a_hull_section.json", "turret": "tank_t72a_turret_section.json",
       "rounds": [
         {"file": "cw_125mm_3bm15.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
-         "core": "Steel dart with a tungsten-carbide slug", "penetration": "~400-460 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a steel body, with a windshield", "penetration": "~400-460 mm at close range (flat plate)",
          "about": "Standard Soviet dart of the 1970s-80s."},
         {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
          "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
@@ -272,7 +272,7 @@
          "core": "Depleted uranium", "penetration": "~500 mm at 2000 m (public estimate)",
          "about": "The first Soviet DU dart, one piece."},
         {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
-         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "core": "Tungsten-alloy core in a steel jacket, with a windshield", "penetration": "~500-560 mm at 2000 m (public estimate)",
          "about": "Main Soviet dart of the late 1980s."},
         {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
          "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
@@ -288,7 +288,7 @@
          "core": "Depleted uranium", "penetration": "~500 mm at 2000 m (public estimate)",
          "about": "The first Soviet DU dart, one piece."},
         {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
-         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "core": "Tungsten-alloy core in a steel jacket, with a windshield", "penetration": "~500-560 mm at 2000 m (public estimate)",
          "about": "Main Soviet dart of the late 1980s."},
         {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
          "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",
@@ -327,7 +327,7 @@
          "core": "Depleted uranium", "penetration": "~550 mm (unofficial)",
          "about": "CHARM 1: DU dart for the rifled gun."},
         {"file": "cw_120mm_l15a4.json", "type": "APDS - small hard core in a sabot that falls away after the muzzle",
-         "core": "Tungsten alloy", "penetration": "~330-380 mm at close range (flat plate)",
+         "core": "Tungsten-alloy core in a light-alloy sheath, with a windshield", "penetration": "~330-380 mm at close range (flat plate)",
          "about": "The older Chieftain round, still in the racks in 1991."}
       ]
     },
@@ -337,7 +337,7 @@
       "hull": "tank_t80u_hull_section.json", "turret": "tank_t80u_turret_section.json",
       "rounds": [
         {"file": "apfsds_3bm42.json", "type": "APFSDS - long fin-stabilised dart in a sabot",
-         "core": "Tungsten alloy (two slugs in a steel jacket)", "penetration": "~500-560 mm at 2000 m (public estimate)",
+         "core": "Tungsten-alloy core in a steel jacket, with a windshield", "penetration": "~500-560 mm at 2000 m (public estimate)",
          "about": "Main Soviet dart of the late 1980s, sized for the autoloader."},
         {"file": "heat_3bk18m.json", "type": "HEATFS - shaped charge: a jet of liner metal punches through",
          "core": "Copper liner, explosive charge", "penetration": "~450-550 mm (does not depend on range)",

@@ -153,7 +153,7 @@ armor::BuildSpec App::builderSpec() const {
                 section = section || (key != "steel_rha" && key != "tool_steel_hrc53" && key != "weldox_460e");
             }
         // (KE rods only: a HEAT jet's speed does not come from the flight speed.)
-        const bool heat = spec.projectile.shape == armor::ItemShape::Assembly;
+        const bool heat = spec.projectile.isShapedCharge();
         spec.roundEffectiveness = heat ? 1.0 : roundEffAuto_ ? (section ? 0.65 : 1.0) : roundEffPct_ / 100.0;
     }
     spec.placements.resize(spec.layers.size() + 1);
@@ -176,7 +176,7 @@ std::string App::builderSummary() const {
     const double mass = armor::projectileMass(spec.projectile, spec.projectileMaterial, materials_);
     char buf[512];
     std::string t;
-    if (spec.projectile.shape == armor::ItemShape::Assembly) {
+    if (spec.projectile.isShapedCharge()) {
         double charge = 0.0;
         for (const armor::AssemblyPart& a : spec.projectile.parts)
             if (materials_[static_cast<std::size_t>(a.material)].explosive) {
@@ -1112,7 +1112,9 @@ void App::drawBuilder() {
         ImGui::EndCombo();
     }
     if (lib.projectiles[static_cast<std::size_t>(projItem_)].shape == armor::ItemShape::Assembly)
-        ImGui::TextDisabled("HEAT round: liner, explosive and casing materials are built in.");
+        ImGui::TextDisabled(lib.projectiles[static_cast<std::size_t>(projItem_)].isShapedCharge()
+                                ? "HEAT round: liner, explosive and casing materials are built in."
+                                : "Shell built from its parts: body, caps, filler and fuze materials are built in.");
     else
         materialCombo("Material##proj", projMaterial_, materials_);
     ImGui::SliderFloat("Speed (m/s)##proj", &projSpeed_, 10.0f, 3000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
@@ -1450,7 +1452,7 @@ void App::drawTankDuel() {
                 row("Type", tr.type);
                 row("Core", tr.core);
                 row("Penetration", tr.penetration);
-                const bool heat = pi.shape == armor::ItemShape::Assembly;
+                const bool heat = pi.isShapedCharge();
                 if (heat) std::snprintf(buf, sizeof buf, "%.0f m/s flight (the jet does the work)", pi.speed);
                 else std::snprintf(buf, sizeof buf, "%.0f m/s, %.1f kg simulated, %.0f x %.0f mm", pi.speed,
                                    armor::projectileMass(pi, pi.material, materials_), pi.length * 1e3, pi.diameter * 1e3);
@@ -1657,6 +1659,13 @@ void App::drawTankCheck() {
     if (lib.projectiles.empty()) return;
     const armor::LibraryItem& p = lib.projectiles[static_cast<std::size_t>(std::clamp(projItem_, 0, static_cast<int>(lib.projectiles.size()) - 1))];
     const armor::Material& pm = materials_[static_cast<std::size_t>(projMaterial_)];
+    if (p.shape == armor::ItemShape::Assembly && !p.isShapedCharge()) {
+        ImGui::TextWrapped("%s is a full-calibre or sub-calibre shell built from its parts. The long-rod formula used here "
+                           "does not apply to it; its published penetration is %.0f-%.0f mm of armour steel. Fire it in "
+                           "Tank vs tank or Build your own to see it.",
+                           p.name.c_str(), p.estimateLow * 1e3, p.estimateHigh * 1e3);
+        return;
+    }
     if (p.shape == armor::ItemShape::Assembly) {
         char pen[96] = "";
         if (p.estimateHigh > 0.0)

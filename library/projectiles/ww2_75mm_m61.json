@@ -1,13 +1,271 @@
 {
   "name": "75 mm M61 APCBC-HE (USA, 75 mm M3)",
   "category": "projectile",
-  "description": "The 75 mm Sherman's armour-piercing shell: 6.8 kg at 619 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "The 75 mm Sherman's shell: 6.79 kg at 619 m/s, ~66 g Explosive D. The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 241.4,
-    "diameter_mm": 75,
-    "nose_length_mm": 68
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            12.38
+          ],
+          [
+            0.0,
+            37.5
+          ],
+          [
+            143.69,
+            37.5
+          ],
+          [
+            149.94,
+            37.29
+          ],
+          [
+            156.19,
+            36.66
+          ],
+          [
+            162.44,
+            35.61
+          ],
+          [
+            168.69,
+            34.11
+          ],
+          [
+            174.94,
+            32.14
+          ],
+          [
+            181.19,
+            29.67
+          ],
+          [
+            187.44,
+            26.67
+          ],
+          [
+            193.69,
+            23.05
+          ],
+          [
+            199.94,
+            18.75
+          ],
+          [
+            206.19,
+            13.63
+          ],
+          [
+            212.44,
+            7.49
+          ],
+          [
+            218.69,
+            0.0
+          ],
+          [
+            137.25,
+            0.0
+          ],
+          [
+            137.25,
+            12.5
+          ],
+          [
+            54.75,
+            12.5
+          ],
+          [
+            54.75,
+            0.0
+          ],
+          [
+            41.25,
+            0.0
+          ],
+          [
+            41.25,
+            12.38
+          ]
+        ]
+      },
+      {
+        "name": "Explosive filler 66 g (Explosive D; TNT stands in)",
+        "material": "explosive_tnt",
+        "points_mm": [
+          [
+            54.75,
+            0.0
+          ],
+          [
+            137.25,
+            0.0
+          ],
+          [
+            137.25,
+            12.5
+          ],
+          [
+            54.75,
+            12.5
+          ]
+        ],
+        "detonation": {
+          "delay_us": 1200,
+          "point_mm": [
+            54.75,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "Base fuze (BD M66A1; works not modelled)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            41.25,
+            0.0
+          ],
+          [
+            41.25,
+            12.38
+          ],
+          [
+            0.0,
+            12.38
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            9.0,
+            37.5
+          ],
+          [
+            25.5,
+            37.5
+          ],
+          [
+            25.5,
+            39.0
+          ],
+          [
+            9.0,
+            39.0
+          ]
+        ]
+      },
+      {
+        "name": "Armour-piercing cap (hard steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            174.94,
+            32.14
+          ],
+          [
+            181.19,
+            29.67
+          ],
+          [
+            187.44,
+            26.67
+          ],
+          [
+            193.69,
+            23.05
+          ],
+          [
+            199.94,
+            18.75
+          ],
+          [
+            206.19,
+            13.63
+          ],
+          [
+            212.44,
+            7.49
+          ],
+          [
+            218.69,
+            0.0
+          ],
+          [
+            227.76,
+            0.0
+          ],
+          [
+            227.76,
+            8.25
+          ],
+          [
+            218.69,
+            16.5
+          ],
+          [
+            212.44,
+            21.63
+          ],
+          [
+            206.19,
+            25.41
+          ],
+          [
+            199.94,
+            28.18
+          ],
+          [
+            193.69,
+            30.13
+          ],
+          [
+            187.44,
+            31.38
+          ],
+          [
+            181.19,
+            32.03
+          ]
+        ]
+      },
+      {
+        "name": "Ballistic cap (thin steel windshield)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            199.94,
+            28.12
+          ],
+          [
+            274.94,
+            0.0
+          ],
+          [
+            266.39,
+            0.0
+          ],
+          [
+            199.94,
+            25.12
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 619,
   "estimate_range_mm": [

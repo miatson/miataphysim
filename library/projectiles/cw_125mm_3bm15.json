@@ -1,13 +1,86 @@
 {
   "name": "3BM15 APFSDS (USSR, 125 mm 2A46)",
   "category": "projectile",
-  "description": "T-72A's dart: a steel body carrying a short tungsten-carbide slug, 1785 m/s. Modelled as all steel of the same mass (3.9 kg); fins not modelled, size APPROXIMATE.",
-  "material": "tool_steel_hrc53",
+  "description": "T-72A's dart, 1785 m/s: a steel body with a tungsten-carbide slug in its nose (tungsten alloy stands in). Modelled as the slug in the front of a steel body, with a steel windshield (3.9 kg dart); slug and body sizes APPROXIMATE; fins and sabot not modelled. Sub-projectile 3.9 kg as modelled.",
+  "material": "tungsten_wha",
   "shape": {
-    "type": "rod",
-    "length_mm": 353.4,
-    "diameter_mm": 44,
-    "nose_length_mm": 40
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Core (tungsten alloy)",
+        "material": "tungsten_wha",
+        "points_mm": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            13.0
+          ],
+          [
+            130,
+            13.0
+          ],
+          [
+            150,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Sheath (steel body)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            -117,
+            0
+          ],
+          [
+            -117,
+            22.0
+          ],
+          [
+            130,
+            22.0
+          ],
+          [
+            130,
+            13.0
+          ],
+          [
+            0,
+            13.0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Windshield (steel body)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            130,
+            22.0
+          ],
+          [
+            190,
+            0
+          ],
+          [
+            150,
+            0
+          ],
+          [
+            130,
+            13.0
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 1785,
   "estimate_range_mm": [

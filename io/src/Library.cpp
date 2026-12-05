@@ -384,11 +384,14 @@ double suggestEndTime(const BuildSpec& spec) {
     for (std::size_t k = 0; k < spec.layers.size(); ++k)
         distance += (spec.layers[k].thickness + (k ? spec.layers[k].gapBefore : 0.0)) / c;
     double speed = spec.speed, extra = 5e-6;
-    if (spec.projectile.shape == ItemShape::Assembly) {
+    if (spec.projectile.isShapedCharge()) {
         // HEAT: the jet does the work (~3 km/s on average through armour),
         // after the fuze delays and ~30 us for the liner to collapse.
         speed = std::max(speed, 3000.0);
         for (const AssemblyPart& a : spec.projectile.parts) extra = std::max(extra, a.fuzeDelay + 30e-6);
+    } else {
+        // A shell with a delay fuze: run on until its filler has gone off (the burst behind the plate).
+        for (const AssemblyPart& a : spec.projectile.parts) extra = std::max(extra, a.fuzeDelay + 100e-6);
     }
     const double t = 1.5 * distance / std::max(speed, 1.0) + extra;
     return std::round(std::clamp(t, 5e-6, 1500e-6) / 1e-6) * 1e-6;
@@ -496,7 +499,7 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
         // HEAT round: each piece of the half profile; in a slice also its mirror
         // image below the axis, bonded to it (one body per piece, so the
         // explosive can push the liner but not pull it).
-        proj.velocity = {spec.speed, 0.0}; // the jet's speed does not come from the flight speed
+        if (p.isShapedCharge()) proj.velocity = {spec.speed, 0.0}; // the jet's speed does not come from the flight speed
         tail = nose - p.length;
         for (const AssemblyPart& ap : p.parts) {
             Part part;
@@ -551,7 +554,7 @@ ScenarioFile buildScenario(const BuildSpec& spec, std::span<const Material> mate
     std::snprintf(buf, sizeof buf, "%.0f m/s%s, %zu layer(s).", spec.speed,
                   axi ? ", straight on (axisymmetric)" : ", oblique (plane-strain slice)", spec.layers.size());
     out.description = std::string("Built in the app: ") + p.name + " at " + buf;
-    if (p.shape == ItemShape::Assembly)
+    if (p.isShapedCharge())
         out.description += " Shaped charge: the fuze fires it when the round touches the target.";
     else if (spec.roundEffectiveness < 1.0) {
         char eff[160];

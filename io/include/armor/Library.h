@@ -80,6 +80,13 @@ struct LibraryItem {
     // (Projectiles: published penetration into armour steel, e.g. of a HEAT round.)
     double estimateLow = 0.0, estimateHigh = 0.0; // m; 0 = not a tank estimate
     bool isTankEstimate() const { return estimateHigh > 0.0; }
+    // A projectile assembly with a liner is a shaped charge (HEAT); one without is a
+    // kinetic shell built from its parts (body, caps, filler, fuze).
+    bool isShapedCharge() const {
+        for (const AssemblyPart& a : parts)
+            if (a.liner) return true;
+        return false;
+    }
     // Assembly: a cross-section made of several pieces (always simulated as a
     // 2D slice). thickness/width are its bounding box.
     std::vector<AssemblyPart> parts;

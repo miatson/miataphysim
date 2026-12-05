@@ -1,13 +1,196 @@
 {
-  "name": "90 mm M318 APC (USA, 90 mm M41)",
+  "name": "90 mm M318 APC-T (USA, 90 mm M41)",
   "category": "projectile",
-  "description": "M48 Patton's full-calibre armour-piercing shell: 10.9 kg at 853 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "M48 Patton's shell: 10.9 kg solid shot with piercing cap and windshield, 853 m/s. The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight. The base tracer is not modelled. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 271.6,
-    "diameter_mm": 90,
-    "nose_length_mm": 80
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            45.0
+          ],
+          [
+            147.33,
+            45.0
+          ],
+          [
+            154.83,
+            44.75
+          ],
+          [
+            162.33,
+            44.0
+          ],
+          [
+            169.83,
+            42.73
+          ],
+          [
+            177.33,
+            40.93
+          ],
+          [
+            184.83,
+            38.57
+          ],
+          [
+            192.33,
+            35.61
+          ],
+          [
+            199.83,
+            32.0
+          ],
+          [
+            207.33,
+            27.66
+          ],
+          [
+            214.83,
+            22.5
+          ],
+          [
+            222.33,
+            16.35
+          ],
+          [
+            229.83,
+            8.99
+          ],
+          [
+            237.33,
+            0.0
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            10.8,
+            45.0
+          ],
+          [
+            30.6,
+            45.0
+          ],
+          [
+            30.6,
+            46.5
+          ],
+          [
+            10.8,
+            46.5
+          ]
+        ]
+      },
+      {
+        "name": "Armour-piercing cap (hard steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            184.83,
+            38.57
+          ],
+          [
+            192.33,
+            35.61
+          ],
+          [
+            199.83,
+            32.0
+          ],
+          [
+            207.33,
+            27.66
+          ],
+          [
+            214.83,
+            22.5
+          ],
+          [
+            222.33,
+            16.35
+          ],
+          [
+            229.83,
+            8.99
+          ],
+          [
+            237.33,
+            0.0
+          ],
+          [
+            248.22,
+            0.0
+          ],
+          [
+            248.22,
+            9.9
+          ],
+          [
+            237.33,
+            19.8
+          ],
+          [
+            229.83,
+            25.96
+          ],
+          [
+            222.33,
+            30.5
+          ],
+          [
+            214.83,
+            33.81
+          ],
+          [
+            207.33,
+            36.15
+          ],
+          [
+            199.83,
+            37.66
+          ],
+          [
+            192.33,
+            38.44
+          ]
+        ]
+      },
+      {
+        "name": "Ballistic cap (thin steel windshield)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            214.83,
+            33.75
+          ],
+          [
+            304.83,
+            0.0
+          ],
+          [
+            294.58,
+            0.0
+          ],
+          [
+            214.83,
+            30.15
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 853,
   "estimate_range_mm": [

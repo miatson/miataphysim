@@ -1,13 +1,90 @@
 {
   "name": "APFSDS 3BM42 Mango (USSR, 125 mm)",
   "category": "projectile",
-  "description": "T-80U-era round (1986): two tungsten slugs in a steel jacket, ~1700 m/s. Modelled as one tungsten rod; size APPROXIMATE; fins and sabot not modelled.",
+  "description": "T-80U-era dart (1986), ~1700 m/s: tungsten slugs in a steel jacket. Modelled as one 24 mm tungsten core in a 3 mm steel jacket with a steel windshield; sizes APPROXIMATE; fins and sabot not modelled. Sub-projectile 4.1 kg as modelled.",
   "material": "tungsten_wha",
   "shape": {
-    "type": "rod",
-    "length_mm": 450,
-    "diameter_mm": 28,
-    "nose_length_mm": 40
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Core (tungsten alloy)",
+        "material": "tungsten_wha",
+        "points_mm": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            12.0
+          ],
+          [
+            390,
+            12.0
+          ],
+          [
+            420,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Sheath (steel jacket)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            -6.0,
+            0
+          ],
+          [
+            -6.0,
+            15.0
+          ],
+          [
+            390,
+            15.0
+          ],
+          [
+            390,
+            12.0
+          ],
+          [
+            0,
+            12.0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Windshield (steel jacket)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            390,
+            15.0
+          ],
+          [
+            450,
+            0
+          ],
+          [
+            420,
+            0
+          ],
+          [
+            390,
+            12.0
+          ]
+        ]
+      }
+    ]
   },
-  "speed_mps": 1700
+  "speed_mps": 1700,
+  "estimate_range_mm": [
+    500,
+    580
+  ]
 }

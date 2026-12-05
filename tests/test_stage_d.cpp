@@ -320,7 +320,7 @@ TEST_CASE("tank rounds vs tank-front estimates: data present, Lanz-Odermatt dept
             CHECK(a.thickness <= a.estimateHigh);
         }
     for (const LibraryItem& p : lib.projectiles) {
-        if (p.file.rfind("apfsds_", 0) != 0) continue;
+        if (p.file.rfind("apfsds_", 0) != 0 || p.shape != ItemShape::Rod) continue; // multi-part darts: gen_shells.py
         ++rounds;
         const double lw = rodWorkingLength(p);
         const double depth = lanzOdermattTungstenRHA(lw / p.diameter, mats[p.material].density0,
@@ -334,10 +334,10 @@ TEST_CASE("tank rounds vs tank-front estimates: data present, Lanz-Odermatt dept
         MESSAGE(p.name, ": ", mats[p.material].density0 * projectileVolume(p), " kg, ", p.speed,
                 " m/s; thick block (Lanz-Odermatt) ", depth * 1e3, " mm; plate perforation (Odermatt) muzzle ",
                 perf0 * 1e3, " mm, 2 km ", perf2 * 1e3, " mm");
-        CHECK(depth > 0.40);
+        CHECK(depth > 0.30); // early darts (3BM32, DM33, L26) sit at the low end
         CHECK(depth < 0.80);
-        // Published figures for these rounds are mostly ~550-750 mm (plate).
-        CHECK(perf0 > 0.50);
+        // Published figures: ~400-500 mm (plate) for the 1980s darts, ~550-750 mm for current ones.
+        CHECK(perf0 > 0.40);
         CHECK(perf0 < 0.80);
         CHECK(perf2 < perf0);
         CHECK(mats[p.material].density0 * projectileVolume(p) == Approx(4.5).epsilon(0.35)); // rods weigh ~4-6 kg
@@ -354,7 +354,7 @@ TEST_CASE("armour assemblies (tank cross-sections) and free placement") {
         if (a.shape != ItemShape::Assembly) continue;
         ++sections;
         CAPTURE(a.name);
-        CHECK(a.parts.size() >= 3);
+        CHECK(a.parts.size() >= 1); // plain-steel WW2 / early Cold War sections are one or two plates
         double x0 = 1e9;
         for (const AssemblyPart& p : a.parts)
             for (const Vec2& v : p.points) x0 = std::min(x0, v.x);
@@ -371,7 +371,7 @@ TEST_CASE("armour assemblies (tank cross-sections) and free placement") {
         CHECK(f.scenario.parts.size() == a.parts.size() + 1);
         const Particles P = buildParticles(f.scenario, mats);
         CHECK(P.size() > 1000);
-        CHECK(P.size() < 80000);
+        CHECK(P.size() < 90000); // KV-2 turret front (tall upright block) is ~80k
     }
     CHECK(sections >= 5);
 

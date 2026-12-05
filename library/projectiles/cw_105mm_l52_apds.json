@@ -1,13 +1,86 @@
 {
   "name": "L52 APDS (UK, 105 mm L7; US M392, German DM13 similar)",
   "category": "projectile",
-  "description": "The 105 mm L7's discarding-sabot round of the 1960s: tungsten core at ~1478 m/s. Only the core is fired (the light sabot / carrier falls away or strips off on impact); core size APPROXIMATE.",
+  "description": "The 105 mm L7's 1960s round, ~1478 m/s; tungsten core. APDS: the sabot falls away at the muzzle; what flies is this sub-projectile - a dense core in a light-alloy sheath with a windshield, which strip off on impact. Core and sheath sizes APPROXIMATE; tracer not modelled. Sub-projectile 3.7 kg as modelled.",
   "material": "tungsten_wha",
   "shape": {
-    "type": "rod",
-    "length_mm": 158.0,
-    "diameter_mm": 40,
-    "nose_length_mm": 20
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Core (tungsten alloy)",
+        "material": "tungsten_wha",
+        "points_mm": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            20.0
+          ],
+          [
+            138,
+            20.0
+          ],
+          [
+            158,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Sheath (light-alloy sheath)",
+        "material": "aluminium_6061",
+        "points_mm": [
+          [
+            -10.0,
+            0
+          ],
+          [
+            -10.0,
+            26.0
+          ],
+          [
+            138,
+            26.0
+          ],
+          [
+            138,
+            20.0
+          ],
+          [
+            0,
+            20.0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Windshield (light-alloy sheath)",
+        "material": "aluminium_6061",
+        "points_mm": [
+          [
+            138,
+            26.0
+          ],
+          [
+            188,
+            0
+          ],
+          [
+            158,
+            0
+          ],
+          [
+            138,
+            20.0
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 1478,
   "estimate_range_mm": [

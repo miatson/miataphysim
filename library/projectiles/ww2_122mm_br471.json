@@ -1,13 +1,175 @@
 {
   "name": "122 mm BR-471 APHE (USSR, D-25T)",
   "category": "projectile",
-  "description": "IS-2 and IS-3 shell: 25 kg at 781 m/s - so heavy that even when it did not get through, it cracked plates and knocked off tank parts. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "IS-2 / IS-3 / IS-4 shell: 25 kg at 781 m/s, pointed head, ~156 g TNT. Its weight cracked plates even when it did not get through. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 345.8,
-    "diameter_mm": 122,
-    "nose_length_mm": 110
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            20.0
+          ],
+          [
+            0.0,
+            61.0
+          ],
+          [
+            186.46,
+            61.0
+          ],
+          [
+            200.18,
+            60.63
+          ],
+          [
+            213.91,
+            59.51
+          ],
+          [
+            227.63,
+            57.62
+          ],
+          [
+            241.36,
+            54.97
+          ],
+          [
+            255.08,
+            51.51
+          ],
+          [
+            268.81,
+            47.21
+          ],
+          [
+            282.53,
+            42.04
+          ],
+          [
+            296.26,
+            35.91
+          ],
+          [
+            309.99,
+            28.77
+          ],
+          [
+            323.71,
+            20.51
+          ],
+          [
+            337.44,
+            10.98
+          ],
+          [
+            351.16,
+            0.0
+          ],
+          [
+            223.26,
+            0.0
+          ],
+          [
+            223.26,
+            15.07
+          ],
+          [
+            89.06,
+            15.07
+          ],
+          [
+            89.06,
+            0.0
+          ],
+          [
+            67.1,
+            0.0
+          ],
+          [
+            67.1,
+            20.0
+          ]
+        ]
+      },
+      {
+        "name": "Explosive filler 156 g (TNT)",
+        "material": "explosive_tnt",
+        "points_mm": [
+          [
+            89.06,
+            0.0
+          ],
+          [
+            223.26,
+            0.0
+          ],
+          [
+            223.26,
+            15.07
+          ],
+          [
+            89.06,
+            15.07
+          ]
+        ],
+        "detonation": {
+          "delay_us": 1200,
+          "point_mm": [
+            89.06,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "Base fuze (MD-8; works not modelled)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            67.1,
+            0.0
+          ],
+          [
+            67.1,
+            20.0
+          ],
+          [
+            0.0,
+            20.0
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            14.64,
+            61.0
+          ],
+          [
+            41.48,
+            61.0
+          ],
+          [
+            41.48,
+            62.5
+          ],
+          [
+            14.64,
+            62.5
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 781,
   "estimate_range_mm": [

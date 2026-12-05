@@ -1,13 +1,193 @@
 {
   "name": "85 mm BR-365 APBC-HE (USSR, ZiS-S-53 / D-5T)",
   "category": "projectile",
-  "description": "T-34-85 and IS-1 shell: 9.2 kg at 792 m/s. Modelled as solid hardened steel of the same mass and calibre: the ballistic cap, explosive filler and fuze are not modelled.",
+  "description": "T-34-85 and IS-1 shell: 9.2 kg at 792 m/s, a BLUNT hardened head (bites on sloped plate and resists shattering) under a ballistic cap, ~48 g A-IX-2. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
-    "type": "rod",
-    "length_mm": 253.2,
-    "diameter_mm": 85,
-    "nose_length_mm": 70
+    "type": "assembly",
+    "parts": [
+      {
+        "name": "Body (hardened steel)",
+        "material": "tool_steel_hrc53",
+        "points_mm": [
+          [
+            0.0,
+            14.03
+          ],
+          [
+            0.0,
+            42.5
+          ],
+          [
+            144.95,
+            42.5
+          ],
+          [
+            154.51,
+            42.24
+          ],
+          [
+            164.07,
+            41.46
+          ],
+          [
+            173.63,
+            40.15
+          ],
+          [
+            183.2,
+            38.3
+          ],
+          [
+            192.76,
+            35.89
+          ],
+          [
+            202.32,
+            32.89
+          ],
+          [
+            211.88,
+            29.29
+          ],
+          [
+            221.45,
+            25.02
+          ],
+          [
+            231.01,
+            20.05
+          ],
+          [
+            237.63,
+            16.15
+          ],
+          [
+            237.63,
+            0.0
+          ],
+          [
+            155.55,
+            0.0
+          ],
+          [
+            155.55,
+            9.76
+          ],
+          [
+            62.05,
+            9.76
+          ],
+          [
+            62.05,
+            0.0
+          ],
+          [
+            46.75,
+            0.0
+          ],
+          [
+            46.75,
+            14.03
+          ]
+        ]
+      },
+      {
+        "name": "Explosive filler 48 g (A-IX-2; Comp B stands in)",
+        "material": "explosive_comp_b",
+        "points_mm": [
+          [
+            62.05,
+            0.0
+          ],
+          [
+            155.55,
+            0.0
+          ],
+          [
+            155.55,
+            9.76
+          ],
+          [
+            62.05,
+            9.76
+          ]
+        ],
+        "detonation": {
+          "delay_us": 1200,
+          "point_mm": [
+            62.05,
+            0.0
+          ]
+        }
+      },
+      {
+        "name": "Base fuze (MD-8; works not modelled)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            46.75,
+            0.0
+          ],
+          [
+            46.75,
+            14.03
+          ],
+          [
+            0.0,
+            14.03
+          ]
+        ]
+      },
+      {
+        "name": "Driving band (copper)",
+        "material": "copper_ofhc",
+        "points_mm": [
+          [
+            10.2,
+            42.5
+          ],
+          [
+            28.9,
+            42.5
+          ],
+          [
+            28.9,
+            44.0
+          ],
+          [
+            10.2,
+            44.0
+          ]
+        ]
+      },
+      {
+        "name": "Ballistic cap (thin steel windshield)",
+        "material": "steel_rha",
+        "points_mm": [
+          [
+            237.63,
+            16.15
+          ],
+          [
+            305.63,
+            0.0
+          ],
+          [
+            290.91,
+            0.0
+          ],
+          [
+            237.63,
+            12.75
+          ]
+        ]
+      }
+    ]
   },
   "speed_mps": 792,
   "estimate_range_mm": [
