@@ -35,9 +35,13 @@ public:
     }
 
     std::size_t totalNeighborEntries() const { return list_.size(); }
+    std::size_t firstEntry(std::size_t i) const { return start_[i]; } // index of neighbors(i)[0] in the full list
 
 private:
+    void buildDense(std::span<const Vec2> positions, double r2, std::int32_t x0, std::int32_t y0, std::int32_t nx,
+                    std::int32_t ny, ThreadPool& pool);
     std::vector<std::int32_t> cellX_, cellY_;
+    std::vector<Vec2> sortedPos_;            // positions in sorted_ order (dense grid)
     std::vector<std::uint32_t> bucketOf_;
     std::vector<std::uint32_t> bucketStart_; // size tableSize + 1
     std::vector<std::uint32_t> sorted_;      // particle indices sorted by bucket

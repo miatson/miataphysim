@@ -756,6 +756,7 @@ void Solver::step() {
     eDot_.resize(n);
     SDot_.resize(n);
     strainRate_.resize(n);
+    gradCache_.resize(grid_.totalNeighborEntries());
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) computeForces(i);
     });
@@ -1037,12 +1038,12 @@ void Solver::computeStrainRates(std::size_t i) {
         return;
     }
     Mat2 gradAll, gradSame, mAll, mSame;
+    const Vec2* gwIn = gradCache_.data() + grid_.firstEntry(i);
     for (const std::uint32_t j : grid_.neighbors(i)) {
+        const Vec2 gw = *gwIn++; // from computeForces (same positions)
         if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
         const Vec2 d = xi - P.pos[j];
-        const double r = length(d);
-        if (r <= 0.0) continue;
-        const Vec2 gw = kernel_.gradW(d, r);
+        if (lengthSquared(d) <= 0.0) continue;
         const double vol = planarMass_[j] / P.rho[j];
         const Vec2 relVel = P.vel[j] - vi;
         const Mat2 dv = outer(relVel * vol, gw);
@@ -1153,18 +1154,28 @@ void Solver::computeForces(std::size_t i) {
     if (P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) {
         acc_[i] = {};
         eDot_[i] = 0.0;
+        // (this step's flags may change before computeStrainRates - stickDebris - so fill the cache anyway)
+        Vec2* out = gradCache_.data() + grid_.firstEntry(i);
+        for (const std::uint32_t j : grid_.neighbors(i)) {
+            const Vec2 d = xi - P.pos[j];
+            *out++ = kernel_.gradW(d, std::sqrt(lengthSquared(d)));
+        }
         return;
     }
     Vec2 acc;
     double viscousHeating = 0.0;
     double artStressWork = 0.0;
+    // The kernel gradient of every pair is saved for computeStrainRates(): positions do not change between the
+    // two passes, so it is the same value (kick, mounts, debris and jets change velocities and flags only).
+    Vec2* gwOut = gradCache_.data() + grid_.firstEntry(i);
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
         const Vec2 d = xi - P.pos[j];
         const double r2 = lengthSquared(d);
-        if (r2 <= 0.0) continue;
         const double r = std::sqrt(r2);
         const Vec2 gw = kernel_.gradW(d, r);
+        *gwOut++ = gw;
+        if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
+        if (r2 <= 0.0) continue;
         const double rhoJ = P.rho[j];
         // Bonded = same body and neither particle failed (see FAILURE).
         const bool samePart = bonded(i, j);

@@ -189,6 +189,7 @@ private:
     std::vector<std::uint32_t> ghostSource_; // ghost k mirrors real particle ghostSource_[k]
     // Rates of change, computed every step.
     std::vector<Vec2> acc_;
+    std::vector<Vec2> gradCache_; // kernel gradient per neighbour-list entry: forces pass -> strain-rate pass
     std::vector<double> rhoDot_;
     std::vector<double> eDot_;
     std::vector<SymTensor> SDot_;

@@ -879,3 +879,17 @@ fracture validation (plate plugging / V50 overlaps Stage E).
 - Table figures re-read against public values (Wikipedia / Jentz / Zaloga / Russian tables): no changes needed.
   Still simplified: sections are 250-300 mm tall slices (not full plate heights), Tiger I's 60 mm glacis between the
   driver's plate and nose is left out, mantlets are not modelled, IS-4 lower plate thickness is assumed.
+
+## 2026-12-06 — session 36: speed-ups with bit-identical results
+- Neighbour search: when the particles' cells span a compact box (nx*ny <= 4n), a dense cell grid replaces
+  the hash table (no collision filtering) and positions are read from a cell-sorted copy. Each cell lists its
+  particles in index order, as the filtered hash buckets did, so every neighbour list is identical. Far-flung
+  debris falls back to the hash table.
+- Kernel gradients are computed once per pair in the forces pass and reused in the strain-rate pass
+  (positions do not change between them; length() == sqrt(lengthSquared())).
+- Tried and REVERTED: packing each neighbour's data into one record per step - the gather cost more than it saved.
+- Checked: headless output (every number except wall time) identical to the previous build for the Leopard 2A6
+  cheek slice (300 us) and the axisymmetric long rod (60 us). Interleaved timings: slice 9.3 -> 7.5 s (100 us),
+  rod 22.0 -> 18.6 s (60 us), ~15-20% faster. Full tests: only the known Taylor-bar spall-void failure.
+- Next candidates (would change results slightly, need a check): skipping work for armour far from the impact
+  that has not moved, symmetric pair evaluation (half the pair work, different summation order).
