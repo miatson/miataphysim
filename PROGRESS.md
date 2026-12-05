@@ -868,3 +868,14 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   long before that; the manual time slider also stopped at 500 us.
 - Run panel now says when the filler fires and whether this run reaches it; manual slider goes to 3000 us;
   the suggested end time is never cut below fuze delay + 100 us.
+
+## 2026-12-05 — session 35c: shorter fuze; armour geometry audit
+- Shell fuze delay shortened to 0.4 ms (real ~1.2 ms, assumed) at the user's request, so the burst happens inside
+  the scene (~0.3 m after impact). Descriptions say so. Test: BR-350A filler goes off at 402 us.
+- Audit of all 37 tanks with tools/los.py: hull plates match their table (thickness / cos angle) exactly. BUG fixed:
+  every turret plate was cut flat at x = 0 below the shot line (box() started at x = 0), e.g. the T-34/76 plate thinned
+  to nothing 90 mm below the aim. box() now starts far forward; write() shifts a section so its front-most point is
+  at x = 0 and adds a turret aim where the shot line meets the front. All turrets now measure t / cos(a).
+- Table figures re-read against public values (Wikipedia / Jentz / Zaloga / Russian tables): no changes needed.
+  Still simplified: sections are 250-300 mm tall slices (not full plate heights), Tiger I's 60 mm glacis between the
+  driver's plate and nose is left out, mantlets are not modelled, IS-4 lower plate thickness is assumed.

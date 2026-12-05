@@ -1,7 +1,7 @@
 {
   "name": "7.5 cm Pzgr. 39/42 APCBC-HE (Germany, 75 mm KwK 42)",
   "category": "projectile",
-  "description": "Panther's 75 mm L/70: 6.8 kg at 935 m/s, ~18 g filler. The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
+  "description": "Panther's 75 mm L/70: 6.8 kg at 935 m/s, ~18 g filler. The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight. Base fuze: the real delay is ~1.2 ms (ASSUMED); here it is SHORTENED to 0.4 ms so the filler bursts inside the simulated scene - about 0.3 m after impact instead of ~1 m. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
     "type": "assembly",
@@ -118,7 +118,7 @@
           ]
         ],
         "detonation": {
-          "delay_us": 1200,
+          "delay_us": 400,
           "point_mm": [
             54.75,
             0.0

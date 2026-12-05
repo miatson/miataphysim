@@ -33,5 +33,18 @@
     ]
    }
   ]
- }
+ },
+ "aims": [
+  {
+   "name": "KV-2 turret front",
+   "point_mm": [
+    0.0,
+    0.0
+   ],
+   "estimate_range_mm": [
+    71,
+    79
+   ]
+  }
+ ]
 }

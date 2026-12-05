@@ -20,7 +20,8 @@
 #
 # The CYLINDER LENGTH is solved so the total mass matches the published weight; nose shape,
 # cap, cavity and fuze proportions are typical of the type (APPROXIMATE - exact drawings are
-# rarely public). Fuze delays (~1.2 ms) are ASSUMED: published values are scarce.
+# rarely public). Fuze delays: real ones are ASSUMED ~1.2 ms (published values are scarce); the model uses a
+# SHORTENED 0.4 ms so the burst falls inside the simulated scene and run (user request, session 35c).
 import json, math, sys
 
 out = sys.argv[1]
@@ -88,7 +89,7 @@ def build(D, L_cyl, sp):
         body += [(cf, 0.0), (cf, rc), (c0, rc), (c0, 0.0)]
         parts.append({"name": "Explosive filler %.0f g (%s)" % (fill, sp["filler_label"]), "material": sp["filler"],
                       "points_mm": r2([(c0, 0.0), (cf, 0.0), (cf, rc), (c0, rc)]),
-                      "detonation": {"delay_us": sp.get("delay_us", 1200), "point_mm": [round(c0, 2), 0.0]}})
+                      "detonation": {"delay_us": sp.get("delay_us", 400), "point_mm": [round(c0, 2), 0.0]}})
     if lf:
         body += [(lf, 0.0), (lf, rf)]
     else:
@@ -147,7 +148,8 @@ def shell(fname, name, D, mass_kg, speed, est, desc, **sp):
 
 PARTS = (" Built from its parts with typical proportions for the type (exact drawings are rarely public), the "
          "cylinder length set so the total matches the published weight.")
-FUZE = " Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through."
+FUZE = (" Base fuze: the real delay is ~1.2 ms (ASSUMED); here it is SHORTENED to 0.4 ms so the filler bursts inside "
+        "the simulated scene - about 0.3 m after impact instead of ~1 m.")
 CAPBC = " The piercing cap meets the plate first so the hard nose does not shatter; the thin ballistic cap is only for flight."
 TNT = dict(filler="explosive_tnt", filler_label="TNT")
 PETN = dict(filler="explosive_comp_b", filler_label="phlegmatised PETN; Comp B stands in")

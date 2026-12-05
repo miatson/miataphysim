@@ -718,5 +718,18 @@
     ]
    }
   ]
- }
+ },
+ "aims": [
+  {
+   "name": "Leopard 2A6 turret cheek",
+   "point_mm": [
+    30.0,
+    0.0
+   ],
+   "estimate_range_mm": [
+    860,
+    940
+   ]
+  }
+ ]
 }

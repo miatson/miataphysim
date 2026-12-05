@@ -181,6 +181,12 @@ TEST_CASE("tank catalogue: every tank's armour and rounds exist; hull fronts aim
         REQUIRE(turret);
         CHECK(!t.rounds.empty());
         REQUIRE(hull->aims.size() == 2); // upper and lower plate
+        REQUIRE(turret->aims.size() == 1); // where the shot line meets the turret front
+        for (const AssemblyPart& ap : turret->parts) { // not cut flat at the front (x >= 0 all over, full height)
+            double ylo = 1e9, yhi = -1e9;
+            for (const Vec2& v : ap.points) { CHECK(v.x >= -1e-9); ylo = std::min(ylo, v.y); yhi = std::max(yhi, v.y); }
+            if (ap.name.rfind("Cast", 0) == 0 || ap.name.find("front") != std::string::npos) CHECK(yhi - ylo > 0.25);
+        }
         for (const AssemblyPart& ap : hull->parts) { // one welded hull: only bolt-on ERA is loose
             CAPTURE(ap.name);
             CHECK((ap.group >= 0 || ap.name.rfind("Kontakt-5", 0) == 0));
@@ -453,7 +459,7 @@ TEST_CASE("mounts: held edges follow the shot, keep the plate in place, energy s
 }
 
 TEST_CASE("shell fuze: an APHE filler goes off one fuze delay after the shell hits, not before") {
-    // Coarse BR-350A (76 mm, 155 g TNT, ~1.2 ms base-fuze delay) against 20 mm of steel: the
+    // Coarse BR-350A (76 mm, 155 g TNT, base fuze; delay shortened to 0.4 ms) against 20 mm of steel: the
     // suggested run must last past the delay, and the filler must release its energy then.
     const auto mats = defaultMaterials();
     const Library lib = loadLibrary(ARMOR_LIBRARY_DIR, mats);
@@ -471,7 +477,7 @@ TEST_CASE("shell fuze: an APHE filler goes off one fuze delay after the shell hi
     spec.layers.push_back({plate, plate.material, plate.thickness, 0.0});
     double delay = -1.0;
     for (const AssemblyPart& a : spec.projectile.parts) delay = std::max(delay, a.fuzeDelay);
-    REQUIRE(delay > 0.5e-3);
+    REQUIRE(delay > 0.1e-3);
     spec.spacing = 3e-3; // coarse: a few thousand particles
     spec.endTime = suggestEndTime(spec);
     CHECK(spec.endTime > delay + 50e-6);

@@ -1174,7 +1174,7 @@ void App::drawBuilder() {
             ImGui::EndCombo();
         }
         const armor::LibraryItem& li = lib.armor[static_cast<std::size_t>(l.item)];
-        if (k == 0 && !li.aims.empty()) {
+        if (k == 0 && li.aims.size() > 1) { // (a turret has one aim: nothing to choose)
             ImGui::TextUnformatted("Fire at:");
             for (int a = 0; a < static_cast<int>(li.aims.size()); ++a) {
                 ImGui::SameLine();

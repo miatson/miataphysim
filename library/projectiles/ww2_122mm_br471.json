@@ -1,7 +1,7 @@
 {
   "name": "122 mm BR-471 APHE (USSR, D-25T)",
   "category": "projectile",
-  "description": "IS-2 / IS-3 / IS-4 shell: 25 kg at 781 m/s, pointed head, ~156 g TNT. Its weight cracked plates even when it did not get through. Base fuze with an ASSUMED ~1.2 ms delay: it bursts the filler behind the plate if the shell gets through. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
+  "description": "IS-2 / IS-3 / IS-4 shell: 25 kg at 781 m/s, pointed head, ~156 g TNT. Its weight cracked plates even when it did not get through. Base fuze: the real delay is ~1.2 ms (ASSUMED); here it is SHORTENED to 0.4 ms so the filler bursts inside the simulated scene - about 0.3 m after impact instead of ~1 m. Built from its parts with typical proportions for the type (exact drawings are rarely public), the cylinder length set so the total matches the published weight.",
   "material": "tool_steel_hrc53",
   "shape": {
     "type": "assembly",
@@ -118,7 +118,7 @@
           ]
         ],
         "detonation": {
-          "delay_us": 1200,
+          "delay_us": 400,
           "point_mm": [
             89.06,
             0.0

@@ -46,7 +46,9 @@ def clip_convex(poly, clip):
     return [[round(x, 2), round(y, 2)] for x, y in out]
 
 
-def box(x0=0.0, x1=XMAX, y0=-H / 2, y1=H / 2):
+def box(x0=-XMAX, x1=XMAX, y0=-H / 2, y1=H / 2):
+    # x0 far forward: a tilted plate is never cut flat at the front (session 35c: turret plates were sliced at
+    # x = 0 below the shot line). write() moves a section so its front-most point is at x = 0.
     return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 
 
@@ -130,8 +132,20 @@ def disc(cx, cy, r, n=16):
 def write(fname, name, desc, parts, rng, aims=None):
     item = {"name": name, "category": "armor", "description": desc, "material": "steel_rha",
             "estimate_range_mm": rng, "shape": {"type": "assembly", "parts": parts}}
-    if aims:
-        item["aims"] = aims
+    if not aims:  # (hull fronts are built in their own regions, front at x = 0, with their own aims)
+        # Front-most point to x = 0, and an aim where the shot line (y = 0) meets the front face.
+        x0 = min(q[0] for part in parts for q in part["points_mm"])
+        for part in parts:
+            part["points_mm"] = [[round(q[0] - x0, 2), q[1]] for q in part["points_mm"]]
+        hits = []
+        for part in parts:
+            pts = part["points_mm"]
+            for i in range(len(pts)):
+                (xa, ya), (xb, yb) = pts[i], pts[(i + 1) % len(pts)]
+                if (ya > 0) != (yb > 0):
+                    hits.append(xa + (0 - ya) * (xb - xa) / (yb - ya))
+        aims = [{"name": name.split(": ", 1)[-1], "point_mm": [round(min(hits), 2), 0.0], "estimate_range_mm": rng}]
+    item["aims"] = aims
     json.dump(item, open(out_dir + "/" + fname, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(fname, len(parts), "pieces")
 
