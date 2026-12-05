@@ -1,6 +1,7 @@
 # MiataPhySim — 2D impact & armour physics simulator
 
-> **v1.0.0 — the first full release.** Stages A, B and D are done; C, E and F are mostly
+> **v1.1.0 — Tank vs tank:** 37 tanks from WW2 to today and their rounds, shells built part by
+> part (caps, filler, fuze), and simulations about twice as fast on tank armour. Stages A, B and D are done; C, E and F are mostly
 > done (failure, validation, ceramics, NERA, tank armour); Stage G (explosives) is well
 > along (ERA, HESH, and seven HEAT/HEAT-FS rounds with calibrated jets).
 > **Changes will still come**: more fixes, physics and features. **Feedback is very
@@ -942,7 +943,7 @@ apart).
 
 ## Known limitations
 
-- **One validation test fails in v1.0.0:** in the Taylor bar, spall voids now start on
+- **One validation test fails (since v1.0.0):** in the Taylor bar, spall voids now start on
   average ~4 mm behind the impact face and ~1.7 mm off-axis, not ~3 mm in front of it on
   the axis (as before and as in Gray, Maudlin & Chen). The bar's final length (16.7 vs
   16.2 mm) and foot still match. A recent solver change moved them; a fix will follow.
