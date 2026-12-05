@@ -757,6 +757,7 @@ void Solver::step() {
     SDot_.resize(n);
     strainRate_.resize(n);
     gradCache_.resize(grid_.totalNeighborEntries());
+    markAsleep();
     pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
         for (std::size_t i = b; i < e; ++i) computeForces(i);
     });
@@ -869,6 +870,44 @@ bool Solver::bonded(std::size_t i, std::size_t j) const {
     if (scenario_.settings.failedFriction <= 0.0) return false;
     auto frictional = [](std::uint8_t f) { return f == kIntact || f == kSpall || f == kDuctile; };
     return frictional(fi) && frictional(fj) && P.pressure[i] > 0.0 && P.pressure[j] > 0.0;
+}
+
+// -----------------------------------------------------------------------------
+// ASLEEP particles: armour the impact has not reached yet. A particle that is
+// at rest with zero stress, zero pressure and no artificial stress, among
+// neighbours that are all the same (or debris / forming jet, which both passes
+// skip), gets exactly zero from the force and strain-rate sums: every stress
+// term is 0, no pair approaches (no viscosity), every velocity difference is
+// 0. So it skips both passes and gets those zeros directly - bit-identical
+// results. It wakes the step anything near it moves or carries stress.
+// -----------------------------------------------------------------------------
+void Solver::markAsleep() {
+    const Particles& P = particles_;
+    const std::size_t total = P.pos.size(), n = nReal_; // (ghosts included: they are neighbours too)
+    asleep_.assign(n, 0);
+    if (sleepOver_) return;
+    still_.resize(total);
+    pool_.parallelFor(total, [&](std::size_t b, std::size_t e) {
+        for (std::size_t j = b; j < e; ++j) {
+            const SymTensor& S = P.S[j];
+            const SymTensor& R = artStress_[j];
+            still_[j] = P.failed[j] == kDebris || forming(static_cast<std::uint32_t>(j)) ||
+                        (P.vel[j].x == 0.0 && P.vel[j].y == 0.0 && S.xx == 0.0 && S.yy == 0.0 && S.xy == 0.0 &&
+                         S.zz == 0.0 && P.pressure[j] == 0.0 && pEff_[j] == 0.0 && R.xx == 0.0 && R.yy == 0.0 &&
+                         R.xy == 0.0 && R.zz == 0.0);
+        }
+    });
+    pool_.parallelFor(n, [&](std::size_t b, std::size_t e) {
+        for (std::size_t i = b; i < e; ++i) {
+            if (!still_[i] || P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) continue;
+            bool ok = true;
+            for (const std::uint32_t j : grid_.neighbors(i))
+                if (!still_[j]) { ok = false; break; }
+            asleep_[i] = ok;
+        }
+    });
+    // Disturbed material practically never comes exactly to rest again: once nothing is asleep, stop checking.
+    if (steps_ > 0 && std::find(asleep_.begin(), asleep_.end(), char{1}) == asleep_.end()) sleepOver_ = true;
 }
 
 void Solver::computeDerived(std::size_t i) {
@@ -1030,6 +1069,24 @@ void Solver::computeStrainRates(std::size_t i) {
     //    would build up huge tension (and energy) at the interface of two
     //    bodies that have bounced apart. Such neighbours are treated as
     //    co-moving.
+    // Asleep (see markAsleep): its stress is zero; if every velocity it sees is still zero after this step's
+    // kick, every gradient is zero and so are all the rates. A neighbour the wave reached this step has moved:
+    // then compute in full (with the kernel gradients worked out here - computeForces skipped them).
+    const bool asleep = asleep_[i] != 0;
+    if (asleep && vi.x == 0.0 && vi.y == 0.0 && P.failed[i] != kDebris) {
+        bool still = true;
+        for (const std::uint32_t j : grid_.neighbors(i)) {
+            if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
+            if (P.vel[j].x != 0.0 || P.vel[j].y != 0.0) { still = false; break; }
+        }
+        if (still) {
+            rhoDot_[i] = 0.0;
+            SDot_[i] = {};
+            strainRate_[i] = 0.0;
+            balsara_[i] = 0.0; // div 0 / (0 + 0 + 1e-4 c/h)
+            return;             // (eDot_ stays 0 from computeForces)
+        }
+    }
     if (P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) { // flying debris / forming jet: only its position changes
         rhoDot_[i] = 0.0;
         SDot_[i] = {};
@@ -1040,10 +1097,11 @@ void Solver::computeStrainRates(std::size_t i) {
     Mat2 gradAll, gradSame, mAll, mSame;
     const Vec2* gwIn = gradCache_.data() + grid_.firstEntry(i);
     for (const std::uint32_t j : grid_.neighbors(i)) {
-        const Vec2 gw = *gwIn++; // from computeForces (same positions)
+        const Vec2 cached = asleep ? Vec2{} : *gwIn++; // from computeForces (same positions)
         if (P.failed[j] == kDebris || forming(j) || gasJetDecoupled(i, j)) continue;
         const Vec2 d = xi - P.pos[j];
         if (lengthSquared(d) <= 0.0) continue;
+        const Vec2 gw = asleep ? kernel_.gradW(d, std::sqrt(lengthSquared(d))) : cached;
         const double vol = planarMass_[j] / P.rho[j];
         const Vec2 relVel = P.vel[j] - vi;
         const Mat2 dv = outer(relVel * vol, gw);
@@ -1151,6 +1209,11 @@ void Solver::computeForces(std::size_t i) {
     // Ring radius (axisymmetric) or 1 (plane strain). See ENERGY-COMPATIBLE FORCES.
     const double rI = axisymmetric_ ? xi.y : 1.0;
 
+    if (asleep_[i]) { // still and unstressed among still, unstressed neighbours: the pair sums are exactly zero
+        acc_[i] = {};
+        eDot_[i] = 0.0;
+        return;
+    }
     if (P.failed[i] == kDebris || forming(static_cast<std::uint32_t>(i))) {
         acc_[i] = {};
         eDot_[i] = 0.0;

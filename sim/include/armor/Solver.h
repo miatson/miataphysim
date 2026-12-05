@@ -190,6 +190,9 @@ private:
     // Rates of change, computed every step.
     std::vector<Vec2> acc_;
     std::vector<Vec2> gradCache_; // kernel gradient per neighbour-list entry: forces pass -> strain-rate pass
+    std::vector<char> still_, asleep_; // see markAsleep()
+    bool sleepOver_ = false;           // a step found nothing asleep: stop looking (computing in full is always exact)
+    void markAsleep();
     std::vector<double> rhoDot_;
     std::vector<double> eDot_;
     std::vector<SymTensor> SDot_;

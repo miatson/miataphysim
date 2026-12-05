@@ -893,3 +893,16 @@ fracture validation (plate plugging / V50 overlaps Stage E).
   rod 22.0 -> 18.6 s (60 us), ~15-20% faster. Full tests: only the known Taylor-bar spall-void failure.
 - Next candidates (would change results slightly, need a check): skipping work for armour far from the impact
   that has not moved, symmetric pair evaluation (half the pair work, different summation order).
+
+## 2026-12-06 — session 36b: asleep particles (still bit-identical)
+- markAsleep(): a particle at rest with zero stress, pressure and artificial stress, whose neighbours are all
+  the same (or debris / forming jet), gets exactly zero from the force and strain-rate sums, so it skips both.
+  The strain pass runs after the kick, so it re-checks that every neighbour is still at rest (one woken this
+  step makes the sleeper compute in full, with its own kernel gradients). First version missed this and
+  diverged in the axisymmetric rod at 6 us; caught by the output diff.
+- Once a step finds nothing asleep, checking stops for the run (computing in full is always exact).
+- Checked: headless output identical to the reference runs (Leopard 2A6 slice 300 us, axisymmetric rod 60 us).
+  Interleaved timings vs the session 36 build: slice ~10.0 -> ~5.3 s (150 us) - roughly half; rod (wave fills the
+  small plate within microseconds) unchanged. Full tests: only the known Taylor-bar failure.
+- NOT done: symmetric pair evaluation (each pair once). It changes the summation order (results differ by
+  rounding, then chaos) and needs locking or colouring across threads; parked.
