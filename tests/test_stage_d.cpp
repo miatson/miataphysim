@@ -181,6 +181,10 @@ TEST_CASE("tank catalogue: every tank's armour and rounds exist; hull fronts aim
         REQUIRE(turret);
         CHECK(!t.rounds.empty());
         REQUIRE(hull->aims.size() == 2); // upper and lower plate
+        for (const AssemblyPart& ap : hull->parts) { // one welded hull: only bolt-on ERA is loose
+            CAPTURE(ap.name);
+            CHECK((ap.group >= 0 || ap.name.rfind("Kontakt-5", 0) == 0));
+        }
         for (const LibraryItem::Aim& a : hull->aims) {
             CAPTURE(a.name);
             CHECK(a.estimateHigh > 0.0);

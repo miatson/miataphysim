@@ -96,7 +96,8 @@
       1029.87,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "High-hardness plate 10 mm",
@@ -118,7 +119,8 @@
       1083.26,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "High-hardness plate 10 mm",
@@ -140,7 +142,8 @@
       1136.65,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "High-hardness plate 20 mm",
@@ -162,7 +165,8 @@
       1216.73,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "High-hardness plate 20 mm",
@@ -184,7 +188,8 @@
       1296.82,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Rear plate 50 mm",
@@ -206,7 +211,8 @@
       1456.98,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Lower front plate 80 mm",
@@ -232,7 +238,8 @@
       160.0,
       -0.0
      ]
-    ]
+    ],
+    "group": 900
    }
   ]
  },

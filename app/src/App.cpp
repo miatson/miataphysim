@@ -1354,21 +1354,26 @@ void App::drawTankDuel() {
     // Which part: the hull front's aims (upper / lower plate) and the turret front.
     ImGui::TextUnformatted("Shoot at:");
     const int hullIdx = findFile(lib.armor, target.hullFile), turretIdx = findFile(lib.armor, target.turretFile);
+    // One line for the hull, one for the turret, so neither is pushed off a narrow panel.
     if (hullIdx >= 0) {
         const armor::LibraryItem& hull = lib.armor[static_cast<std::size_t>(hullIdx)];
+        ImGui::TextDisabled("  Hull ");
         for (int a = 0; a < static_cast<int>(hull.aims.size()); ++a) {
-            const std::string label = std::string(a == 0 ? "Hull front: upper plate" : "Hull front: lower plate") + "##aim" + std::to_string(a);
+            ImGui::SameLine();
+            const std::string label = std::string(a == 0 ? "Upper plate" : "Lower plate") + "##aim" + std::to_string(a);
             if (ImGui::RadioButton(label.c_str(), &duelPart_, a)) changed = true;
             if (ImGui::IsItemHovered()) ImGui::SetItemTooltip("%s", hull.aims[static_cast<std::size_t>(a)].name.c_str());
-            ImGui::SameLine();
         }
-        if (hull.aims.empty() && ImGui::RadioButton("Hull front", &duelPart_, 0)) changed = true;
+        if (hull.aims.empty()) {
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Hull front", &duelPart_, 0)) changed = true;
+        }
     }
     if (turretIdx >= 0) {
         const bool modern = lib.armor[static_cast<std::size_t>(turretIdx)].name.find("cheek") != std::string::npos;
+        ImGui::TextDisabled("  Turret");
+        ImGui::SameLine();
         if (ImGui::RadioButton(modern ? "Turret cheek" : "Turret front", &duelPart_, 99)) changed = true;
-    } else {
-        ImGui::NewLine();
     }
     helpMarker("The hull front is one model with both plates meeting at the nose (side view): choose which plate the "
                "round hits - you can also drag the round in the view to hit anywhere, even the joint. The turret is "

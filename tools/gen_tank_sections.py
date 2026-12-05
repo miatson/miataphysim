@@ -318,6 +318,11 @@ def hull_front(fname, name, desc, up, low, k5=False):
     x = kontakt5(parts, 0.0, ua, UPR) if k5 else 0.0
     stack(x, ua, ul, parts, UPR)
     stack(0.0, -la, ll, parts, LWR)  # lower plate: its bottom edge leans back
+    # The hull is one welded body: every plate without its own group (upper, lower, inner and back plates) shares
+    # group 900, so the plates stay joined. NERA / composite packets keep their groups; Kontakt-5 is bolted on.
+    for part in parts:
+        if "group" not in part and not part["name"].startswith("Kontakt-5"):
+            part["group"] = 900
     h = HH / 2
     aims = [{"name": ulab, "point_mm": [round(h * math.tan(math.radians(ua)), 2), h], "estimate_range_mm": uest},
             {"name": llab, "point_mm": [round(h * math.tan(math.radians(la)), 2), -h], "estimate_range_mm": lest}]

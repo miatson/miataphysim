@@ -30,7 +30,8 @@
       629.45,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Kontakt-1 explosive 8 mm (C-4 stand-in for 4S20)",
@@ -52,7 +53,8 @@
       650.81,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Kontakt-1 rear plate 4 mm (approx.)",
@@ -74,7 +76,8 @@
       661.48,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Steel 50 mm",
@@ -96,7 +99,8 @@
       861.69,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Glass textolite 35 mm",
@@ -118,7 +122,8 @@
       955.12,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Steel 50 mm",
@@ -140,7 +145,8 @@
       1088.6,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Glass textolite 35 mm",
@@ -162,7 +168,8 @@
       1182.03,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Steel 50 mm",
@@ -184,7 +191,8 @@
       1315.5,
       250.0
      ]
-    ]
+    ],
+    "group": 900
    },
    {
     "name": "Lower front plate 80 mm",
@@ -210,7 +218,8 @@
       160.0,
       -0.0
      ]
-    ]
+    ],
+    "group": 900
    }
   ]
  },
